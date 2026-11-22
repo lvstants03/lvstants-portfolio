@@ -5,7 +5,7 @@ import Image from "next/image";
 import avatarImg from "../../public/avatar.jpg";
 import { Button } from "@/components/ui/button";
 import { Github, Linkedin, Mail, Facebook, Download, ArrowUpRight, MapPin, GraduationCap, Sparkles } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useTranslation, Trans } from "react-i18next";
 import homeData from "@/data/home.json";
 import { getTechnologyIcon, getTechnologyColor } from "../utils/technology";
@@ -47,34 +47,36 @@ const enRoles = [
 
 export default function HomeView() {
   const { t, i18n } = useTranslation();
-  const [mounted, setMounted] = useState(false);
   const [roleIndex, setRoleIndex] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const isVi = i18n.language === "vi";
 
   useEffect(() => {
-    setMounted(true);
+    if (prefersReducedMotion) return;
     const interval = setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % 4);
     }, 2600);
     return () => clearInterval(interval);
-  }, []);
-
-  if (!mounted) {
-    return <div className="min-h-screen bg-[#09090b]" />; 
-  }
+  }, [prefersReducedMotion]);
 
   return (
-    <section id="home" className="min-h-screen bg-[#09090b] flex flex-col justify-center pt-28 pb-16 px-4 relative selection:bg-yellow-500/20 selection:text-yellow-400">
+    <div className="min-h-screen bg-[#09090b] flex flex-col justify-center pt-28 pb-16 px-4 relative overflow-hidden selection:bg-yellow-500/20 selection:text-yellow-400">
+      {/* Subtle Ambient Hero Glow */}
+      <div
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[680px] h-[420px] rounded-full opacity-25 blur-[120px]"
+        style={{ background: "radial-gradient(circle, rgba(250, 204, 21, 0.35), transparent 70%)" }}
+        aria-hidden="true"
+      />
       <div className="container mx-auto max-w-5xl px-4 sm:px-6 relative z-10 my-auto">
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-12 items-center">
           
           {/* Left Column: Bio & Core Info */}
           <motion.div
             className="lg:col-span-7 space-y-7 text-left"
-            initial={{ opacity: 0, y: 20 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
           >
             {/* Status Pill */}
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-300 text-xs font-medium shadow-sm">
@@ -95,10 +97,10 @@ export default function HomeView() {
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={roleIndex}
-                      initial={{ y: 24, opacity: 0 }}
+                      initial={{ y: 14, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -24, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: "easeOut" }}
+                      exit={{ y: -14, opacity: 0 }}
+                      transition={{ duration: 0.2, ease: "easeOut" }}
                       className="text-yellow-400 block whitespace-nowrap"
                     >
                       {isVi ? viRoles[roleIndex] : enRoles[roleIndex]}
@@ -122,20 +124,21 @@ export default function HomeView() {
 
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <a
-                href={homeData.cvLink}
-                download="Ly_Van_My_CV.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Button
+                asChild
+                size="lg"
+                className="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-sm px-7 py-6 rounded-xl transition-all duration-200 shadow-md shadow-yellow-500/15 cursor-pointer"
               >
-                <Button
-                  size="lg"
-                  className="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-sm px-7 py-6 rounded-xl transition-all duration-200 shadow-md shadow-yellow-500/10 cursor-pointer"
+                <a
+                  href={homeData.cvLink}
+                  download="Ly_Van_My_CV.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <Download className="w-4 h-4 mr-2" />
                   {t('home.btn_cv', { defaultValue: 'Download Official CV' })}
-                </Button>
-              </a>
+                </a>
+              </Button>
 
               <Button
                 variant="outline"
@@ -146,6 +149,22 @@ export default function HomeView() {
                 {t('home.btn_projects', { defaultValue: 'Explore Projects' })}
                 <ArrowUpRight className="w-4 h-4 ml-2 text-zinc-400" />
               </Button>
+            </div>
+
+            {/* Key Engineering Metrics */}
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-4 pt-2 max-w-md">
+              <div className="p-2.5 sm:p-3 rounded-xl bg-zinc-900/50 border border-zinc-800/80">
+                <div className="text-lg sm:text-2xl font-black text-white tracking-tight">2+</div>
+                <div className="text-xs text-zinc-400 font-mono truncate">{isVi ? "Năm KN" : "Years Exp"}</div>
+              </div>
+              <div className="p-2.5 sm:p-3 rounded-xl bg-zinc-900/50 border border-zinc-800/80">
+                <div className="text-lg sm:text-2xl font-black text-yellow-400 tracking-tight">10+</div>
+                <div className="text-xs text-zinc-400 font-mono truncate">{isVi ? "Dự án" : "Projects"}</div>
+              </div>
+              <div className="p-2.5 sm:p-3 rounded-xl bg-zinc-900/50 border border-zinc-800/80">
+                <div className="text-lg sm:text-2xl font-black text-white tracking-tight">1.2km+</div>
+                <div className="text-xs text-zinc-400 font-mono truncate">{isVi ? "Bến 2D" : "2D Berth"}</div>
+              </div>
             </div>
 
             {/* Quick Context & Socials */}
@@ -258,6 +277,6 @@ export default function HomeView() {
         </div>
 
       </div>
-    </section>
+    </div>
   );
 }

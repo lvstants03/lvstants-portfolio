@@ -4,7 +4,7 @@ import { useState, useEffect, startTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Globe, ArrowLeft } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Flag from "react-world-flags";
 import { useTranslation } from "react-i18next";
@@ -42,7 +42,6 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
 
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
   const navigationItems = [
     { id: "home", name: t("nav.home", { defaultValue: "Home" }) },
@@ -54,7 +53,6 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
   ];
 
   useEffect(() => {
-    setMounted(true);
     const handleScroll = () => {
       const isScrolled = window.scrollY > 20;
       setScrolled((prev) => (prev !== isScrolled ? isScrolled : prev));
@@ -73,14 +71,6 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
     i18n.changeLanguage(lang);
     setMobileMenuOpen(false);
   };
-
-  if (!mounted) {
-    return (
-      <header className="fixed top-4 left-0 right-0 z-[100] px-4 max-w-5xl mx-auto opacity-0">
-        <div className="h-14 rounded-full bg-zinc-950/80 border border-zinc-800" />
-      </header>
-    );
-  }
 
   return (
     <header className="fixed top-4 left-0 right-0 z-[100] px-4 max-w-5xl mx-auto">

@@ -9,6 +9,7 @@ type AIState = "IDLE" | "LISTENING" | "THINKING" | "SPEAKING";
 
 export default function VoiceAIAssistant() {
   const { i18n } = useTranslation();
+  const isVi = i18n.language === "vi";
   const [state, setState] = useState<AIState>("IDLE");
   const [isLiveActive, setIsLiveActive] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -478,16 +479,20 @@ export default function VoiceAIAssistant() {
             <span className="text-[10px] font-mono font-semibold uppercase tracking-wider leading-none text-white">
               {isLiveActive
                 ? isMuted
-                  ? "Nghe thầm lặng"
+                  ? (isVi ? "Nghe thầm lặng" : "Silent Listen")
                   : state === "LISTENING"
-                  ? "Đang nghe..."
+                  ? (isVi ? "Đang nghe..." : "Listening...")
                   : state === "SPEAKING"
-                  ? "AI đang nói"
+                  ? (isVi ? "AI đang nói" : "AI Speaking")
                   : "Voice AI"
-                : "Mic đã tắt"}
+                : (isVi ? "Mic đã tắt" : "Mic Off")}
             </span>
             <span className="text-[8px] font-mono text-zinc-400 leading-none mt-0.5">
-              {isMuted ? "Nói 'Bật voice' để mở loa" : isLiveActive ? "Nói 'Tắt voice' để im lặng" : "Bấm để bật"}
+              {isMuted
+                ? (isVi ? "Nói 'Bật voice' để mở loa" : "Say 'Unmute' to speak")
+                : isLiveActive
+                ? (isVi ? "Nói 'Tắt voice' để im lặng" : "Say 'Mute' to silence")
+                : (isVi ? "Bấm để bật" : "Click to enable")}
             </span>
           </div>
         </button>
@@ -495,7 +500,7 @@ export default function VoiceAIAssistant() {
         {/* Nút Mute Loa riêng biệt */}
         <button
           onClick={toggleMute}
-          title={isMuted ? "Bật tiếng trợ lý" : "Chuyển sang Lắng nghe thầm lặng"}
+          title={isMuted ? (isVi ? "Bật tiếng trợ lý" : "Unmute assistant") : (isVi ? "Chuyển sang Lắng nghe thầm lặng" : "Switch to silent listening")}
           className={`ml-1 p-1 rounded-full hover:bg-zinc-800 transition-colors cursor-pointer ${
             isMuted ? "text-amber-400" : "text-zinc-500 hover:text-zinc-300"
           }`}

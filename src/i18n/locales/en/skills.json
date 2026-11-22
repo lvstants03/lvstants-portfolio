@@ -1,7 +1,8 @@
 {
-  "badge": "MY EXPERTISE",
-  "title": "Professional Skills",
-  "subtitle": "The combination of systematic logical thinking and user interface creativity.",
+  "badge": "TECHNICAL EXPERTISE",
+  "title": "Skills &",
+  "subtitle": "Tech Matrix",
+  "description": "Core engineering capabilities, distributed systems architecture, and production-grade development standards.",
   "expertise_label": "Dedicated Fields",
   "certificates_title": "Related Certificates",
   "no_certificates": "Updating...",

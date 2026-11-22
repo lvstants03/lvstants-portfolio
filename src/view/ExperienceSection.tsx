@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Building2, 
@@ -12,19 +12,13 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import experienceData from "@/data/experience.json";
+import { SectionHeader } from "@/components/ui/section-header";
 
 export default function ExperienceSection() {
   const { t } = useTranslation();
-  const [mounted, setMounted] = useState(false);
   const experiences = experienceData.workExperience;
   const [selectedId, setSelectedId] = useState(experiences[0]?.id || "");
   const expPrefix = "experience";
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return <section className="py-24 bg-[#09090b] min-h-[500px]" />;
 
   const currentExp = experiences.find(e => e.id === selectedId) || experiences[0];
 
@@ -33,17 +27,13 @@ export default function ExperienceSection() {
       <div className="container mx-auto max-w-5xl px-4 sm:px-6 relative z-10">
         
         {/* Section Header */}
-        <div className="mb-12">
-          <span className="text-xs text-yellow-400 font-mono font-semibold uppercase tracking-widest block mb-2">
-            04 / {t(`${expPrefix}.badge`, { defaultValue: "CAREER TIMELINE" })}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-            {t(`${expPrefix}.title`, { defaultValue: "Work" })} {t(`${expPrefix}.subtitle`, { defaultValue: "Experience" })}
-          </h2>
-          <p className="text-zinc-400 text-sm mt-2 max-w-xl">
-            {t(`${expPrefix}.description`, { defaultValue: "Kinh nghiệm tích lũy qua các dự án doanh nghiệp thực tế và giải pháp phần mềm quy mô lớn." })}
-          </p>
-        </div>
+        <SectionHeader
+          index="05"
+          badge={t(`${expPrefix}.badge`, { defaultValue: "CAREER TIMELINE" })}
+          title={t(`${expPrefix}.title`, { defaultValue: "Work" })}
+          accent={t(`${expPrefix}.subtitle`, { defaultValue: "Experience" })}
+          description={t(`${expPrefix}.description`, { defaultValue: "Kinh nghiệm tích lũy qua các dự án doanh nghiệp thực tế và giải pháp phần mềm quy mô lớn." })}
+        />
 
         {/* Master-Detail Tabbed Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">

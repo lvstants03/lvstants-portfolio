@@ -3,10 +3,13 @@
 import { useState, useRef, useEffect, useCallback, startTransition } from "react";
 import { Camera, Hand, Eye, X, ArrowUp, ArrowDown, OctagonAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 
 type GestureState = "IDLE" | "ONE_FINGER_UP" | "TWO_FINGERS_DOWN" | "FIST_BRAKE" | "NEUTRAL";
 
 export default function HandGestureScroll() {
+  const { i18n } = useTranslation();
+  const isVi = i18n.language === "vi";
   const [isActive, setIsActive] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [gesture, setGesture] = useState<GestureState>("IDLE");
@@ -380,10 +383,14 @@ export default function HandGestureScroll() {
 
           <div className="flex flex-col text-left">
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider leading-none">
-              {isActive ? "Cam Scroll: Bật" : "Cuộn 1-2 Ngón"}
+              {isActive
+                ? (isVi ? "Cam Scroll: Bật" : "Cam Scroll: On")
+                : (isVi ? "Cuộn 1-2 Ngón" : "Gesture Scroll")}
             </span>
             <span className="text-[8px] font-mono text-zinc-500 leading-none mt-0.5">
-              {isActive ? "1 ngón=Lên, 2 ngón=Xuống" : "Camera Cử chỉ"}
+              {isActive
+                ? (isVi ? "1 ngón=Lên, 2 ngón=Xuống" : "1 finger=Up, 2 fingers=Down")
+                : (isVi ? "Camera Cử chỉ" : "Hand Camera")}
             </span>
           </div>
         </button>

@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { ExternalLink, Award, Calendar, CheckCircle2, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { Award, Calendar, ArrowUpRight } from "lucide-react";
 import certData from "@/data/certificates.json"; 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { SectionHeader } from "@/components/ui/section-header";
 
 interface Certificate {
   id: string | number;
@@ -23,42 +22,32 @@ interface Certificate {
 
 export default function CertificatesSection() {
   const { t } = useTranslation();
-  const [mounted, setMounted] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   const allCertificates = certData.certificates as Certificate[];
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return <div className="py-24 bg-[#09090b] min-h-[500px]" />;
 
   return (
     <div className="py-16 md:py-24 bg-[#09090b] px-4 relative text-zinc-100">
       <div className="container mx-auto max-w-5xl px-4 sm:px-6 relative z-10">
         
         {/* Section Header */}
-        <div className="mb-14">
-          <span className="text-xs text-yellow-400 font-mono font-semibold uppercase tracking-widest block mb-2">
-            05 / {t("certificates.badge", { defaultValue: "ACCREDITATIONS & CREDENTIALS" })}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-            {t("certificates.title", { defaultValue: "Certificates" })} & {t("certificates.subtitle", { defaultValue: "Recognitions" })}
-          </h2>
-          <p className="text-zinc-400 text-sm mt-2 max-w-xl">
-            {t("certificates.description", { defaultValue: "Chứng chỉ quốc tế từ các tổ chức và trường đại học hàng đầu về kỹ thuật phần mềm, UI/UX và quản lý dự án." })}
-          </p>
-        </div>
+        <SectionHeader
+          index="04"
+          badge={t("certificates.badge", { defaultValue: "ACCREDITATIONS & CREDENTIALS" })}
+          title={t("certificates.title", { defaultValue: "Certificates" })}
+          accent={`& ${t("certificates.subtitle", { defaultValue: "Recognitions" })}`}
+          description={t("certificates.description", { defaultValue: "Chứng chỉ quốc tế từ các tổ chức và trường đại học hàng đầu về kỹ thuật phần mềm, UI/UX và quản lý dự án." })}
+        />
 
         {/* Grid Showcase */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {allCertificates.map((cert: Certificate, index: number) => (
             <motion.div
               key={cert.id}
-              initial={{ opacity: 0, y: 15 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.08 }}
+              transition={{ duration: 0.4, delay: prefersReducedMotion ? 0 : index * 0.06 }}
               className="h-full"
             >
               <div className="p-6 rounded-3xl bg-zinc-900/40 border border-zinc-800 hover:border-zinc-700 transition-all duration-300 flex flex-col justify-between h-full shadow-sm group">

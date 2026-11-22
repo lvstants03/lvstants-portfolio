@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { 
   Monitor, 
   Server, 
@@ -8,12 +7,13 @@ import {
   Cpu, 
   CheckCircle2, 
   Layers, 
-  Sparkles,
   LucideIcon 
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { getTechnologyIcon, getTechnologyColor } from "../utils/technology";
+import { SectionHeader } from "@/components/ui/section-header";
+import { TechChip } from "@/components/ui/chip";
 
 interface SkillPillar {
   id: string;
@@ -82,30 +82,20 @@ const skillPillars: SkillPillar[] = [
 
 export default function SkillsSection() {
   const { t } = useTranslation();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return <section id="skills" className="py-24 bg-[#09090b] min-h-[500px]" />;
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <div className="py-16 md:py-24 bg-[#09090b] text-zinc-100 relative">
       <div className="container mx-auto max-w-5xl px-4 sm:px-6 relative z-10">
         
         {/* Section Header */}
-        <div className="mb-14">
-          <span className="text-xs text-yellow-400 font-mono font-semibold uppercase tracking-widest block mb-2">
-            02 / {t("skills.badge", { defaultValue: "TECHNICAL EXPERTISE" })}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-            {t("skills.title", { defaultValue: "Skills" })} & {t("skills.subtitle", { defaultValue: "Tech Matrix" })}
-          </h2>
-          <p className="text-zinc-400 text-sm mt-2 max-w-xl">
-            {t("skills.description", { defaultValue: "Tập hợp các năng lực kỹ thuật cốt lõi, kiến trúc hệ thống phân tán và quy trình kỹ thuật chuẩn mực." })}
-          </p>
-        </div>
+        <SectionHeader
+          index="02"
+          badge={t("skills.badge", { defaultValue: "TECHNICAL EXPERTISE" })}
+          title={t("skills.title", { defaultValue: "Skills &" })}
+          accent={t("skills.subtitle", { defaultValue: "Tech Matrix" })}
+          description={t("skills.description", { defaultValue: "Tập hợp các năng lực kỹ thuật cốt lõi, kiến trúc hệ thống phân tán và quy trình kỹ thuật chuẩn mực." })}
+        />
 
         {/* 4-Pillar Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -115,11 +105,11 @@ export default function SkillsSection() {
             return (
               <motion.div
                 key={pillar.id}
-                initial={{ opacity: 0, y: 15 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 15 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: idx * 0.1 }}
-                className="p-7 rounded-3xl bg-zinc-900/40 border border-zinc-800 hover:border-zinc-700 transition-all duration-300 flex flex-col justify-between shadow-sm group"
+                transition={{ duration: 0.4, delay: prefersReducedMotion ? 0 : idx * 0.08 }}
+                className="p-7 rounded-3xl bg-zinc-900/40 border border-zinc-800 hover:border-yellow-500/30 transition-all duration-300 flex flex-col justify-between shadow-sm group"
               >
                 <div>
                   {/* Top Bar */}
@@ -148,13 +138,11 @@ export default function SkillsSection() {
                     {pillar.technologies.map((tech) => {
                       const TechIcon = getTechnologyIcon(tech);
                       return (
-                        <span
+                        <TechChip
                           key={tech}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 bg-zinc-950 border border-zinc-800 text-zinc-300 text-xs font-mono rounded-lg"
-                        >
-                          <TechIcon className={`w-3 h-3 ${getTechnologyColor(tech)}`} />
-                          <span>{tech}</span>
-                        </span>
+                          icon={<TechIcon className={`w-3.5 h-3.5 ${getTechnologyColor(tech)}`} />}
+                          label={tech}
+                        />
                       );
                     })}
                   </div>

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { 
   GraduationCap, Monitor, Server, Palette, 
   CheckCircle2, Layers, Cpu,
@@ -9,6 +8,7 @@ import {
 import { useTranslation } from "react-i18next";
 import Image from "next/image";
 import aboutData from "@/data/about.json";
+import { SectionHeader } from "@/components/ui/section-header";
 
 const IconMap: Record<string, LucideIcon> = {
   Monitor: Monitor,
@@ -18,29 +18,17 @@ const IconMap: Record<string, LucideIcon> = {
 
 export default function AboutSection() {
   const { t } = useTranslation();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return <section id="introduce" className="py-24 bg-[#09090b]" />;
-  }
 
   return (
     <div className="py-16 md:py-24 px-4 bg-[#09090b] text-zinc-100 relative">
       <div className="container mx-auto max-w-5xl px-4 sm:px-6 relative z-10">
         
         {/* Section Header */}
-        <div className="mb-14">
-          <span className="text-xs text-yellow-400 font-mono font-semibold uppercase tracking-widest block mb-2">
-            01 / {t('about.education.title', { defaultValue: 'EDUCATION & BACKGROUND' })}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-            {t('about.focus_title', { defaultValue: 'Background & Engineering Focus' })}
-          </h2>
-        </div>
+        <SectionHeader
+          index="01"
+          badge={t('about.education.title', { defaultValue: 'EDUCATION & BACKGROUND' })}
+          title={t('about.focus_title', { defaultValue: 'Background & Engineering Focus' })}
+        />
 
         {/* Clean Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5">

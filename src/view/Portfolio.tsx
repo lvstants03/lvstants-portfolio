@@ -30,7 +30,7 @@ export default function Portfolio() {
       {/* Vertical Navigation Indicator */}
       <VerticalNav activeSection={activeSection ?? undefined} sectionIds={sectionIds} />
 
-      <main className="relative z-10">
+      <div className="relative z-10">
         <section id="home" className="scroll-mt-28">
           <HomeView />
         </section>
@@ -54,7 +54,7 @@ export default function Portfolio() {
         <section id="experience" className="border-t border-zinc-900/80 scroll-mt-28">
           <ExperienceSection />
         </section>
-      </main>
+      </div>
     </div>
   );
 }

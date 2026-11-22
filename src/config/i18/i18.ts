@@ -1,6 +1,5 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
 
 import viNav from "../../i18n/locales/vi/nav.json";
 import viHome from "../../i18n/locales/vi/home.json";
@@ -56,18 +55,14 @@ vi: {
 } as const;
 
 i18n
-  .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: 'en',
+    lng: 'vi',
+    fallbackLng: 'vi',
     interpolation: {
       escapeValue: false,
     },
-    detection: {
-      order: ['localStorage', 'navigator'], // Ưu tiên lưu trữ cục bộ trước, sau đó tới trình duyệt
-      caches: ['localStorage'],
-    }
   });
 
 export default i18n;

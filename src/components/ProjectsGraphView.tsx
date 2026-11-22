@@ -244,7 +244,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
       />
 
       {/* Guide Banner */}
-      <div className="absolute top-4 left-4 z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300 backdrop-blur-md shadow-md">
+      <div className="hidden sm:flex absolute top-4 left-4 z-20 items-center gap-2 px-3.5 py-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300 backdrop-blur-md shadow-md">
         <Info className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
         <span>{t(`${p}.graph_hint`, { defaultValue: "Nhấp vào bất kỳ Node dự án nào để xem chi tiết" })}</span>
       </div>
@@ -542,7 +542,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-30 p-5 rounded-2xl bg-zinc-900/95 border border-yellow-500/40 shadow-2xl backdrop-blur-2xl text-zinc-100 space-y-3.5"
+            className="absolute bottom-3 left-3 right-3 max-h-[52%] overflow-y-auto sm:max-h-none sm:overflow-visible sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-30 p-4 sm:p-5 rounded-2xl bg-zinc-900/95 border border-yellow-500/40 shadow-2xl backdrop-blur-2xl text-zinc-100 space-y-3"
           >
             {/* Header: Title + Language Badge + Close */}
             <div className="flex items-start justify-between gap-3">

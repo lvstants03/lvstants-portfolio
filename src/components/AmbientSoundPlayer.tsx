@@ -125,13 +125,13 @@ export default function AmbientSoundPlayer() {
       {/* Live IFrame trong DOM - chi nap khi nguoi dung tuong tac de tranh lam nghen LCP */}
       {hasMountedIframe && (
         <div 
-          className="fixed -bottom-10 -left-10 w-1 h-1 opacity-0 pointer-events-none overflow-hidden z-[-1]" 
+          className="fixed -top-[9999px] -left-[9999px] w-0 h-0 opacity-0 pointer-events-none overflow-hidden -z-10" 
           aria-hidden="true"
         >
           <iframe
             ref={iframeRef}
-            width="200"
-            height="200"
+            width="0"
+            height="0"
             src={youtubeSrc}
             title="Ambient Music Player"
             allow="autoplay; encrypted-media; picture-in-picture"

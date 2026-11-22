@@ -1,7 +1,8 @@
 {
-  "badge": "MY EXPERTISE",
-  "title": "Kỹ năng chuyên môn",
-  "subtitle": "Sự kết hợp giữa tư duy logic hệ thống và khả năng sáng tạo giao diện người dùng.",
+  "badge": "NĂNG LỰC KỸ THUẬT",
+  "title": "Kỹ năng &",
+  "subtitle": "Ma trận Công nghệ",
+  "description": "Tập hợp các năng lực kỹ thuật cốt lõi, kiến trúc hệ thống phân tán và quy trình kỹ thuật chuẩn mực.",
   "expertise_label": "Lĩnh vực chuyên tâm",
   "certificates_title": "Chứng chỉ liên quan",
   "no_certificates": "Đang cập nhật...",

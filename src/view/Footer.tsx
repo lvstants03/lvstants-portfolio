@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Github, Linkedin, Mail, Facebook, ArrowUpRight, ArrowUp, MapPin } from "lucide-react";
@@ -9,15 +8,10 @@ import homeData from "@/data/home.json";
 
 export default function Footer() {
   const { t, i18n } = useTranslation();
-  const [mounted, setMounted] = useState(false);
   const f = "footer";
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   const renderContent = (key: string, defaultValue = "") => {
-    return mounted ? t(key, { defaultValue }) : defaultValue;
+    return t(key, { defaultValue });
   };
 
   const isVi = i18n.language === "vi";
@@ -25,10 +19,6 @@ export default function Footer() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-
-  if (!mounted) {
-    return <footer className="relative bg-[#09090b] border-t border-zinc-900/80 min-h-[350px]" />;
-  }
 
   return (
     <footer className="relative bg-[#09090b] border-t border-zinc-900/80 pt-8 md:pt-12 pb-28 sm:pb-16 text-zinc-100 font-sans">
