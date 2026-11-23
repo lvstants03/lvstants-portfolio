@@ -37,11 +37,16 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
   const { t, i18n } = useTranslation();
   const pathname = usePathname();
   const isHomePage = pathname === "/";
-  const spyActiveSection = useScrollSpy(defaultSectionIds);
+  const spyActiveSection = useScrollSpy(defaultSectionIds, { enabled: isHomePage, key: pathname });
   const currentActiveSection = activeSection || spyActiveSection || "home";
 
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    document.body.style.overflow = "";
+  }, [pathname]);
 
   const navigationItems = [
     { id: "home", name: t("nav.home", { defaultValue: "Home" }) },

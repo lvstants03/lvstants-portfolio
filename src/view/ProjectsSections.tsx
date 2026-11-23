@@ -81,11 +81,11 @@ export default function ProjectSections() {
             </div>
             <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-3">
               {isVi
-                ? "Hệ thống điều hành cảng biển tổng hợp: bản đồ lập kế hoạch cầu bến 2D (BA Map) thời gian thực, Booking Allocation và tính cước đa tầng."
-                : "Terminal Operating System: real-time 2D Berth Allocation Map, Booking Allocation engine, and multi-tier tariff billing."}
+                ? "Hệ thống điều hành cảng biển tổng hợp: bản đồ điều độ cầu bến 2D (BA Map), luồng hợp đồng - tính cước OPS/PTC, hóa đơn điện tử BKAV và vận hành cổng/theo dõi xe."
+                : "Terminal Operating System: 2D Berth Allocation Map, OPS/PTC contract & multi-tier tariff billing, BKAV e-Invoice, and gate/vehicle tracking."}
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {["Next.js", "NestJS", ".NET 9.0", "PostgreSQL", "Redis"].map((tech) => (
+              {["Node.js", "Express.js", "MSSQL", "Knex.js", "Redis", "BKAV e-Invoice"].map((tech) => (
                 <span key={tech} className="px-2 py-0.5 text-xs font-mono bg-zinc-950 text-zinc-300 border border-zinc-800 rounded">
                   {tech}
                 </span>

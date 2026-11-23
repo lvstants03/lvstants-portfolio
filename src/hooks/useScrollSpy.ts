@@ -1,63 +1,87 @@
+"use client";
+
 import { useEffect, useState, useRef } from "react";
 
-export function useScrollSpy(ids: string[], offset = 120) {
-  const [activeId, setActiveId] = useState<string | null>("home");
+interface ScrollSpyOptions {
+  offset?: number;
+  enabled?: boolean;
+  key?: string;
+}
+
+export function useScrollSpy(
+  ids: string[],
+  offsetOrOptions: number | ScrollSpyOptions = 150
+) {
+  const offset =
+    typeof offsetOrOptions === "number"
+      ? offsetOrOptions
+      : (offsetOrOptions.offset ?? 150);
+  const enabled =
+    typeof offsetOrOptions === "number"
+      ? true
+      : (offsetOrOptions.enabled ?? true);
+  const key =
+    typeof offsetOrOptions === "number" ? "" : (offsetOrOptions.key ?? "");
+
+  const [activeId, setActiveId] = useState<string | null>(
+    enabled ? (ids[0] ?? null) : null
+  );
   const tickingRef = useRef(false);
 
   useEffect(() => {
-    // 1. Thử nghiệm tối ưu bằng IntersectionObserver
-    const observerCallback: IntersectionObserverCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveId(entry.target.id);
+    if (!enabled) {
+      setActiveId(null);
+      return;
+    }
+
+    const updateActiveSection = () => {
+      const elements = ids
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => el !== null);
+
+      if (elements.length === 0) return;
+
+      const scrolledToBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 80;
+      if (scrolledToBottom) {
+        setActiveId(elements[elements.length - 1].id);
+        return;
+      }
+
+      let currentId = elements[0].id;
+      for (const el of elements) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= offset) {
+          currentId = el.id;
         }
-      });
+      }
+
+      setActiveId((prev) => (prev !== currentId ? currentId : prev));
     };
 
-    const observer = new IntersectionObserver(observerCallback, {
-      rootMargin: "-25% 0px -65% 0px",
-      threshold: 0,
-    });
-
-    const elements: HTMLElement[] = [];
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        observer.observe(el);
-        elements.push(el);
-      }
-    });
-
-    // 2. Fallback nhẹ nhàng với requestAnimationFrame (chống lag cuộn)
     const handleScroll = () => {
       if (!tickingRef.current) {
         window.requestAnimationFrame(() => {
-          const scrollPosition = window.scrollY + offset;
-          let currentId: string | null = null;
-
-          for (let i = 0; i < elements.length; i++) {
-            const el = elements[i];
-            if (scrollPosition >= el.offsetTop) {
-              currentId = el.id;
-            }
-          }
-
-          if (currentId) {
-            setActiveId((prev) => (prev !== currentId ? currentId : prev));
-          }
+          updateActiveSection();
           tickingRef.current = false;
         });
         tickingRef.current = true;
       }
     };
 
+    updateActiveSection();
+    const initTimer = window.setTimeout(updateActiveSection, 250);
+
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
 
     return () => {
-      observer.disconnect();
+      window.clearTimeout(initTimer);
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
     };
-  }, [ids, offset]);
+  }, [ids, offset, enabled, key]);
 
   return activeId;
 }

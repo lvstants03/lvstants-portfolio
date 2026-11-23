@@ -155,12 +155,12 @@ export default function AboutUsPage() {
                 </h3>
                 <p className="text-zinc-400 text-xs leading-relaxed">
                   {isVi
-                    ? "Kiến trúc các phân hệ cốt lõi của Hệ thống điều hành cảng biển (TOS), lập trình Bản đồ 2D Spatial-Temporal BA Map trực quan hóa hơn 1.200m cầu bến và tự động hóa quy trình tính cước đa bậc phức tạp."
-                    : "Architected core TOS modules, engineered 2D spatial-temporal Berth Allocation Map over 1,200m+ berth line, and automated multi-tier tariff calculation pipelines."}
+                    ? "Phát triển các phân hệ cốt lõi của Hệ thống điều hành cảng biển (GTOS): Bản đồ điều độ cầu bến 2D (BA Map), luồng hợp đồng OPS/PTC, tính cước đa tầng, hóa đơn điện tử BKAV và vận hành cổng."
+                    : "Developed core Terminal Operating System (GTOS) modules: 2D Berth Allocation Map (BA Map), OPS/PTC contract & multi-tier billing, BKAV e-Invoice integration, and gate/tracking operations."}
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-800/60">
-                {[".NET 9.0", "Microservices", "Spatial Math", "PostgreSQL"].map((tag) => (
+                {["Node.js", "Express.js", "MSSQL", "Knex.js", "BKAV e-Invoice"].map((tag) => (
                   <span key={tag} className="px-2 py-0.5 rounded text-[10px] font-mono bg-zinc-950 text-zinc-400 border border-zinc-800">
                     {tag}
                   </span>

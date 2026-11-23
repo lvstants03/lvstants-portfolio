@@ -14,24 +14,24 @@
       "company_short": "CEH Platform",
       "period": "05/2026 - Hiện tại",
       "location": "TP. Hồ Chí Minh, VN",
-      "summary": "Phát triển module cốt lõi Hệ thống điều hành cảng biển quốc tế GTOS (My Thuy International Port - MTIP), biểu đồ kế hoạch 2D và engine tính cước đa tầng.",
+      "summary": "Phát triển các phân hệ cốt lõi cho Hệ thống điều hành cảng quốc tế Mỹ Thủy (GTOS - MTIP): bản đồ điều độ cầu bến 2D (BA Map), quy trình hợp đồng - tính cước đa tầng OPS/PTC, hóa đơn điện tử BKAV và vận hành cổng/theo dõi phương tiện.",
       "projects": [
         {
           "name": "GTOS - Hệ thống Điều hành Cảng Quốc tế Mỹ Thủy (MTIP)",
           "responsibilities": [
-            "Xây dựng module cốt lõi Terminal Operating System (TOS): Berth Planning, Cargo Operations & Contract/Tariff Billing.",
-            "Phát triển biểu đồ không gian - thời gian 2D 'BA Map' trực quan hóa 1,200m+ tuyến cầu cảng với lịch ETA/ETB/ETD thời gian thực.",
-            "Triển khai Booking Allocation engine map dữ liệu hàng hóa thương mại vào các chuyến tàu đã lên lịch.",
-            "Thiết kế dịch vụ biểu cước đa tầng (GT, HP, Metric Ton, TEU) và quy tắc tự động chiết khấu cước cảng.",
-            "Refactor backend controllers sang kiến trúc modular độc lập, đảm bảo bảo trì cao và 0% lỗi hồi quy."
+            "Phát triển biểu đồ không gian - thời gian 2D BA Map: kéo-thả vị trí tàu theo mét thập phân, phát hiện va chạm cầu bến, ràng buộc booking/milestone khi xóa kế hoạch và hiển thị đa khung thời gian (tháng/quý).",
+            "Tái cấu trúc module Hợp đồng & Tính cước: xây dựng luồng xác nhận liên phòng ban OPS -> PTC (giữ thứ tự xác nhận, hủy xác nhận), engine tính cước đa tầng (GT, HP, MT, TEU), làm tròn USD 2 chữ số cho tàu ngoại và chữ ký động trên chứng từ.",
+            "Tích hợp Hóa đơn điện tử BKAV (tách dòng hóa đơn, tự động chuyển đổi môi trường Test/Prod) và xây dựng biểu đồ báo cáo doanh thu theo dịch vụ.",
+            "Tích hợp Gate Operations & Vehicle Tracking: cấu hình tuyến đường, theo dõi phương tiện, nhật ký cổng thực tế và tối ưu luồng Tally / hủy vào cổng.",
+            "Triển khai cơ chế Idempotency chống trùng lặp QR/giao dịch và chuẩn hóa hệ thống đa ngôn ngữ (VI/EN) đồng bộ từ backend đến giao diện."
           ]
         }
       ],
       "takeaways": [
         "Kiến trúc TOS Doanh nghiệp",
-        "Lập kế hoạch 2D Không gian - Thời gian",
-        "Engine Tính cước Đa tầng",
-        "Refactoring 0% Lỗi hồi quy"
+        "Điều độ cầu bến 2D (BA Map)",
+        "Hợp đồng OPS/PTC & Tính cước đa tầng",
+        "Hóa đơn điện tử BKAV & Idempotency"
       ]
     },
     "ceh-fullstack-dev": {
