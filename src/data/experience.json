@@ -26,18 +26,18 @@
           "url": "https://gtos-dungquat.cehcloud.net/",
           "techStack": ["Next.js 15", "React 19", "TypeScript", "TanStack Query", "Zustand", "Web Serial API", "Node.js", "PostgreSQL", "Socket.IO"],
           "responsibilities": [
-            "Hiện đại hóa kiến trúc từ Express/EJS legacy sang Hybrid Next.js 15 (App Router) + React 19 + TypeScript theo mô hình Layered Architecture (Repository - Service - Hook - Store) kết hợp TanStack Query/Table và Zod validation.",
-            "Tích hợp IoT Trạm cân & Cổng thông minh: giao tiếp Web Serial API đọc đầu cân điện tử VT-200, 3-camera live view, in phiếu cân, điều khiển Barrier và đồng bộ sự kiện cổng TAS theo thời gian thực.",
-            "Triển khai đồng bộ hai chiều với SmartHub (smarthubSyncService) kèm cơ chế Lock/Idempotency bảo toàn tính nhất quán dữ liệu giao dịch.",
-            "Phát triển trọn vẹn nghiệp vụ khai thác cảng: điều độ cầu bến 2D (BA Map Socket.IO), thiết kế block bãi (PortMap), kiểm đếm hàng rời (Tally), quy trình hợp đồng OPS/PTC, hóa đơn điện tử BKAV và báo cáo sản lượng."
+            "Hiện đại hóa kiến trúc từ Express/EJS legacy sang Hybrid Next.js 15 SSR + Custom Server (:8888) theo mô hình Layered Architecture (Repository - Service - Hook - Store) kết hợp TanStack Query/Table, Zustand và Zod.",
+            "Tích hợp IoT Trạm cân điện tử (Weighbridge): giao tiếp Web Serial API đọc trực tiếp đầu cân VT-200, luồng 3-camera live view đối soát và xuất in phiếu cân.",
+            "Phát triển các phân hệ điều độ cốt lõi trên Next.js & Backend: bản đồ cầu bến 2D BA Map (Socket.IO, ràng buộc booking/milestone), thiết kế block bãi (cmBlockDesign), cấu hình tuyến đường & theo dõi cổng (Gate Tracking, CancelGateIn).",
+            "Xây dựng nghiệp vụ Đặt lệnh/Booking (ordeirBulk, Booking Management), quy trình hợp đồng OPS/PTC, tính cước đa tầng, hóa đơn điện tử BKAV và báo cáo doanh thu/sản lượng Tally."
           ]
         }
       ],
       "keyTakeaways": [
         "Kiến trúc Hệ thống Điều hành Cảng biển (GTOS)",
-        "Modernization Next.js 15 & Layered Architecture",
-        "IoT Web Serial VT-200, 3-Camera & Barrier/TAS",
-        "Engine Tính cước OPS/PTC, BKAV & SmartHub Sync"
+        "Next.js 15 SSR Hybrid & Layered Architecture",
+        "IoT Web Serial VT-200 & 3-Camera Live View",
+        "BA Map 2D, Gate Tracking & BKAV e-Invoice"
       ]
     },
     {

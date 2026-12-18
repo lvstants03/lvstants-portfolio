@@ -28,18 +28,18 @@
         {
           "name": "GTOS - Gemadept Dung Quat International Port",
           "responsibilities": [
-            "Modernized legacy Express/EJS frontend into Hybrid Next.js 15 (App Router) + React 19 + TypeScript using Layered Architecture (Repository - Service - Hook - Store) with TanStack Query/Table and Zod validation.",
-            "Integrated real-time Weighbridge & Smart Gate IoT: Web Serial API for VT-200 scale indicators, 3-camera live view, ticket printing, Barrier control, and TAS gate event synchronization.",
-            "Implemented bidirectional SmartHub synchronization (smarthubSyncService) with Lock/Idempotency safeguards to ensure transaction data consistency.",
-            "Delivered end-to-end port operations: real-time 2D BA Map (Socket.IO), Yard Block Design (PortMap), bulk Tally, OPS/PTC billing, BKAV e-Invoice, and throughput reporting."
+            "Modernized legacy Express/EJS frontend into Hybrid Next.js 15 SSR + Custom Server (:8888) using Layered Architecture (Repository - Service - Hook - Store) with TanStack Query/Table, Zustand, and Zod.",
+            "Integrated Weighbridge IoT: Web Serial API for live VT-200 scale indicator readings, 3-camera live view monitoring, and weighbridge ticket printing.",
+            "Built core planning & gate modules on Next.js & Express: 2D BA Map (Socket.IO, booking/milestone validation), yard block design (cmBlockDesign), route config, and Gate Tracking / CancelGateIn.",
+            "Delivered bulk order & booking workflows (ordeirBulk, Booking Management), OPS/PTC multi-tier billing, BKAV e-Invoice, and revenue/Tally throughput reporting."
           ]
         }
       ],
       "takeaways": [
         "Enterprise TOS Architecture",
-        "Next.js 15 Modernization & Layered Architecture",
-        "IoT Web Serial VT-200, 3-Camera & Barrier/TAS",
-        "OPS/PTC Billing, BKAV & SmartHub Sync"
+        "Next.js 15 SSR Hybrid & Layered Architecture",
+        "IoT Web Serial VT-200 & 3-Camera Live View",
+        "2D BA Map, Gate Tracking & BKAV e-Invoice"
       ]
     },
     "ceh-fullstack-dev": {

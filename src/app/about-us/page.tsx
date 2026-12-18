@@ -199,8 +199,8 @@ export default function AboutUsPage() {
                 </h3>
                 <p className="text-zinc-400 text-xs leading-relaxed">
                   {isVi
-                    ? "Tái kiến trúc sang Hybrid Next.js 15 (Layered Architecture) + Express: tích hợp IoT đầu cân VT-200 (Web Serial), 3-camera live view, Barrier/TAS, đồng bộ SmartHub, BA Map Socket.IO, Tally và BKAV."
-                    : "Rebuilt on Hybrid Next.js 15 (Layered Architecture) + Express: integrated Web Serial VT-200 weighbridge IoT, 3-camera live view, Barrier/TAS, SmartHub sync, Socket.IO BA Map, Tally, and BKAV."}
+                    ? "Tái kiến trúc sang Hybrid Next.js 15 SSR (Layered Architecture) + Custom Server: tích hợp IoT đầu cân VT-200 (Web Serial) & 3-camera live view, BA Map 2D, Block Design, Gate Tracking, Đặt lệnh & BKAV."
+                    : "Rebuilt on Hybrid Next.js 15 SSR (Layered Architecture) + Custom Server: Web Serial VT-200 weighbridge IoT & 3-camera live view, 2D BA Map, Block Design, Gate Tracking, Booking & BKAV."}
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-800/60">

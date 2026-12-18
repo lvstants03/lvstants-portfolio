@@ -120,8 +120,8 @@ export default function ProjectSections() {
             </div>
             <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-3">
               {isVi
-                ? "Tái kiến trúc Hybrid Next.js 15 (Layered Architecture) + Express: tích hợp IoT đầu cân VT-200 (Web Serial), 3-camera live view, Barrier/TAS, đồng bộ SmartHub, BA Map Socket.IO, Tally và BKAV."
-                : "Hybrid Next.js 15 (Layered Architecture) + Express rebuild: Web Serial VT-200 weighbridge IoT, 3-camera live view, Barrier/TAS, SmartHub sync, Socket.IO BA Map, Tally, and BKAV."}
+                ? "Tái kiến trúc Hybrid Next.js 15 SSR (Layered Architecture) + Custom Server: tích hợp IoT đầu cân VT-200 (Web Serial) & 3-camera live view, BA Map 2D, Block Design, Gate Tracking, Đặt lệnh & BKAV."
+                : "Hybrid Next.js 15 SSR (Layered Architecture) + Custom Server rebuild: Web Serial VT-200 weighbridge IoT & 3-camera live view, 2D BA Map, Block Design, Gate Tracking, Booking & BKAV."}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {["Next.js 15", "TypeScript", "TanStack Query", "Web Serial", "Node.js", "PostgreSQL"].map((tech) => (
