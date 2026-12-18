@@ -204,7 +204,7 @@ export default function AboutUsPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-800/60">
-                {["Next.js 15", "TypeScript", "Web Serial", "Socket.IO", "MSSQL"].map((tag) => (
+                {["Next.js 15", "TypeScript", "Web Serial", "Socket.IO", "PostgreSQL"].map((tag) => (
                   <span key={tag} className="px-2 py-0.5 rounded text-[10px] font-mono bg-zinc-950 text-zinc-400 border border-zinc-800">
                     {tag}
                   </span>

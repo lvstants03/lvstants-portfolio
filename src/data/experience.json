@@ -24,7 +24,7 @@
         {
           "name": "GTOS - Gemadept Dung Quat International Port",
           "url": "https://gtos-dungquat.cehcloud.net/",
-          "techStack": ["Next.js 15", "React 19", "TypeScript", "TanStack Query", "Zustand", "Web Serial API", "Node.js", "MSSQL", "Socket.IO"],
+          "techStack": ["Next.js 15", "React 19", "TypeScript", "TanStack Query", "Zustand", "Web Serial API", "Node.js", "PostgreSQL", "Socket.IO"],
           "responsibilities": [
             "Hiện đại hóa kiến trúc từ Express/EJS legacy sang Hybrid Next.js 15 (App Router) + React 19 + TypeScript theo mô hình Layered Architecture (Repository - Service - Hook - Store) kết hợp TanStack Query/Table và Zod validation.",
             "Tích hợp IoT Trạm cân & Cổng thông minh: giao tiếp Web Serial API đọc đầu cân điện tử VT-200, 3-camera live view, in phiếu cân, điều khiển Barrier và đồng bộ sự kiện cổng TAS theo thời gian thực.",

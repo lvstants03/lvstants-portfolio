@@ -124,7 +124,7 @@ export default function ProjectSections() {
                 : "Hybrid Next.js 15 (Layered Architecture) + Express rebuild: Web Serial VT-200 weighbridge IoT, 3-camera live view, Barrier/TAS, SmartHub sync, Socket.IO BA Map, Tally, and BKAV."}
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {["Next.js 15", "TypeScript", "TanStack Query", "Web Serial", "Node.js", "MSSQL"].map((tech) => (
+              {["Next.js 15", "TypeScript", "TanStack Query", "Web Serial", "Node.js", "PostgreSQL"].map((tech) => (
                 <span key={tech} className="px-2 py-0.5 text-xs font-mono bg-zinc-950 text-zinc-300 border border-zinc-800 rounded">
                   {tech}
                 </span>
