@@ -14,24 +14,32 @@
       "company_short": "CEH Platform",
       "period": "05/2026 - Hiện tại",
       "location": "TP. Hồ Chí Minh, VN",
-      "summary": "Phát triển các phân hệ cốt lõi cho Hệ thống điều hành cảng quốc tế Mỹ Thủy (GTOS - MTIP): bản đồ điều độ cầu bến 2D (BA Map), quy trình hợp đồng - tính cước đa tầng OPS/PTC, hóa đơn điện tử BKAV và vận hành cổng/theo dõi phương tiện.",
+      "summary": "Phát triển và vận hành Production các phân hệ cốt lõi cho Hệ thống điều hành cảng quốc tế Mỹ Thủy (GTOS - MTIP): bản đồ điều độ cầu bến 2D (BA Map), engine tính cước & quy trình hợp đồng OPS/PTC, vòng đời hóa đơn điện tử BKAV và vận hành cổng.",
       "projects": [
         {
           "name": "GTOS - Hệ thống Điều hành Cảng Quốc tế Mỹ Thủy (MTIP)",
           "responsibilities": [
-            "Phát triển biểu đồ không gian - thời gian 2D BA Map: kéo-thả vị trí tàu theo mét thập phân, phát hiện va chạm cầu bến, ràng buộc booking/milestone khi xóa kế hoạch và hiển thị đa khung thời gian (tháng/quý).",
-            "Tái cấu trúc module Hợp đồng & Tính cước: xây dựng luồng xác nhận liên phòng ban OPS -> PTC (giữ thứ tự xác nhận, hủy xác nhận), engine tính cước đa tầng (GT, HP, MT, TEU), làm tròn USD 2 chữ số cho tàu ngoại và chữ ký động trên chứng từ.",
-            "Tích hợp Hóa đơn điện tử BKAV (tách dòng hóa đơn, tự động chuyển đổi môi trường Test/Prod) và xây dựng biểu đồ báo cáo doanh thu theo dịch vụ.",
-            "Tích hợp Gate Operations & Vehicle Tracking: cấu hình tuyến đường, theo dõi phương tiện, nhật ký cổng thực tế và tối ưu luồng Tally / hủy vào cổng.",
-            "Triển khai cơ chế Idempotency chống trùng lặp QR/giao dịch và chuẩn hóa hệ thống đa ngôn ngữ (VI/EN) đồng bộ từ backend đến giao diện."
+            "Xây dựng bản đồ điều độ cầu bến 2D (BA Map) theo không gian - thời gian: kéo-thả tàu theo mét thập phân, phát hiện va chạm cầu bến, ràng buộc booking/milestone và theo dõi năng suất đa cẩu.",
+            "Thiết kế quy trình hợp đồng & tính cước liên phòng ban OPS -> PTC: kiểm soát thứ tự xác nhận/hủy phiếu tính cước (Cancel PTC), engine tính cước đa tầng (GT, HP, MT, TEU), xử lý VAT, hạn mức tín dụng và làm tròn đa tiền tệ VND/USD.",
+            "Tích hợp và vận hành Production Hóa đơn điện tử BKAV: tự động tách dòng, kiểm soát vòng đời phát hành & thu hồi hóa đơn (CmdType 303) với cơ chế chặn xung đột dải số và chuẩn hóa múi giờ UTC+7.",
+            "Triển khai Idempotency chống trùng lặp giao dịch/QR, phân quyền RBAC, tích hợp Gate Operations (tuyến đường, theo dõi phương tiện) và hệ thống báo cáo doanh thu - sản lượng cảng."
+          ]
+        },
+        {
+          "name": "GTOS - Cảng Quốc tế Gemadept Dung Quất",
+          "responsibilities": [
+            "Hiện đại hóa kiến trúc từ Express/EJS legacy sang Hybrid Next.js 15 (App Router) + React 19 + TypeScript theo mô hình Layered Architecture (Repository - Service - Hook - Store) kết hợp TanStack Query/Table và Zod validation.",
+            "Tích hợp IoT Trạm cân & Cổng thông minh: giao tiếp Web Serial API đọc đầu cân điện tử VT-200, 3-camera live view, in phiếu cân, điều khiển Barrier và đồng bộ sự kiện cổng TAS theo thời gian thực.",
+            "Triển khai đồng bộ hai chiều với SmartHub (smarthubSyncService) kèm cơ chế Lock/Idempotency bảo toàn tính nhất quán dữ liệu giao dịch.",
+            "Phát triển trọn vẹn nghiệp vụ khai thác cảng: điều độ cầu bến 2D (BA Map Socket.IO), thiết kế block bãi (PortMap), kiểm đếm hàng rời (Tally), quy trình hợp đồng OPS/PTC, hóa đơn điện tử BKAV và báo cáo sản lượng."
           ]
         }
       ],
       "takeaways": [
         "Kiến trúc TOS Doanh nghiệp",
-        "Điều độ cầu bến 2D (BA Map)",
-        "Hợp đồng OPS/PTC & Tính cước đa tầng",
-        "Hóa đơn điện tử BKAV & Idempotency"
+        "Modernization Next.js 15 & Layered Architecture",
+        "IoT Web Serial VT-200, 3-Camera & Barrier/TAS",
+        "Engine Tính cước OPS/PTC, BKAV & SmartHub Sync"
       ]
     },
     "ceh-fullstack-dev": {

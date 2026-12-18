@@ -14,24 +14,32 @@
       "company_short": "CEH Platform",
       "period": "05/2026 - Present",
       "location": "Ho Chi Minh City, VN",
-      "summary": "Developed core modules for My Thuy International Port Operating System (GTOS - MTIP), covering 2D berth planning (BA Map), OPS/PTC contract & multi-tier tariff workflows, BKAV e-Invoice integration, and gate/vehicle tracking operations.",
+      "summary": "Engineered and operated production core modules for My Thuy International Port Operating System (GTOS - MTIP), covering 2D berth planning (BA Map), OPS/PTC contract & multi-tier tariff workflows, BKAV e-Invoice lifecycle, and gate operations.",
       "projects": [
         {
           "name": "GTOS - My Thuy International Port Operating System (MTIP)",
           "responsibilities": [
-            "Engineered the 2D spatial-temporal BA Map: drag-and-drop vessel positioning with decimal meter precision, berth collision detection, booking/milestone validation on plan deletion, and month/quarter timeline views.",
-            "Refactored Contracts & Multi-tier Billing: implemented the cross-team OPS -> PTC confirmation workflow (preserving order with rollback support), multi-tier tariff calculation (GT, HP, MT, TEU), 2-decimal USD rounding for foreign vessels, and dynamic document signatures.",
-            "Integrated BKAV e-Invoice (multi-line itemization, automatic Test/Prod environment routing) and enhanced service revenue analytics charts.",
-            "Integrated Gate Operations & Vehicle Tracking: route configuration APIs, real-time vehicle tracking, actual gate logs, and Tally / cancel gate-in workflows.",
-            "Implemented Idempotency safeguards to prevent duplicate QR/transactions and standardized full-stack bilingual VI/EN i18n."
+            "Engineered the 2D spatial-temporal BA Map: drag-and-drop vessel positioning with decimal meter precision, berth collision detection, booking/milestone constraints, and multi-crane throughput tracking.",
+            "Designed cross-department OPS -> PTC contract & billing workflows: order-preserving approvals, Cancel PTC synchronization across Prod/Test DBs, multi-tier tariff engine (GT, HP, MT, TEU), VAT handling, credit limits, and VND/USD currency rounding.",
+            "Integrated and operated BKAV e-Invoice in Production: automated line-item splitting, draft/release and unissued invoice revocation (CmdType 303) with sequence-conflict guardrails and UTC+7 normalization.",
+            "Implemented payment/QR Idempotency, RBAC access control, Gate Operations (route config, vehicle tracking), and port revenue/throughput reporting."
+          ]
+        },
+        {
+          "name": "GTOS - Gemadept Dung Quat International Port",
+          "responsibilities": [
+            "Modernized legacy Express/EJS frontend into Hybrid Next.js 15 (App Router) + React 19 + TypeScript using Layered Architecture (Repository - Service - Hook - Store) with TanStack Query/Table and Zod validation.",
+            "Integrated real-time Weighbridge & Smart Gate IoT: Web Serial API for VT-200 scale indicators, 3-camera live view, ticket printing, Barrier control, and TAS gate event synchronization.",
+            "Implemented bidirectional SmartHub synchronization (smarthubSyncService) with Lock/Idempotency safeguards to ensure transaction data consistency.",
+            "Delivered end-to-end port operations: real-time 2D BA Map (Socket.IO), Yard Block Design (PortMap), bulk Tally, OPS/PTC billing, BKAV e-Invoice, and throughput reporting."
           ]
         }
       ],
       "takeaways": [
         "Enterprise TOS Architecture",
-        "2D Spatial-Temporal Planning (BA Map)",
-        "OPS/PTC Billing & Multi-tier Tariffs",
-        "BKAV e-Invoice & Idempotency"
+        "Next.js 15 Modernization & Layered Architecture",
+        "IoT Web Serial VT-200, 3-Camera & Barrier/TAS",
+        "OPS/PTC Billing, BKAV & SmartHub Sync"
       ]
     },
     "ceh-fullstack-dev": {

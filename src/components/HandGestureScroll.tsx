@@ -256,25 +256,43 @@ export default function HandGestureScroll() {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     try {
-      if (!(window as any).Hands) {
-        await new Promise((resolve) => {
-          const script1 = document.createElement("script");
-          script1.src = "https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js";
-          script1.crossOrigin = "anonymous";
+      const loadScript = (src: string) =>
+        new Promise<void>((resolve, reject) => {
+          const existing = document.querySelector(`script[src="${src}"]`) as HTMLScriptElement | null;
+          if (existing) {
+            if (existing.dataset.loaded === "true") {
+              resolve();
+              return;
+            }
+            existing.addEventListener("load", () => resolve(), { once: true });
+            existing.addEventListener("error", () => reject(new Error(`Failed to load ${src}`)), { once: true });
+            return;
+          }
 
-          const script2 = document.createElement("script");
-          script2.src = "https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js";
-          script2.crossOrigin = "anonymous";
-
-          document.body.appendChild(script1);
-          document.body.appendChild(script2);
-
-          script2.onload = () => resolve(true);
+          const script = document.createElement("script");
+          script.src = src;
+          script.crossOrigin = "anonymous";
+          script.onload = () => {
+            script.dataset.loaded = "true";
+            resolve();
+          };
+          script.onerror = () => reject(new Error(`Failed to load ${src}`));
+          document.body.appendChild(script);
         });
+
+      if (typeof (window as any).Hands !== "function" || typeof (window as any).Camera !== "function") {
+        await Promise.all([
+          loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"),
+          loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"),
+        ]);
       }
 
       const Hands = (window as any).Hands;
       const CameraUtils = (window as any).Camera;
+
+      if (typeof Hands !== "function" || typeof CameraUtils !== "function") {
+        throw new Error("MediaPipe Hands or Camera constructor is unavailable");
+      }
 
       const hands = new Hands({
         locateFile: (file: string) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,

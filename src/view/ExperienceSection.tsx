@@ -164,14 +164,28 @@ export default function ExperienceSection() {
                     const translatedProjName = t(`${expPrefix}.items.${currentExp.id}.projects.${pIdx}.name`, { defaultValue: proj.name });
                     const translatedResList = t(`${expPrefix}.items.${currentExp.id}.projects.${pIdx}.responsibilities`, { returnObjects: true });
                     const resItems = Array.isArray(translatedResList) ? translatedResList : proj.responsibilities;
+                    const projUrl = "url" in proj ? (proj as { url?: string }).url : undefined;
 
                     return (
                       <div key={pIdx} className="p-5 rounded-2xl bg-zinc-950/60 border border-zinc-800/80 space-y-3.5">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <h4 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2">
-                            <Code2 className="w-4 h-4 text-yellow-400 shrink-0" />
-                            <span>{translatedProjName}</span>
-                          </h4>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h4 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2">
+                              <Code2 className="w-4 h-4 text-yellow-400 shrink-0" />
+                              <span>{translatedProjName}</span>
+                            </h4>
+                            {projUrl && (
+                              <a
+                                href={projUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
+                              >
+                                <span>Live Prod</span>
+                                <ArrowUpRight className="w-3 h-3" />
+                              </a>
+                            )}
+                          </div>
 
                           <div className="flex flex-wrap gap-1.5">
                             {proj.techStack.map((tech) => (

@@ -68,24 +68,63 @@ export default function ProjectSections() {
         />
 
         {/* Enterprise Case Studies Highlight */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
           <div className="p-5 rounded-2xl bg-zinc-900/50 border border-zinc-800 hover:border-yellow-500/35 transition-colors">
             <div className="flex items-center justify-between gap-2 mb-2.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-yellow-400">
                 <Anchor className="w-3.5 h-3.5" />
                 <span>GTOS · MY THUY PORT (MTIP)</span>
               </span>
-              <span className="text-xs font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
-                1,200m+ Berth
-              </span>
+              <div className="flex items-center gap-2">
+                <a
+                  href="https://gtos-mtip.hethongdulieu.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-mono font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
+                >
+                  Live Prod ↗
+                </a>
+                <span className="text-xs font-mono text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
+                  1,200m+ Berth
+                </span>
+              </div>
             </div>
             <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-3">
               {isVi
-                ? "Hệ thống điều hành cảng biển tổng hợp: bản đồ điều độ cầu bến 2D (BA Map), luồng hợp đồng - tính cước OPS/PTC, hóa đơn điện tử BKAV và vận hành cổng/theo dõi xe."
-                : "Terminal Operating System: 2D Berth Allocation Map, OPS/PTC contract & multi-tier tariff billing, BKAV e-Invoice, and gate/vehicle tracking."}
+                ? "Hệ thống điều hành cảng biển Production: điều độ cầu bến 2D (BA Map) & đa cẩu, luồng hợp đồng - tính cước đa tầng OPS/PTC, vòng đời hóa đơn điện tử BKAV (CmdType 303), Idempotency và vận hành cổng."
+                : "Production Terminal Operating System: 2D Berth Allocation Map & multi-crane tracking, OPS/PTC multi-tier tariff billing, BKAV e-Invoice lifecycle (CmdType 303), Idempotency, and gate operations."}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {["Node.js", "Express.js", "MSSQL", "Knex.js", "Redis", "BKAV e-Invoice"].map((tech) => (
+                <span key={tech} className="px-2 py-0.5 text-xs font-mono bg-zinc-950 text-zinc-300 border border-zinc-800 rounded">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-zinc-900/50 border border-zinc-800 hover:border-yellow-500/35 transition-colors">
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-yellow-400">
+                <Anchor className="w-3.5 h-3.5" />
+                <span>GTOS · GEMADEPT DUNG QUAT</span>
+              </span>
+              <a
+                href="https://gtos-dungquat.cehcloud.net/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-mono font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
+              >
+                Live Prod ↗
+              </a>
+            </div>
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-3">
+              {isVi
+                ? "Tái kiến trúc Hybrid Next.js 15 (Layered Architecture) + Express: tích hợp IoT đầu cân VT-200 (Web Serial), 3-camera live view, Barrier/TAS, đồng bộ SmartHub, BA Map Socket.IO, Tally và BKAV."
+                : "Hybrid Next.js 15 (Layered Architecture) + Express rebuild: Web Serial VT-200 weighbridge IoT, 3-camera live view, Barrier/TAS, SmartHub sync, Socket.IO BA Map, Tally, and BKAV."}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {["Next.js 15", "TypeScript", "TanStack Query", "Web Serial", "Node.js", "MSSQL"].map((tech) => (
                 <span key={tech} className="px-2 py-0.5 text-xs font-mono bg-zinc-950 text-zinc-300 border border-zinc-800 rounded">
                   {tech}
                 </span>

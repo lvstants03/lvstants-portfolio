@@ -143,24 +143,68 @@ export default function AboutUsPage() {
             <span>{isVi ? "Dấu ấn Thực chiến Doanh nghiệp" : "Enterprise Case Studies"}</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Project 1: MTIP TOS */}
             <div className="p-6 rounded-2xl bg-zinc-900/30 border border-zinc-800/80 hover:border-zinc-700 transition-all flex flex-col justify-between space-y-4">
               <div className="space-y-2.5">
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-yellow-400/10 text-yellow-400 border border-yellow-500/20 rounded">
-                  PORT LOGISTICS & TOS
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-yellow-400/10 text-yellow-400 border border-yellow-500/20 rounded">
+                    PORT LOGISTICS &amp; TOS
+                  </span>
+                  <a
+                    href="https://gtos-mtip.hethongdulieu.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[10px] font-mono font-semibold px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 rounded hover:bg-emerald-500/20 transition-colors"
+                  >
+                    Live Prod ↗
+                  </a>
+                </div>
                 <h3 className="text-base font-bold text-white tracking-tight">
                   {isVi ? "Cảng Quốc tế Mỹ Thủy (MTIP)" : "My Thuy International Port"}
                 </h3>
                 <p className="text-zinc-400 text-xs leading-relaxed">
                   {isVi
-                    ? "Phát triển các phân hệ cốt lõi của Hệ thống điều hành cảng biển (GTOS): Bản đồ điều độ cầu bến 2D (BA Map), luồng hợp đồng OPS/PTC, tính cước đa tầng, hóa đơn điện tử BKAV và vận hành cổng."
-                    : "Developed core Terminal Operating System (GTOS) modules: 2D Berth Allocation Map (BA Map), OPS/PTC contract & multi-tier billing, BKAV e-Invoice integration, and gate/tracking operations."}
+                    ? "Phát triển và vận hành Production Hệ thống điều hành cảng (GTOS): Bản đồ cầu bến 2D & đa cẩu, quy trình OPS/PTC & tính cước đa tầng, vòng đời hóa đơn điện tử BKAV (CmdType 303), Idempotency và vận hành cổng."
+                    : "Engineered and operated Production Terminal Operating System (GTOS): 2D Berth Allocation & multi-crane tracking, OPS/PTC multi-tier billing, BKAV e-Invoice lifecycle (CmdType 303), Idempotency, and gate operations."}
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-800/60">
                 {["Node.js", "Express.js", "MSSQL", "Knex.js", "BKAV e-Invoice"].map((tag) => (
+                  <span key={tag} className="px-2 py-0.5 rounded text-[10px] font-mono bg-zinc-950 text-zinc-400 border border-zinc-800">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Project 2: Gemadept Dung Quat TOS */}
+            <div className="p-6 rounded-2xl bg-zinc-900/30 border border-zinc-800/80 hover:border-zinc-700 transition-all flex flex-col justify-between space-y-4">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-yellow-400/10 text-yellow-400 border border-yellow-500/20 rounded">
+                    HYBRID NEXT.JS &amp; IOT TOS
+                  </span>
+                  <a
+                    href="https://gtos-dungquat.cehcloud.net/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[10px] font-mono font-semibold px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 rounded hover:bg-emerald-500/20 transition-colors"
+                  >
+                    Live Prod ↗
+                  </a>
+                </div>
+                <h3 className="text-base font-bold text-white tracking-tight">
+                  {isVi ? "Cảng Quốc tế Gemadept Dung Quất" : "Gemadept Dung Quat International Port"}
+                </h3>
+                <p className="text-zinc-400 text-xs leading-relaxed">
+                  {isVi
+                    ? "Tái kiến trúc sang Hybrid Next.js 15 (Layered Architecture) + Express: tích hợp IoT đầu cân VT-200 (Web Serial), 3-camera live view, Barrier/TAS, đồng bộ SmartHub, BA Map Socket.IO, Tally và BKAV."
+                    : "Rebuilt on Hybrid Next.js 15 (Layered Architecture) + Express: integrated Web Serial VT-200 weighbridge IoT, 3-camera live view, Barrier/TAS, SmartHub sync, Socket.IO BA Map, Tally, and BKAV."}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-800/60">
+                {["Next.js 15", "TypeScript", "Web Serial", "Socket.IO", "MSSQL"].map((tag) => (
                   <span key={tag} className="px-2 py-0.5 rounded text-[10px] font-mono bg-zinc-950 text-zinc-400 border border-zinc-800">
                     {tag}
                   </span>
