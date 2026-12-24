@@ -177,7 +177,7 @@ export default function AboutUsPage() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-mono text-live hover:underline"
                     >
-                      <span>Live Prod</span>
+                      <span>{isVi ? "Đường dẫn sản phẩm" : "Product Link"}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   ) : (

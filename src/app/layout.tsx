@@ -1,4 +1,4 @@
-import { Plus_Jakarta_Sans, Cormorant_Garamond, JetBrains_Mono } from "next/font/google";
+import { Be_Vietnam_Pro, IBM_Plex_Mono } from "next/font/google";
 import Footer from "../view/Footer";
 import { Metadata } from "next";
 import Header from "@/view/Header";
@@ -6,25 +6,17 @@ import InteractiveWidgets from "@/components/InteractiveWidgets";
 import "../styles/globals.css";
 import I18nProvider from "@/config/i18/I18nProvider";
 
-const jakarta = Plus_Jakarta_Sans({
+const beVietnam = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin", "vietnamese"],
-  style: ["normal", "italic"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-cormorant",
+  variable: "--font-be-vietnam",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
+const ibmMono = IBM_Plex_Mono({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600"],
-  variable: "--font-jetbrains",
+  variable: "--font-ibm-mono",
   display: "swap",
 });
 
@@ -143,7 +135,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${jakarta.variable} ${cormorant.variable} ${jetbrains.variable} scroll-smooth`}
+      className={`${beVietnam.variable} ${ibmMono.variable} scroll-smooth`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

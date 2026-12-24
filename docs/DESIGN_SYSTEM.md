@@ -34,10 +34,9 @@ The portfolio follows an **Architectural Editorial Dark** aesthetic inspired by 
 ---
 
 ## 3. Typography (`src/app/layout.tsx`)
-All three families load with `subsets: ["latin", "vietnamese"]` for crisp Vietnamese diacritics:
-1. **UI & Body Sans (`--font-jakarta`):** `Plus Jakarta Sans` — clean geometric-humanist sans with tight heading tracking (`-0.03em` to `-0.035em`).
-2. **Editorial Display Serif (`--font-cormorant`):** `Cormorant Garamond` (Italic) — signature editorial accent inside Hero H1, Section H2s, Page Headers, and Footer CTA.
-3. **Technical Mono (`--font-jetbrains`):** `JetBrains Mono` — section indices (`01–05`), dates, metrics (`tabular-nums`), tech chips, and terminal snippets.
+Both families load with `subsets: ["latin", "vietnamese"]` for crisp Vietnamese diacritics and clean Swiss studio precision (zero gimmicky italic serif):
+1. **Primary Sans (`--font-be-vietnam`):** `Be Vietnam Pro` — neo-grotesque typeface crafted for razor-sharp Vietnamese & Latin legibility across headings and body text (`tracking-[-0.03em]` to `tracking-[-0.035em]` on display headings).
+2. **Technical Mono (`--font-ibm-mono`):** `IBM Plex Mono` — architectural monospace for section indices (`01–05`), dates, metrics (`tabular-nums`), tech chips, and terminal snippets.
 
 ---
 

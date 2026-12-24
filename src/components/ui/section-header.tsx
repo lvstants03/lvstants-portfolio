@@ -40,14 +40,12 @@ export function SectionHeader({
           </span>
         </div>
 
-        <h2 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-bold text-ink-primary tracking-[-0.03em] leading-[1.08]">
+        <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold text-ink-primary tracking-[-0.03em] leading-[1.12]">
           {title}
           {accent ? (
             <>
               {" "}
-              <span className="font-display italic font-medium text-accent tracking-normal text-[1.12em]">
-                {accent}
-              </span>
+              <span className="text-accent">{accent}</span>
             </>
           ) : null}
         </h2>

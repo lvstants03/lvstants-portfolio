@@ -18,7 +18,7 @@ export default function NotFound() {
         </div>
 
         <div className="space-y-4">
-          <h1 className="font-display italic font-medium text-7xl sm:text-9xl text-accent leading-none tracking-tight">
+          <h1 className="font-mono font-semibold text-7xl sm:text-8xl text-accent leading-none tracking-[-0.04em] tabular">
             404
           </h1>
           <h2 className="text-2xl sm:text-3xl font-bold text-ink-primary tracking-[-0.025em]">

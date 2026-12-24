@@ -53,14 +53,12 @@ export function PageHeader({
         {meta ? <div className="ml-auto">{meta}</div> : null}
       </div>
 
-      <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-ink-primary tracking-[-0.035em] leading-[1.06] max-w-4xl">
+      <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold text-ink-primary tracking-[-0.035em] leading-[1.1] max-w-4xl">
         {title}
         {accent ? (
           <>
             {" "}
-            <span className="font-display italic font-medium text-accent tracking-normal text-[1.12em]">
-              {accent}
-            </span>
+            <span className="text-accent">{accent}</span>
           </>
         ) : null}
       </h1>

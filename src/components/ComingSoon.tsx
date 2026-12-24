@@ -31,10 +31,8 @@ export default function ComingSoon({ title, description, backUrl = "/" }: Coming
           </span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-bold text-ink-primary tracking-[-0.03em]">
-          <span className="font-display italic font-medium text-accent text-[1.12em]">
-            {resolvedTitle}
-          </span>
+        <h1 className="text-3xl sm:text-5xl font-semibold text-ink-primary tracking-[-0.03em]">
+          <span className="text-accent">{resolvedTitle}</span>
         </h1>
 
         <p className="text-sm sm:text-base text-ink-secondary max-w-md mx-auto leading-[1.7]">

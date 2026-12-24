@@ -28,9 +28,9 @@ export default function Footer() {
               </span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-[-0.035em] leading-[1.06] text-ink-primary">
+            <h2 className="text-3xl sm:text-5xl lg:text-[3.1rem] font-semibold tracking-[-0.035em] leading-[1.12] text-ink-primary">
               {isVi ? "Cùng kiến tạo những hệ thống" : "Let's build something"}{" "}
-              <span className="font-display italic font-medium text-accent text-[1.12em]">
+              <span className="text-accent">
                 {isVi ? "bền vững." : "enduring."}
               </span>
             </h2>

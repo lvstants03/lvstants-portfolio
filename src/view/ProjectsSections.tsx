@@ -124,7 +124,7 @@ export default function ProjectSections() {
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/[0.12] bg-white/[0.03] hover:bg-accent hover:border-accent text-ink-primary hover:text-canvas text-xs font-mono font-medium transition-all duration-200"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-live group-hover:bg-current" />
-                      <span>Live Prod</span>
+                      <span>{isVi ? "Đường dẫn sản phẩm" : "Product Link"}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   ) : (

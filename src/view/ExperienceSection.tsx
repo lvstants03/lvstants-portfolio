@@ -9,7 +9,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { TechChip } from "@/components/ui/chip";
 
 export default function ExperienceSection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const experiences = experienceData.workExperience;
   const [selectedId, setSelectedId] = useState(experiences[0]?.id || "");
   const expPrefix = "experience";
@@ -193,7 +193,9 @@ export default function ExperienceSection() {
                                 className="inline-flex items-center gap-1.5 text-xs font-mono text-live hover:underline"
                               >
                                 <span className="w-1.5 h-1.5 rounded-full bg-live" />
-                                <span>Live Prod</span>
+                                <span>
+                                  {i18n.language === "vi" ? "Đường dẫn sản phẩm" : "Product Link"}
+                                </span>
                                 <ArrowUpRight className="w-3.5 h-3.5" />
                               </a>
                             )}

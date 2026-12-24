@@ -51,7 +51,7 @@ export default function HomeView() {
     },
     {
       value: "2",
-      label: isVi ? "Cảng biển Live Prod" : "Live Port Systems",
+      label: isVi ? "Hệ thống Cảng vận hành" : "Production Port Systems",
     },
     {
       value: "5",
@@ -94,22 +94,18 @@ export default function HomeView() {
               </span>
             </div>
 
-            {/* Commanding Editorial Headline */}
+            {/* Commanding Swiss Grotesque Headline */}
             <div className="space-y-5">
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-ink-primary tracking-[-0.035em] leading-[1.06]">
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-semibold text-ink-primary tracking-[-0.035em] leading-[1.12]">
                 {isVi ? (
                   <>
                     Kỹ sư Phần mềm kiến tạo hệ thống{" "}
-                    <span className="font-display italic font-medium text-accent tracking-normal text-[1.12em]">
-                      bền vững &amp; quy mô.
-                    </span>
+                    <span className="text-accent">bền vững &amp; quy mô.</span>
                   </>
                 ) : (
                   <>
                     Software Engineer crafting{" "}
-                    <span className="font-display italic font-medium text-accent tracking-normal text-[1.12em]">
-                      resilient enterprise systems.
-                    </span>
+                    <span className="text-accent">resilient enterprise systems.</span>
                   </>
                 )}
               </h1>
