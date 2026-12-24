@@ -37,7 +37,8 @@ export function useScrollSpy(
     const updateActiveSection = () => {
       const elements = ids
         .map((id) => document.getElementById(id))
-        .filter((el): el is HTMLElement => el !== null);
+        .filter((el): el is HTMLElement => el !== null)
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
 
       if (elements.length === 0) return;
 

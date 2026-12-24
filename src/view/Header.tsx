@@ -14,7 +14,7 @@ interface HeaderProps {
   onNavigate?: (sectionId: string) => void;
 }
 
-const defaultSectionIds = ["home", "introduce", "skills", "projects", "certificates", "experience"];
+const defaultSectionIds = ["home", "introduce", "skills", "projects", "experience", "certificates"];
 
 const handleSmoothScroll = (elementId: string) => {
   const element = document.getElementById(elementId);
