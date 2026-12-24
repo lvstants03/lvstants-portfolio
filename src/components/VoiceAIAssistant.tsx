@@ -409,106 +409,96 @@ export default function VoiceAIAssistant() {
   };
 
   return (
-    <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-[95] flex flex-col items-end gap-2.5 pointer-events-none">
-      
-      {/* Floating Subtitles Toast Bubble - Nhỏ gọn, tinh tế, tự ẩn sau 4s */}
+    <>
       <AnimatePresence>
         {showToast && (
           <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
+            initial={{ opacity: 0, y: 8, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
+            exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="pointer-events-auto max-w-xs sm:max-w-sm w-auto px-4 py-3 rounded-2xl bg-zinc-950/95 border border-yellow-500/30 shadow-2xl backdrop-blur-xl text-xs space-y-2"
+            className="fixed bottom-20 right-4 sm:right-6 z-[93] pointer-events-auto max-w-xs sm:max-w-sm w-auto px-4 py-3 rounded-2xl bg-surface-1/95 border border-white/[0.12] shadow-2xl backdrop-blur-2xl text-xs space-y-2"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-zinc-800/80 pb-1.5">
-              <div className="flex items-center gap-1.5 text-yellow-400 font-mono font-semibold text-[10px]">
-                <Radio className={`w-3 h-3 ${isLiveActive ? "text-emerald-400 animate-pulse" : "text-zinc-500"}`} />
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-1.5">
+              <div className="flex items-center gap-1.5 text-ink-primary font-mono text-[10px] uppercase tracking-[0.14em]">
+                <Radio className={`w-3 h-3 ${isLiveActive ? "text-live" : "text-ink-muted"}`} />
                 <span>
-                  {isMuted ? "Lắng nghe thầm lặng" : isLiveActive ? "Voice AI đang nghe" : "Tạm dừng"}
+                  {isMuted
+                    ? isVi ? "Nghe thầm lặng" : "Silent Mode"
+                    : isLiveActive
+                    ? isVi ? "Voice AI · Đang nghe" : "Voice AI · Listening"
+                    : isVi ? "Tạm dừng" : "Paused"}
                 </span>
               </div>
-              <span className="text-[9px] font-mono text-zinc-500">Auto-hide</span>
+              <span className="text-[10px] font-mono text-ink-muted">4s</span>
             </div>
 
             {userSpeech && (
-              <div className="flex items-start gap-1.5 text-zinc-300">
-                <span className="font-mono text-zinc-500 text-[10px] shrink-0">Bạn:</span>
-                <span className="font-medium text-white">{userSpeech}</span>
+              <div className="flex items-start gap-2 text-ink-secondary">
+                <span className="font-mono text-ink-muted text-[10px] shrink-0 uppercase">
+                  {isVi ? "Bạn" : "You"}:
+                </span>
+                <span className="font-medium text-ink-primary">{userSpeech}</span>
               </div>
             )}
 
             {aiSpeech ? (
-              <div className="flex items-start gap-1.5 text-yellow-400">
-                <span className="font-mono text-yellow-500 text-[10px] shrink-0">AI:</span>
-                <span className="text-zinc-200 leading-relaxed">{aiSpeech}</span>
+              <div className="flex items-start gap-2">
+                <span className="font-mono text-accent text-[10px] shrink-0 uppercase">AI:</span>
+                <span className="text-ink-secondary leading-relaxed">{aiSpeech}</span>
               </div>
             ) : state === "THINKING" ? (
-              <div className="text-zinc-400 italic text-[11px]">Đang xử lý yêu cầu...</div>
+              <div className="text-ink-muted italic text-[11px]">
+                {isVi ? "Đang xử lý yêu cầu..." : "Processing..."}
+              </div>
             ) : null}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Pill Button Siêu Nhỏ Gọn Đối Xứng Với Nút Nhạc */}
-      <motion.div
-        className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 bg-zinc-950/90 border border-zinc-800 hover:border-yellow-500/40 rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 shadow-xl backdrop-blur-xl transition-all duration-300"
-        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.3 }}
-      >
-        {/* Nút Mic chính (Click để toggle mic) */}
+      <div className="inline-flex items-center gap-0.5">
         <button
+          type="button"
           onClick={toggleMicrophone}
-          className="flex items-center gap-2 cursor-pointer group"
-          aria-label="Toggle Voice AI"
-        >
-          <div className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
+          title={isVi ? "Trợ lý giọng nói AI" : "Voice AI Assistant"}
+          className={`inline-flex items-center gap-2 h-8 px-3 rounded-full text-[11px] font-mono transition-all duration-200 cursor-pointer ${
             isLiveActive
               ? state === "LISTENING"
-                ? "bg-red-500 text-white animate-pulse"
+                ? "bg-danger/15 text-danger"
                 : state === "SPEAKING"
-                ? "bg-yellow-400 text-zinc-950"
-                : "bg-emerald-500 text-zinc-950"
-              : "bg-zinc-800 text-zinc-400"
-          }`}>
-            {isLiveActive ? <Mic className="w-3 h-3" /> : <MicOff className="w-3 h-3" />}
-          </div>
-
-          <div className="flex flex-col text-left">
-            <span className="text-[10px] font-mono font-semibold uppercase tracking-wider leading-none text-white">
-              {isLiveActive
-                ? isMuted
-                  ? (isVi ? "Nghe thầm lặng" : "Silent Listen")
-                  : state === "LISTENING"
-                  ? (isVi ? "Đang nghe..." : "Listening...")
-                  : state === "SPEAKING"
-                  ? (isVi ? "AI đang nói" : "AI Speaking")
-                  : "Voice AI"
-                : (isVi ? "Mic đã tắt" : "Mic Off")}
-            </span>
-            <span className="text-[8px] font-mono text-zinc-400 leading-none mt-0.5">
-              {isMuted
-                ? (isVi ? "Nói 'Bật voice' để mở loa" : "Say 'Unmute' to speak")
-                : isLiveActive
-                ? (isVi ? "Nói 'Tắt voice' để im lặng" : "Say 'Mute' to silence")
-                : (isVi ? "Bấm để bật" : "Click to enable")}
-            </span>
-          </div>
-        </button>
-
-        {/* Nút Mute Loa riêng biệt */}
-        <button
-          onClick={toggleMute}
-          title={isMuted ? (isVi ? "Bật tiếng trợ lý" : "Unmute assistant") : (isVi ? "Chuyển sang Lắng nghe thầm lặng" : "Switch to silent listening")}
-          className={`ml-1 p-1 rounded-full hover:bg-zinc-800 transition-colors cursor-pointer ${
-            isMuted ? "text-amber-400" : "text-zinc-500 hover:text-zinc-300"
+                ? "bg-accent/15 text-accent"
+                : "bg-live/15 text-live"
+              : "text-ink-secondary hover:text-ink-primary hover:bg-white/[0.06]"
           }`}
+          aria-label="Toggle Voice AI"
+          aria-pressed={isLiveActive}
         >
-          {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          {isLiveActive ? <Mic className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5" />}
+          <span className="tracking-wide">
+            {isLiveActive
+              ? state === "LISTENING"
+                ? isVi ? "Đang nghe" : "Listening"
+                : state === "SPEAKING"
+                ? isVi ? "Đang nói" : "Speaking"
+                : "Voice AI"
+              : "Voice"}
+          </span>
         </button>
-      </motion.div>
 
-    </div>
+        {isLiveActive && (
+          <button
+            type="button"
+            onClick={toggleMute}
+            title={isMuted ? (isVi ? "Bật tiếng trợ lý" : "Unmute assistant") : (isVi ? "Chế độ nghe thầm lặng" : "Silent listening")}
+            className={`w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/[0.08] transition-colors cursor-pointer ${
+              isMuted ? "text-accent" : "text-ink-muted hover:text-ink-primary"
+            }`}
+            aria-label="Toggle Voice Mute"
+          >
+            {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          </button>
+        )}
+      </div>
+    </>
   );
 }

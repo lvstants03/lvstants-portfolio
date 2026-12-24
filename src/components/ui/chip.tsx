@@ -11,7 +11,7 @@ export function TechChip({ icon, label, className }: TechChipProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-950/90 border border-zinc-800 hover:border-yellow-500/35 text-zinc-300 hover:text-white text-xs font-mono font-medium rounded-lg transition-colors",
+        "inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.18] text-ink-secondary hover:text-ink-primary text-xs font-mono rounded-md transition-colors duration-200",
         className
       )}
     >

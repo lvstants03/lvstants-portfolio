@@ -1,18 +1,23 @@
-import ComingSoon from "@/components/ComingSoon"
+"use client";
+
+import ComingSoon from "@/components/ComingSoon";
+import { useTranslation } from "react-i18next";
 
 export default function CommunityUsPage() {
+  const { i18n } = useTranslation();
+  const isVi = i18n.language === "vi";
+
   return (
-    /** 
-     * pt-24: Tạo khoảng cách phía trên (khoảng 96px) để tránh va chạm với Header 
-     * md:pt-32: Tăng thêm khoảng cách trên màn hình lớn để trông thoáng hơn
-     * min-h-screen: Đảm bảo nền đen luôn phủ kín toàn bộ trang
-     */
-    <main className="min-h-screen pt-24 md:pt-32 bg-[#030303]">
-      <ComingSoon 
-        title="CỘNG ĐỒNG US" 
-        description="Thông tin về cộng đồng của chúng tôi sẽ được cập nhật sớm nhất có thể. Vui lòng quay lại sau nhé!"
-        backUrl="/" 
+    <div className="min-h-screen pt-20 bg-canvas text-ink-primary">
+      <ComingSoon
+        title={isVi ? "Cộng đồng Kỹ thuật." : "Engineering Community."}
+        description={
+          isVi
+            ? "Không gian chia sẻ ghi chép kiến trúc, mã nguồn mở và các bài viết kỹ thuật sẽ sớm được mở cửa."
+            : "A curated space for architecture notes, open-source releases, and engineering write-ups is launching soon."
+        }
+        backUrl="/"
       />
-    </main>
-  )
+    </div>
+  );
 }

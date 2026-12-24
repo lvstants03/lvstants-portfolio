@@ -1,7 +1,7 @@
 "use client";
 
-import { Award, Calendar, ArrowUpRight } from "lucide-react";
-import certData from "@/data/certificates.json"; 
+import { ArrowUpRight } from "lucide-react";
+import certData from "@/data/certificates.json";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -27,85 +27,77 @@ export default function CertificatesSection() {
   const allCertificates = certData.certificates as Certificate[];
 
   return (
-    <div className="py-16 md:py-24 bg-[#09090b] px-4 relative text-zinc-100">
-      <div className="container mx-auto max-w-5xl px-4 sm:px-6 relative z-10">
-        
-        {/* Section Header */}
+    <div className="py-24 md:py-32 bg-canvas relative text-ink-primary">
+      <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionHeader
-          index="04"
+          index="05"
           badge={t("certificates.badge", { defaultValue: "ACCREDITATIONS & CREDENTIALS" })}
           title={t("certificates.title", { defaultValue: "Certificates" })}
           accent={`& ${t("certificates.subtitle", { defaultValue: "Recognitions" })}`}
-          description={t("certificates.description", { defaultValue: "Chứng chỉ quốc tế từ các tổ chức và trường đại học hàng đầu về kỹ thuật phần mềm, UI/UX và quản lý dự án." })}
+          description={t("certificates.description", {
+            defaultValue:
+              "Chứng chỉ quốc tế từ các tổ chức và trường đại học hàng đầu về kỹ thuật phần mềm, UI/UX và quản lý dự án.",
+          })}
         />
 
-        {/* Grid Showcase */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {allCertificates.map((cert: Certificate, index: number) => (
+        {/* Indexed Credentials Ledger (Editorial List) */}
+        <div className="border-y border-white/[0.08] divide-y divide-white/[0.08]">
+          {allCertificates.map((cert, index) => (
             <motion.div
               key={cert.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 15 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: prefersReducedMotion ? 0 : index * 0.06 }}
-              className="h-full"
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.35, delay: prefersReducedMotion ? 0 : index * 0.04 }}
+              className="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start md:items-center group hover:bg-white/[0.018] -mx-4 px-4 rounded-xl transition-colors duration-200"
             >
-              <div className="p-6 rounded-3xl bg-zinc-900/40 border border-zinc-800 hover:border-zinc-700 transition-all duration-300 flex flex-col justify-between h-full shadow-sm group">
-                <div>
-                  {/* Top Badges */}
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="px-2.5 py-1 bg-yellow-400/10 text-yellow-400 border border-yellow-500/20 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider truncate max-w-[170px]">
-                      {cert.organization}
-                    </span>
+              {/* Index */}
+              <div className="md:col-span-1 text-xs font-mono text-ink-muted tabular">
+                0{index + 1}
+              </div>
 
-                    <div className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      <span>Verified</span>
-                    </div>
-                  </div>
+              {/* Certificate Name & Description */}
+              <div className="md:col-span-6 space-y-1">
+                <h3 className="text-base sm:text-lg font-semibold text-ink-primary tracking-tight group-hover:text-accent transition-colors leading-snug">
+                  {cert.name}
+                </h3>
+                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                  {t(`certificates.items.${cert.id}`, {
+                    defaultValue: cert.description || "Chứng chỉ chuyên môn quốc tế.",
+                  })}
+                </p>
+              </div>
 
-                  {/* Title with standardized height */}
-                  <div className="flex items-start gap-2.5 mb-3 min-h-[48px]">
-                    <Award className="w-5 h-5 text-yellow-400 shrink-0 mt-0.5" />
-                    <h3 className="text-sm font-bold text-white tracking-tight leading-snug group-hover:text-yellow-400 transition-colors line-clamp-2">
-                      {cert.name}
-                    </h3>
-                  </div>
+              {/* Organization */}
+              <div className="md:col-span-3 text-xs font-mono text-ink-secondary">
+                {cert.organization}
+              </div>
 
-                  {/* Description with standardized height */}
-                  <p className="text-zinc-400 text-xs leading-relaxed mb-6 font-normal min-h-[36px] line-clamp-2">
-                    {t(`certificates.items.${cert.id}`, { defaultValue: cert.description || "Chứng chỉ chuyên môn quốc tế." })}
-                  </p>
-                </div>
+              {/* Date & Verify Link */}
+              <div className="md:col-span-2 flex items-center justify-between md:justify-end gap-4">
+                <span className="text-xs font-mono text-ink-muted tabular">
+                  {cert.issueDate.month}/{cert.issueDate.year}
+                </span>
 
-                {/* Footer Strip */}
-                <div className="pt-4 border-t border-zinc-800/80 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-zinc-500 text-xs font-mono">
-                    <Calendar className="w-3.5 h-3.5 text-zinc-400" />
-                    <span>{cert.issueDate.month}/{cert.issueDate.year}</span>
-                  </div>
-
-                  {cert.url ? (
-                    <a
-                      href={cert.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-mono font-bold px-3 py-1.5 bg-zinc-950 hover:bg-yellow-400 text-zinc-300 hover:text-zinc-950 border border-zinc-800 hover:border-yellow-400 rounded-lg transition-all"
-                    >
-                      <span>{t("certificates.verify_btn", { defaultValue: "Verify" })}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
-                  ) : (
-                    <span className="text-[11px] text-zinc-500 font-mono italic">
-                      {t("certificates.updating", { defaultValue: "Documented" })}
-                    </span>
-                  )}
-                </div>
+                {cert.url ? (
+                  <a
+                    href={cert.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-mono text-ink-secondary hover:text-accent transition-colors shrink-0"
+                  >
+                    <span>{t("certificates.verify_btn", { defaultValue: "Verify" })}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                ) : (
+                  <span className="text-xs font-mono text-ink-muted">
+                    {t("certificates.updating", { defaultValue: "Documented" })}
+                  </span>
+                )}
               </div>
             </motion.div>
           ))}
         </div>
-
       </div>
     </div>
   );

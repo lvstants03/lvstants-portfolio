@@ -21,9 +21,9 @@ type ErrorCode = "generic" | "rate_limit" | "not_configured";
 const INITIAL: ContactPayload = { name: "", email: "", subject: "", message: "", website: "" };
 
 const inputBase =
-  "w-full px-4 py-2.5 rounded-xl bg-zinc-950/70 border text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition-colors focus:ring-2";
-const inputOk = "border-zinc-800 hover:border-zinc-700 focus:border-yellow-500/60 focus:ring-yellow-500/15";
-const inputErr = "border-red-500/60 focus:border-red-500 focus:ring-red-500/15";
+  "w-full px-4 py-3 rounded-xl bg-canvas border text-sm text-ink-primary placeholder:text-ink-muted outline-none transition-colors";
+const inputOk = "border-white/[0.1] hover:border-white/[0.2] focus:border-accent/70";
+const inputErr = "border-danger/70 focus:border-danger";
 
 export default function ContactForm() {
   const { t } = useTranslation();
@@ -41,13 +41,14 @@ export default function ContactForm() {
     const { name, value } = e.target;
     const next = { ...values, [name]: value };
     setValues(next);
-    // Validate lai realtime cho truong da cham vao
     if (touched[name]) {
       setErrors(validateContact(normalizeContactPayload(next)));
     }
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleBlur = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     setTouched((prev) => ({ ...prev, [e.target.name]: true }));
     setErrors(validateContact(normalizeContactPayload(values)));
   };
@@ -90,7 +91,9 @@ export default function ContactForm() {
         return;
       }
 
-      setErrorCode(res.status === 429 ? "rate_limit" : res.status === 503 ? "not_configured" : "generic");
+      setErrorCode(
+        res.status === 429 ? "rate_limit" : res.status === 503 ? "not_configured" : "generic"
+      );
       setStatus("error");
     } catch {
       setErrorCode("generic");
@@ -99,38 +102,42 @@ export default function ContactForm() {
   };
 
   const fieldError = (name: keyof ContactErrors) =>
-    touched[name] && errors[name] ? t(`${f}.errors.${errors[name]}`) : null;
+    touched[name] && errors[name]
+      ? t(`${f}.errors.${errors[name]}` as never, { defaultValue: String(errors[name]) })
+      : null;
 
   const renderError = (name: keyof ContactErrors) => {
     const msg = fieldError(name);
     return msg ? (
-      <p id={`${name}-error`} className="flex items-center gap-1 text-[11px] text-red-400 mt-1.5">
-        <AlertCircle className="w-3 h-3 shrink-0" />
-        {msg}
+      <p id={`${name}-error`} className="flex items-center gap-1.5 text-xs text-danger mt-1.5">
+        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+        <span>{String(msg)}</span>
       </p>
     ) : null;
   };
 
   return (
-    <div className="relative p-6 sm:p-7 rounded-3xl bg-zinc-900/40 border border-zinc-800/80 shadow-xl backdrop-blur-md overflow-hidden">
+    <div className="surface-panel rounded-2xl p-6 sm:p-8">
       <AnimatePresence mode="wait">
         {status === "success" ? (
           <motion.div
             key="success"
-            initial={{ opacity: 0, scale: 0.97 }}
+            initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.97 }}
+            exit={{ opacity: 0, scale: 0.98 }}
             className="flex flex-col items-center justify-center text-center py-12 space-y-4"
           >
-            <div className="w-14 h-14 rounded-2xl bg-emerald-400/10 border border-emerald-500/30 flex items-center justify-center">
-              <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+            <div className="w-12 h-12 rounded-xl bg-live/10 border border-live/25 flex items-center justify-center">
+              <CheckCircle2 className="w-6 h-6 text-live" />
             </div>
-            <h3 className="text-xl font-bold text-white">{t(`${f}.success_title`)}</h3>
-            <p className="text-zinc-400 text-sm max-w-sm leading-relaxed">{t(`${f}.success_desc`)}</p>
+            <h3 className="text-xl font-semibold text-ink-primary">{t(`${f}.success_title`)}</h3>
+            <p className="text-ink-secondary text-sm max-w-sm leading-relaxed">
+              {t(`${f}.success_desc`)}
+            </p>
             <button
               type="button"
               onClick={() => setStatus("idle")}
-              className="mt-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs transition-colors cursor-pointer"
+              className="mt-2 h-10 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] text-ink-primary text-xs font-medium transition-colors cursor-pointer"
             >
               {t(`${f}.send_another`)}
             </button>
@@ -143,14 +150,16 @@ export default function ContactForm() {
             exit={{ opacity: 0 }}
             onSubmit={handleSubmit}
             noValidate
-            className="space-y-5"
+            className="space-y-6"
           >
-            <div className="space-y-1">
-              <h2 className="text-xl font-bold text-white tracking-tight">{t(`${f}.heading`)}</h2>
-              <p className="text-xs text-zinc-500">{t(`${f}.subheading`)}</p>
+            <div className="space-y-1 pb-4 border-b border-white/[0.08]">
+              <h2 className="text-xl font-semibold text-ink-primary tracking-tight">
+                {t(`${f}.heading`)}
+              </h2>
+              <p className="text-sm text-ink-secondary">{t(`${f}.subheading`)}</p>
             </div>
 
-            {/* Honeypot - an voi nguoi dung that */}
+            {/* Honeypot */}
             <div className="hidden" aria-hidden="true">
               <label htmlFor="website">Website</label>
               <input
@@ -166,7 +175,10 @@ export default function ContactForm() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="name" className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                <label
+                  htmlFor="name"
+                  className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-secondary mb-2"
+                >
                   {t(`${f}.name`)}
                 </label>
                 <input
@@ -187,7 +199,10 @@ export default function ContactForm() {
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                <label
+                  htmlFor="email"
+                  className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-secondary mb-2"
+                >
                   {t(`${f}.email`)}
                 </label>
                 <input
@@ -209,7 +224,10 @@ export default function ContactForm() {
             </div>
 
             <div>
-              <label htmlFor="subject" className="block text-xs font-semibold text-zinc-300 mb-1.5">
+              <label
+                htmlFor="subject"
+                className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-secondary mb-2"
+              >
                 {t(`${f}.subject`)}
               </label>
               <select
@@ -221,14 +239,14 @@ export default function ContactForm() {
                 aria-invalid={!!fieldError("subject")}
                 aria-describedby={fieldError("subject") ? "subject-error" : undefined}
                 className={`${inputBase} ${fieldError("subject") ? inputErr : inputOk} cursor-pointer ${
-                  values.subject ? "" : "text-zinc-600"
+                  values.subject ? "" : "text-ink-muted"
                 }`}
               >
                 <option value="" disabled>
                   {t(`${f}.subject_placeholder`)}
                 </option>
                 {CONTACT_SUBJECTS.map((s) => (
-                  <option key={s} value={s} className="bg-zinc-950 text-zinc-100">
+                  <option key={s} value={s} className="bg-surface-1 text-ink-primary">
                     {t(`${f}.subjects.${s}`)}
                   </option>
                 ))}
@@ -237,13 +255,18 @@ export default function ContactForm() {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="message" className="block text-xs font-semibold text-zinc-300">
+              <div className="flex items-center justify-between mb-2">
+                <label
+                  htmlFor="message"
+                  className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-secondary"
+                >
                   {t(`${f}.message`)}
                 </label>
                 <span
-                  className={`text-[10px] font-mono ${
-                    values.message.length > CONTACT_LIMITS.messageMax ? "text-red-400" : "text-zinc-600"
+                  className={`text-[11px] font-mono tabular ${
+                    values.message.length > CONTACT_LIMITS.messageMax
+                      ? "text-danger"
+                      : "text-ink-muted"
                   }`}
                 >
                   {values.message.length}/{CONTACT_LIMITS.messageMax}
@@ -252,7 +275,7 @@ export default function ContactForm() {
               <textarea
                 id="message"
                 name="message"
-                rows={6}
+                rows={5}
                 maxLength={CONTACT_LIMITS.messageMax}
                 placeholder={t(`${f}.message_placeholder`)}
                 value={values.message}
@@ -266,7 +289,7 @@ export default function ContactForm() {
             </div>
 
             {status === "error" && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-red-950/40 border border-red-500/30 text-xs text-red-300">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-danger/10 border border-danger/30 text-xs text-danger">
                 <span className="flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   {t(
@@ -280,7 +303,7 @@ export default function ContactForm() {
                 {errorCode !== "rate_limit" && (
                   <a
                     href={buildMailto()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 whitespace-nowrap transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-1 border border-white/[0.1] text-ink-primary whitespace-nowrap transition-colors"
                   >
                     <Mail className="w-3.5 h-3.5" />
                     {t(`${f}.fallback_mailto`)}
@@ -289,10 +312,10 @@ export default function ContactForm() {
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-              <p className="text-[11px] text-zinc-500 leading-relaxed">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+              <p className="text-xs text-ink-muted leading-relaxed">
                 {t(`${f}.privacy_note`)}{" "}
-                <Link href="/privacy-policy" className="text-yellow-400 hover:underline">
+                <Link href="/privacy-policy" className="text-accent hover:underline">
                   {t(`${f}.privacy_link`)}
                 </Link>
                 .
@@ -300,7 +323,7 @@ export default function ContactForm() {
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 disabled:opacity-60 disabled:cursor-not-allowed text-zinc-950 font-bold text-xs transition-colors shadow-lg shadow-yellow-500/10 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed text-canvas font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap"
               >
                 {status === "sending" ? (
                   <>

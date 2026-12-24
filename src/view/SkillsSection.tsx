@@ -1,83 +1,33 @@
 "use client";
 
-import { 
-  Monitor, 
-  Server, 
-  Database, 
-  Cpu, 
-  CheckCircle2, 
-  Layers, 
-  LucideIcon 
-} from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { getTechnologyIcon, getTechnologyColor } from "../utils/technology";
 import { SectionHeader } from "@/components/ui/section-header";
 import { TechChip } from "@/components/ui/chip";
 
-interface SkillPillar {
-  id: string;
-  icon: LucideIcon;
-  titleKey: string;
-  descKey: string;
-  expKey: string;
+interface SkillPillarConfig {
+  id: "frontend" | "backend" | "database" | "architecture";
   technologies: string[];
-  capabilities: string[];
 }
 
-const skillPillars: SkillPillar[] = [
+const skillPillars: SkillPillarConfig[] = [
   {
     id: "frontend",
-    icon: Monitor,
-    titleKey: "Frontend Architecture",
-    descKey: "Building high-performance, responsive & accessible web applications",
-    expKey: "2+ Years Exp",
     technologies: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS", "Shadcn UI", "HTML5/CSS3"],
-    capabilities: [
-      "Server-Side Rendering (SSR) & Server Components",
-      "Performance optimization (Sub-second LCP, zero layout shifts)",
-      "Design systems & WCAG-compliant responsive interfaces"
-    ]
   },
   {
     id: "backend",
-    icon: Server,
-    titleKey: "Backend & Microservices",
-    descKey: "Designing robust APIs, distributed systems and modular architectures",
-    expKey: "2+ Years Exp",
     technologies: ["Node.js", "Express.js", "NestJS", ".NET 9.0", "Knex.js", "RESTful APIs"],
-    capabilities: [
-      "Modular controller architectures with 0% regression",
-      "Real-time WebSocket event broadcasting & live feeds",
-      "Multi-tier tariff & automated billing business logic"
-    ]
   },
   {
     id: "database",
-    icon: Database,
-    titleKey: "Databases & Caching",
-    descKey: "Managing structured data, fast queries and real-time caching",
-    expKey: "2+ Years Exp",
     technologies: ["PostgreSQL", "SQL Server", "MongoDB", "Redis", "Knex.js"],
-    capabilities: [
-      "Relational schema design & complex query optimization",
-      "Redis Pub/Sub messaging for microservice synchronization",
-      "ACID transactions for fintech & seaport operating systems"
-    ]
   },
   {
     id: "architecture",
-    icon: Cpu,
-    titleKey: "Systems & AI Engineering",
-    descKey: "Containerization, algorithmic engines and intelligent workflows",
-    expKey: "Specialized",
     technologies: ["Docker", "Microservices", "Python/FastAPI", "2D BA Map", "AI Workflows"],
-    capabilities: [
-      "2D Spatial-Temporal Planning (Berth Allocation Map)",
-      "Quantitative trading bots & Big Smart Money (BSA) analysis",
-      "AI-assisted development & automated RSS OSINT crawlers"
-    ]
-  }
+  },
 ];
 
 export default function SkillsSection() {
@@ -85,89 +35,91 @@ export default function SkillsSection() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="py-16 md:py-24 bg-[#09090b] text-zinc-100 relative">
-      <div className="container mx-auto max-w-5xl px-4 sm:px-6 relative z-10">
-        
-        {/* Section Header */}
+    <div className="py-24 md:py-32 bg-canvas text-ink-primary relative">
+      <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionHeader
           index="02"
           badge={t("skills.badge", { defaultValue: "TECHNICAL EXPERTISE" })}
           title={t("skills.title", { defaultValue: "Skills &" })}
           accent={t("skills.subtitle", { defaultValue: "Tech Matrix" })}
-          description={t("skills.description", { defaultValue: "Tập hợp các năng lực kỹ thuật cốt lõi, kiến trúc hệ thống phân tán và quy trình kỹ thuật chuẩn mực." })}
+          description={t("skills.description", {
+            defaultValue:
+              "Tập hợp các năng lực kỹ thuật cốt lõi, kiến trúc hệ thống phân tán và quy trình kỹ thuật chuẩn mực.",
+          })}
         />
 
-        {/* 4-Pillar Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Unified 2x2 Hairline Architectural Matrix */}
+        <div className="rounded-2xl border border-white/[0.08] bg-surface-1/70 overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 divide-white/[0.08]">
           {skillPillars.map((pillar, idx) => {
-            const Icon = pillar.icon;
+            const title = t(`skills.pillars.${pillar.id}.title`);
+            const desc = t(`skills.pillars.${pillar.id}.desc`);
+            const exp = t(`skills.pillars.${pillar.id}.exp`);
+            const rawCaps = t(`skills.pillars.${pillar.id}.capabilities`, { returnObjects: true });
+            const capabilities = Array.isArray(rawCaps) ? (rawCaps as string[]) : [];
+
+            const borderClasses = [
+              idx >= 2 ? "md:border-t md:border-white/[0.08]" : "",
+              idx % 2 === 1 ? "md:border-l md:border-white/[0.08]" : "",
+            ].join(" ");
 
             return (
               <motion.div
                 key={pillar.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 15 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: prefersReducedMotion ? 0 : idx * 0.08 }}
-                className="p-7 rounded-3xl bg-zinc-900/40 border border-zinc-800 hover:border-yellow-500/30 transition-all duration-300 flex flex-col justify-between shadow-sm group"
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.4, delay: prefersReducedMotion ? 0 : idx * 0.06 }}
+                className={`p-7 sm:p-9 flex flex-col justify-between gap-7 hover:bg-white/[0.015] transition-colors duration-300 ${borderClasses}`}
               >
-                <div>
-                  {/* Top Bar */}
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2.5 bg-zinc-950 rounded-xl border border-zinc-800 text-yellow-400 group-hover:bg-yellow-400 group-hover:text-zinc-950 transition-colors">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-bold text-white tracking-tight">
-                          {pillar.titleKey}
-                        </h3>
-                        <p className="text-xs text-zinc-400">
-                          {pillar.descKey}
-                        </p>
-                      </div>
-                    </div>
-
-                    <span className="text-[10px] font-mono font-bold px-2.5 py-1 bg-zinc-950 text-yellow-400 border border-zinc-800 rounded-md shrink-0">
-                      {pillar.expKey}
-                    </span>
+                <div className="space-y-5">
+                  {/* Top Row: Index + Tenure */}
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="text-accent tabular">0{idx + 1}</span>
+                    <span className="text-ink-muted uppercase tracking-[0.14em]">{exp}</span>
                   </div>
 
-                  {/* Tech Tags */}
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {pillar.technologies.map((tech) => {
-                      const TechIcon = getTechnologyIcon(tech);
-                      return (
-                        <TechChip
-                          key={tech}
-                          icon={<TechIcon className={`w-3.5 h-3.5 ${getTechnologyColor(tech)}`} />}
-                          label={tech}
+                  {/* Title & Subtitle */}
+                  <div className="space-y-2">
+                    <h3 className="text-xl font-semibold text-ink-primary tracking-[-0.02em]">
+                      {title}
+                    </h3>
+                    <p className="text-sm text-ink-secondary leading-[1.65]">{desc}</p>
+                  </div>
+
+                  {/* Capabilities with Hairline Dashes */}
+                  <ul className="space-y-2.5 pt-2">
+                    {capabilities.map((cap, cIdx) => (
+                      <li
+                        key={cIdx}
+                        className="flex items-start gap-3 text-sm text-ink-secondary leading-relaxed"
+                      >
+                        <span
+                          className="w-3 h-px bg-accent/70 mt-[11px] shrink-0"
+                          aria-hidden="true"
                         />
-                      );
-                    })}
-                  </div>
-
-                  {/* Capabilities Bullet List */}
-                  <div className="space-y-2.5 pt-4 border-t border-zinc-800/80">
-                    {pillar.capabilities.map((cap, cIdx) => (
-                      <div key={cIdx} className="flex items-start gap-2.5 text-xs text-zinc-300 leading-relaxed font-normal">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-yellow-400 shrink-0 mt-0.5" />
                         <span>{cap}</span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
-                {/* Footer Tag */}
-                <div className="mt-6 pt-3 border-t border-zinc-800/60 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
-                  <span>Pillar 0{idx + 1}</span>
-                  <Layers className="w-3.5 h-3.5 text-zinc-600 group-hover:text-yellow-400 transition-colors" />
+                {/* Tech Stack Chips */}
+                <div className="pt-5 border-t border-white/[0.07] flex flex-wrap gap-2">
+                  {pillar.technologies.map((tech) => {
+                    const TechIcon = getTechnologyIcon(tech);
+                    return (
+                      <TechChip
+                        key={tech}
+                        icon={<TechIcon className={`w-3.5 h-3.5 ${getTechnologyColor(tech)}`} />}
+                        label={tech}
+                      />
+                    );
+                  })}
                 </div>
               </motion.div>
             );
           })}
         </div>
-
       </div>
     </div>
   );

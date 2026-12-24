@@ -2,10 +2,52 @@
   "badge": "NĂNG LỰC KỸ THUẬT",
   "title": "Kỹ năng &",
   "subtitle": "Ma trận Công nghệ",
-  "description": "Tập hợp các năng lực kỹ thuật cốt lõi, kiến trúc hệ thống phân tán và quy trình kỹ thuật chuẩn mực.",
+  "description": "Các trụ cột kỹ thuật cốt lõi được rèn luyện qua những hệ thống doanh nghiệp vận hành thực tế: từ điều độ cảng biển 2D, IoT phần cứng đến kiến trúc microservices.",
   "expertise_label": "Lĩnh vực chuyên tâm",
   "certificates_title": "Chứng chỉ liên quan",
   "no_certificates": "Đang cập nhật...",
   "core_tech": "Công nghệ cốt lõi",
-  "achievements": "Dự án & Thành tựu"
+  "achievements": "Dự án & Thành tựu",
+  "pillars": {
+    "frontend": {
+      "title": "Kiến trúc Frontend",
+      "desc": "Xây dựng ứng dụng web hiệu năng cao, chuẩn accessibility và tối ưu trải nghiệm người dùng.",
+      "exp": "2+ Năm KN",
+      "capabilities": [
+        "Server-Side Rendering (SSR), Next.js App Router & Layered Architecture",
+        "Tối ưu Core Web Vitals (Sub-second LCP, không giật layout)",
+        "Hệ thống Design System & giao diện responsive chuẩn WCAG"
+      ]
+    },
+    "backend": {
+      "title": "Backend & Microservices",
+      "desc": "Thiết kế API chuẩn mực, hệ thống phân tán chịu tải và nghiệp vụ doanh nghiệp phức tạp.",
+      "exp": "2+ Năm KN",
+      "capabilities": [
+        "Kiến trúc module hóa chặt chẽ, bảo toàn độ tin cậy khi mở rộng",
+        "Đồng bộ thời gian thực qua WebSocket / Socket.IO & Event-driven",
+        "Engine tính cước đa tầng, Idempotency & tích hợp Hóa đơn điện tử BKAV"
+      ]
+    },
+    "database": {
+      "title": "Cơ sở dữ liệu & Caching",
+      "desc": "Thiết kế lược đồ quan hệ chuẩn hóa, tối ưu truy vấn lớn và bộ nhớ đệm thời gian thực.",
+      "exp": "2+ Năm KN",
+      "capabilities": [
+        "Thiết kế lược đồ PostgreSQL / SQL Server & tối ưu truy vấn phức tạp",
+        "Redis Pub/Sub đồng bộ hóa trạng thái giữa các tiến trình phân tán",
+        "Giao dịch ACID an toàn cho hệ thống cảng biển & tài chính ngân hàng"
+      ]
+    },
+    "architecture": {
+      "title": "Hệ thống, IoT & AI",
+      "desc": "Đóng gói hạ tầng, tích hợp thiết bị phần cứng công nghiệp và quy trình thông minh.",
+      "exp": "Chuyên sâu",
+      "capabilities": [
+        "Bản đồ không gian - thời gian 2D (Berth Allocation Map) & phát hiện va chạm",
+        "Giao tiếp IoT đầu cân điện tử (Web Serial VT-200) & đối soát đa camera",
+        "Tự động hóa quy trình kỹ thuật, Docker & tích hợp AI workflows"
+      ]
+    }
+  }
 }

@@ -1,8 +1,8 @@
-import { resources } from '../i18n/config';
+import { resources } from "../config/i18/i18";
 
-declare module 'i18next' {
+declare module "i18next" {
   interface CustomTypeOptions {
-    resources: typeof resources['en'];
-    defaultNS: 'translation';
+    resources: (typeof resources)["en"];
+    defaultNS: "translation";
   }
 }

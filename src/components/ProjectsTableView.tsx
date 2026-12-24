@@ -1,18 +1,14 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { motion } from "framer-motion";
-import { 
-  Search, 
-  ExternalLink, 
-  Github, 
-  Star, 
-  GitFork, 
-  Code2, 
-  Clock, 
+import {
+  Search,
+  ExternalLink,
+  Github,
+  Star,
+  GitFork,
   ArrowUpDown,
-  FolderGit2,
-  X
+  X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { GitHubRepo } from "@/app/api/github/route";
@@ -24,24 +20,45 @@ interface ProjectsTableViewProps {
 type SortField = "name" | "stars" | "updatedAt";
 type SortOrder = "asc" | "desc";
 
+const getLanguageDotClass = (lang?: string) => {
+  switch (lang?.toLowerCase()) {
+    case "typescript":
+      return "bg-sky-400";
+    case "javascript":
+      return "bg-accent";
+    case "python":
+      return "bg-emerald-400";
+    case "c++":
+    case "c#":
+      return "bg-indigo-400";
+    case "go":
+      return "bg-cyan-400";
+    case "rust":
+      return "bg-orange-400";
+    default:
+      return "bg-ink-muted";
+  }
+};
+
 export default function ProjectsTableView({ repos }: ProjectsTableViewProps) {
   const { t, i18n } = useTranslation();
+  const isVi = i18n.language === "vi";
   const p = "projects.projects";
 
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState<SortField>("stars");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
 
-  // Xu ly loc va tim kiem du an
   const filteredAndSortedRepos = useMemo(() => {
-    let result = (repos || []).filter((repo) => {
+    const result = (repos || []).filter((repo) => {
       if (!searchTerm.trim()) return true;
       const term = searchTerm.toLowerCase();
-      const matchName = repo.name?.toLowerCase().includes(term);
-      const matchDesc = repo.description?.toLowerCase().includes(term);
-      const matchLang = repo.language?.toLowerCase().includes(term);
-      const matchTopic = repo.topics?.some((topic) => topic.toLowerCase().includes(term));
-      return matchName || matchDesc || matchLang || matchTopic;
+      return (
+        repo.name?.toLowerCase().includes(term) ||
+        repo.description?.toLowerCase().includes(term) ||
+        repo.language?.toLowerCase().includes(term) ||
+        repo.topics?.some((topic) => topic.toLowerCase().includes(term))
+      );
     });
 
     result.sort((a, b) => {
@@ -61,55 +78,33 @@ export default function ProjectsTableView({ repos }: ProjectsTableViewProps) {
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
-      setSortOrder(prev => prev === "asc" ? "desc" : "asc");
+      setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
       setSortField(field);
       setSortOrder("desc");
     }
   };
 
-  // Mau sac badge theo ngon ngu lap trinh
-  const getLanguageBadgeClass = (lang?: string) => {
-    switch (lang?.toLowerCase()) {
-      case "typescript":
-        return "border-blue-500/30 text-blue-400 bg-blue-500/10";
-      case "javascript":
-        return "border-yellow-500/30 text-yellow-400 bg-yellow-500/10";
-      case "python":
-        return "border-emerald-500/30 text-emerald-400 bg-emerald-500/10";
-      case "c++":
-      case "c#":
-        return "border-purple-500/30 text-purple-400 bg-purple-500/10";
-      case "go":
-        return "border-cyan-500/30 text-cyan-400 bg-cyan-500/10";
-      case "rust":
-        return "border-orange-500/30 text-orange-400 bg-orange-500/10";
-      case "html":
-      case "css":
-        return "border-rose-500/30 text-rose-400 bg-rose-500/10";
-      default:
-        return "border-zinc-800 text-zinc-300 bg-zinc-900";
-    }
-  };
-
   return (
     <div className="w-full space-y-4">
-      {/* Search and Table Metrics Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900/60 p-3 rounded-2xl border border-zinc-800/80 backdrop-blur-sm">
-        {/* Search Input */}
+      {/* Minimalist Search & Count Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder={t(`${p}.table_search_placeholder`, { defaultValue: "Tìm kiếm dự án, công nghệ, mô tả..." })}
-            className="w-full pl-10 pr-9 py-2 bg-zinc-950/80 border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-yellow-400/80 transition-colors"
+            placeholder={t(`${p}.table_search_placeholder`, {
+              defaultValue: "Tìm kiếm dự án, công nghệ, mô tả...",
+            })}
+            className="w-full pl-10 pr-9 h-10 bg-surface-1 border border-white/[0.08] hover:border-white/[0.16] focus:border-accent/60 rounded-xl text-sm text-ink-primary placeholder:text-ink-muted outline-none transition-colors"
           />
           {searchTerm && (
             <button
+              type="button"
               onClick={() => setSearchTerm("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-primary transition-colors cursor-pointer"
               aria-label="Clear search"
             >
               <X className="w-3.5 h-3.5" />
@@ -117,159 +112,145 @@ export default function ProjectsTableView({ repos }: ProjectsTableViewProps) {
           )}
         </div>
 
-        {/* Count Indicator */}
-        <div className="text-xs text-zinc-400 font-medium px-2 flex items-center gap-2">
-          <FolderGit2 className="w-4 h-4 text-yellow-400/80" />
-          <span>
-            {t(`${p}.showing_results`, { count: filteredAndSortedRepos.length, defaultValue: `Hiển thị ${filteredAndSortedRepos.length} dự án` })}
-          </span>
+        <div className="text-xs font-mono text-ink-muted tabular">
+          {t(`${p}.showing_results`, {
+            count: filteredAndSortedRepos.length,
+            defaultValue: `${filteredAndSortedRepos.length} repositories`,
+          })}
         </div>
       </div>
 
-      {/* Enterprise DataTable Container */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-950/70 backdrop-blur-md overflow-hidden shadow-2xl">
-        <div className="overflow-x-auto max-h-[600px] overflow-y-auto custom-scrollbar">
-          <table className="w-full text-left border-collapse min-w-[780px]">
-            <thead className="sticky top-0 z-10 backdrop-blur-md bg-zinc-900/95 shadow-sm">
-              <tr className="border-b border-zinc-800/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                <th className="py-3.5 px-4 w-[28%]">
-                  <button 
+      {/* Swiss Ledger DataTable */}
+      <div className="surface-panel rounded-2xl overflow-hidden">
+        <div className="overflow-x-auto max-h-[560px] overflow-y-auto custom-scrollbar">
+          <table className="w-full text-left border-collapse min-w-[760px]">
+            <thead className="sticky top-0 z-10 bg-surface-1/95 backdrop-blur-md border-b border-white/[0.08]">
+              <tr className="text-[11px] font-mono uppercase tracking-[0.14em] text-ink-muted">
+                <th className="py-3.5 px-5 w-[28%] font-medium">
+                  <button
+                    type="button"
                     onClick={() => toggleSort("name")}
-                    className="flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 hover:text-ink-primary transition-colors cursor-pointer"
                   >
-                    <span>{t(`${p}.col_project`, { defaultValue: "Dự án" })}</span>
-                    <ArrowUpDown className="w-3 h-3 text-zinc-500" />
+                    <span>{t(`${p}.col_project`, { defaultValue: "Repository" })}</span>
+                    <ArrowUpDown className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="py-3.5 px-3 w-[14%]">
-                  <span>{t(`${p}.col_language`, { defaultValue: "Ngôn ngữ" })}</span>
+                <th className="py-3.5 px-3 w-[14%] font-medium">
+                  {t(`${p}.col_language`, { defaultValue: "Language" })}
                 </th>
-                <th className="py-3.5 px-4 w-[30%]">
-                  <span>{t(`${p}.col_description`, { defaultValue: "Mô tả" })}</span>
+                <th className="py-3.5 px-4 w-[32%] font-medium">
+                  {t(`${p}.col_description`, { defaultValue: "Description" })}
                 </th>
-                <th className="py-3.5 px-3 w-[12%]">
-                  <button 
+                <th className="py-3.5 px-3 w-[10%] font-medium">
+                  <button
+                    type="button"
                     onClick={() => toggleSort("stars")}
-                    className="flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 hover:text-ink-primary transition-colors cursor-pointer"
                   >
-                    <span>{t(`${p}.col_stats`, { defaultValue: "Chỉ số" })}</span>
-                    <ArrowUpDown className="w-3 h-3 text-zinc-500" />
+                    <span>{t(`${p}.col_stats`, { defaultValue: "Stats" })}</span>
+                    <ArrowUpDown className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="py-3.5 px-3 w-[12%]">
-                  <button 
+                <th className="py-3.5 px-3 w-[10%] font-medium">
+                  <button
+                    type="button"
                     onClick={() => toggleSort("updatedAt")}
-                    className="flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 hover:text-ink-primary transition-colors cursor-pointer"
                   >
-                    <span>{t(`${p}.col_updated`, { defaultValue: "Cập nhật" })}</span>
-                    <ArrowUpDown className="w-3 h-3 text-zinc-500" />
+                    <span>{t(`${p}.col_updated`, { defaultValue: "Updated" })}</span>
+                    <ArrowUpDown className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="py-3.5 px-4 w-[14%] text-right">
-                  <span>{t(`${p}.col_actions`, { defaultValue: "Thao tác" })}</span>
+                <th className="py-3.5 px-5 w-[10%] text-right font-medium">
+                  {t(`${p}.col_actions`, { defaultValue: "Links" })}
                 </th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-zinc-850 text-xs">
+            <tbody className="divide-y divide-white/[0.06] text-sm">
               {filteredAndSortedRepos.length > 0 ? (
-                filteredAndSortedRepos.map((repo, idx) => (
-                  <motion.tr
+                filteredAndSortedRepos.map((repo) => (
+                  <tr
                     key={repo.id}
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2, delay: Math.min(idx * 0.02, 0.3) }}
-                    className="hover:bg-zinc-900/60 transition-colors group"
+                    className="hover:bg-white/[0.025] transition-colors group"
                   >
-                    {/* Project Name & Link */}
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-start gap-2.5">
-                        <div className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-yellow-400 shrink-0 mt-0.5 group-hover:border-yellow-400/40 transition-colors">
-                          <Code2 className="w-4 h-4" />
+                    <td className="py-4 px-5">
+                      <a
+                        href={repo.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-ink-primary group-hover:text-accent transition-colors block truncate"
+                        title={repo.name}
+                      >
+                        {repo.name}
+                      </a>
+                      {repo.topics && repo.topics.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                          {repo.topics.slice(0, 2).map((topic, tIdx) => (
+                            <span
+                              key={tIdx}
+                              className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] text-ink-muted"
+                            >
+                              {topic}
+                            </span>
+                          ))}
                         </div>
-                        <div className="min-w-0">
-                          <a
-                            href={repo.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-semibold text-white group-hover:text-yellow-400 transition-colors block truncate tracking-tight text-[13px]"
-                            title={repo.name}
-                          >
-                            {repo.name}
-                          </a>
-                          {repo.topics && repo.topics.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-1 mt-1">
-                              {repo.topics.slice(0, 2).map((topic, tIdx) => (
-                                <span
-                                  key={tIdx}
-                                  className="text-[10px] px-1.5 py-0.2 rounded bg-zinc-900 border border-zinc-800/80 text-zinc-400"
-                                >
-                                  {topic}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Language Badge */}
-                    <td className="py-3.5 px-3">
-                      {repo.language ? (
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium border ${getLanguageBadgeClass(repo.language)}`}>
-                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                          <span>{repo.language}</span>
-                        </span>
-                      ) : (
-                        <span className="text-zinc-600 text-[11px]">-</span>
                       )}
                     </td>
 
-                    {/* Description */}
-                    <td className="py-3.5 px-4">
-                      <p className="text-zinc-400 text-xs line-clamp-2 leading-relaxed" title={repo.description || ""}>
-                        {repo.description?.trim() 
-                          ? repo.description 
-                          : (i18n.language === "vi" 
-                              ? "Dự án mã nguồn mở phát triển bởi lvstants03." 
-                              : "Open-source project developed by lvstants03.")}
+                    <td className="py-4 px-3">
+                      {repo.language ? (
+                        <span className="inline-flex items-center gap-2 text-xs font-mono text-ink-secondary">
+                          <span
+                            className={`w-2 h-2 rounded-full ${getLanguageDotClass(repo.language)}`}
+                          />
+                          <span>{repo.language}</span>
+                        </span>
+                      ) : (
+                        <span className="text-ink-muted text-xs">—</span>
+                      )}
+                    </td>
+
+                    <td className="py-4 px-4">
+                      <p
+                        className="text-ink-secondary text-xs sm:text-[13px] line-clamp-2 leading-relaxed"
+                        title={repo.description || ""}
+                      >
+                        {repo.description?.trim()
+                          ? repo.description
+                          : isVi
+                          ? "Dự án mã nguồn mở phát triển bởi lvstants03."
+                          : "Open-source project developed by lvstants03."}
                       </p>
                     </td>
 
-                    {/* Metrics: Stars & Forks */}
-                    <td className="py-3.5 px-3">
-                      <div className="flex items-center gap-2.5 text-zinc-400 text-xs">
-                        <span className="flex items-center gap-1 text-yellow-400/90 font-medium">
-                          <Star className="w-3.5 h-3.5 fill-yellow-400/30 text-yellow-400" />
+                    <td className="py-4 px-3 font-mono text-xs tabular">
+                      <div className="flex items-center gap-3 text-ink-secondary">
+                        <span className="inline-flex items-center gap-1">
+                          <Star className="w-3.5 h-3.5 text-accent" />
                           <span>{repo.stars || 0}</span>
                         </span>
-                        <span className="flex items-center gap-1 text-zinc-400">
+                        <span className="inline-flex items-center gap-1 text-ink-muted">
                           <GitFork className="w-3.5 h-3.5" />
                           <span>{repo.forks || 0}</span>
                         </span>
                       </div>
                     </td>
 
-                    {/* Updated At */}
-                    <td className="py-3.5 px-3 text-zinc-400">
-                      <div className="flex items-center gap-1.5 text-[11px]">
-                        <Clock className="w-3 h-3 text-zinc-500" />
-                        <span>
-                          {new Date(repo.updatedAt).toLocaleDateString(i18n.language === "vi" ? "vi-VN" : "en-US")}
-                        </span>
-                      </div>
+                    <td className="py-4 px-3 font-mono text-xs text-ink-muted tabular whitespace-nowrap">
+                      {new Date(repo.updatedAt).toLocaleDateString(isVi ? "vi-VN" : "en-US")}
                     </td>
 
-                    {/* Actions */}
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-4 px-5 text-right">
                       <div className="inline-flex items-center justify-end gap-1.5">
                         {repo.homepage && repo.homepage.startsWith("http") && (
                           <a
                             href={repo.homepage}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg bg-yellow-400/10 hover:bg-yellow-400 text-yellow-400 hover:text-zinc-950 transition-all border border-yellow-400/20"
-                            title={t(`${p}.live_demo`, { defaultValue: "Xem Demo" })}
+                            className="p-2 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-accent hover:border-accent text-ink-secondary hover:text-canvas transition-colors"
+                            title={t(`${p}.live_demo`, { defaultValue: "Live Demo" })}
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
@@ -278,19 +259,21 @@ export default function ProjectsTableView({ repos }: ProjectsTableViewProps) {
                           href={repo.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white transition-all border border-zinc-800"
-                          title={t(`${p}.view_repo`, { defaultValue: "Mã nguồn" })}
+                          className="p-2 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:border-white/[0.2] text-ink-secondary hover:text-ink-primary transition-colors"
+                          title={t(`${p}.view_repo`, { defaultValue: "Source" })}
                         >
                           <Github className="w-3.5 h-3.5" />
                         </a>
                       </div>
                     </td>
-                  </motion.tr>
+                  </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-zinc-500 text-xs">
-                    {t(`${p}.no_repos`, { defaultValue: "Không tìm thấy kho mã nguồn nào phù hợp với bộ lọc." })}
+                  <td colSpan={6} className="py-12 text-center text-ink-muted text-sm">
+                    {t(`${p}.no_repos`, {
+                      defaultValue: "Không tìm thấy kho mã nguồn nào phù hợp với bộ lọc.",
+                    })}
                   </td>
                 </tr>
               )}

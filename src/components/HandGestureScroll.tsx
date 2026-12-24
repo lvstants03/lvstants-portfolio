@@ -376,135 +376,104 @@ export default function HandGestureScroll() {
   }, [isActive]);
 
   return (
-    <div className="fixed bottom-16 right-3 sm:bottom-20 sm:right-5 z-[90] hidden lg:flex flex-col-reverse items-end gap-2.5 pointer-events-none">
-      {/* Nút Kích hoạt Camera Cử chỉ ở góc trên bên phải */}
-      <motion.div
-        className="pointer-events-auto"
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
+    <>
+      <button
+        type="button"
+        onClick={isActive ? stopCamera : startCamera}
+        title={isVi ? "Cuộn trang bằng cử chỉ tay (1 ngón lên, 2 ngón xuống, nắm tay dừng)" : "Touchless hand gesture scroll"}
+        className={`hidden lg:inline-flex items-center gap-2 h-8 px-3 rounded-full text-[11px] font-mono transition-all duration-200 cursor-pointer ${
+          isActive
+            ? "bg-live/15 text-live"
+            : "text-ink-secondary hover:text-ink-primary hover:bg-white/[0.06]"
+        }`}
+        aria-label="Toggle Hand Gesture Control"
+        aria-pressed={isActive}
       >
-        <button
-          onClick={isActive ? stopCamera : startCamera}
-          className={`group flex items-center gap-2 px-3.5 py-2 rounded-full backdrop-blur-xl border transition-all duration-300 shadow-2xl cursor-pointer ${
-            isActive
-              ? "bg-emerald-950/90 border-emerald-500 text-emerald-400 shadow-emerald-500/20 ring-2 ring-emerald-500/30"
-              : "bg-zinc-950/80 hover:bg-zinc-900 border-zinc-800 hover:border-yellow-500/50 text-zinc-400 hover:text-white"
-          }`}
-          aria-label="Toggle Hand Gesture Control"
-        >
-          {isActive ? (
-            <Camera className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-          ) : (
-            <Hand className="w-3.5 h-3.5 text-zinc-400 group-hover:text-yellow-400 transition-colors" />
-          )}
+        {isActive ? (
+          <Camera className="w-3.5 h-3.5" />
+        ) : (
+          <Hand className="w-3.5 h-3.5" />
+        )}
+        <span className="tracking-wide">{isVi ? "Cử chỉ" : "Gesture"}</span>
+      </button>
 
-          <div className="flex flex-col text-left">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider leading-none">
-              {isActive
-                ? (isVi ? "Cam Scroll: Bật" : "Cam Scroll: On")
-                : (isVi ? "Cuộn 1-2 Ngón" : "Gesture Scroll")}
-            </span>
-            <span className="text-[8px] font-mono text-zinc-500 leading-none mt-0.5">
-              {isActive
-                ? (isVi ? "1 ngón=Lên, 2 ngón=Xuống" : "1 finger=Up, 2 fingers=Down")
-                : (isVi ? "Camera Cử chỉ" : "Hand Camera")}
-            </span>
-          </div>
-        </button>
-      </motion.div>
-
-      {/* Mini HUD Picture-in-Picture (PiP) Preview nằm ngay phía dưới nút Camera khi bật */}
+      {/* Mini HUD Picture-in-Picture (PiP) anchored above the dock */}
       <AnimatePresence>
         {isActive && (
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+            initial={{ opacity: 0, y: 8, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className={`pointer-events-auto p-3 rounded-2xl border shadow-2xl backdrop-blur-2xl space-y-2 text-zinc-100 max-w-[200px] transition-colors ${
+            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className={`fixed bottom-20 right-6 z-[92] pointer-events-auto p-3 rounded-2xl border shadow-2xl backdrop-blur-2xl space-y-2 text-ink-primary w-[204px] transition-colors ${
               gesture === "FIST_BRAKE"
-                ? "bg-red-950/95 border-red-500 shadow-red-500/30 ring-2 ring-red-500/40"
+                ? "bg-surface-1/95 border-danger/60"
                 : gesture === "ONE_FINGER_UP" || gesture === "TWO_FINGERS_DOWN"
-                ? "bg-yellow-950/95 border-yellow-500 shadow-yellow-500/30 ring-1 ring-yellow-500/40"
-                : "bg-zinc-950/95 border-zinc-800 shadow-yellow-500/10"
+                ? "bg-surface-1/95 border-accent/60"
+                : "bg-surface-1/95 border-white/[0.12]"
             }`}
           >
-            {/* Header HUD */}
-            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-zinc-800">
-              <div className="flex items-center gap-1.5 text-yellow-400 text-[10px] font-mono font-bold uppercase">
-                <Eye className="w-3 h-3 text-emerald-400 animate-pulse" />
-                <span>AI Vision HUD</span>
+            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.08]">
+              <div className="flex items-center gap-1.5 text-ink-primary text-[10px] font-mono uppercase tracking-[0.14em]">
+                <Eye className="w-3 h-3 text-live" />
+                <span>Vision HUD</span>
               </div>
               <button
+                type="button"
                 onClick={stopCamera}
-                className="p-1 rounded-lg hover:bg-zinc-800 text-zinc-500 hover:text-white transition-colors cursor-pointer"
+                aria-label="Close gesture camera"
+                className="p-1 rounded-md hover:bg-white/[0.08] text-ink-muted hover:text-ink-primary transition-colors cursor-pointer"
               >
                 <X className="w-3 h-3" />
               </button>
             </div>
 
-            {/* Video Ẩn và Canvas Radar Visualizer */}
-            <div className="relative w-[176px] h-[132px] rounded-xl overflow-hidden bg-black border border-zinc-800">
-              <video
-                ref={videoRef}
-                className="hidden"
-                playsInline
-                muted
-              />
+            <div className="relative w-[178px] h-[132px] rounded-xl overflow-hidden bg-canvas border border-white/[0.08]">
+              <video ref={videoRef} className="hidden" playsInline muted />
               <canvas
                 ref={canvasRef}
-                width={176}
+                width={178}
                 height={132}
                 className="w-full h-full object-cover -scale-x-100"
               />
 
               {!isLoaded && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/90 text-[9px] font-mono text-zinc-400 gap-1.5">
-                  <div className="w-4 h-4 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
-                  <span>Đang khởi động AI...</span>
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-canvas/90 text-[10px] font-mono text-ink-secondary gap-2">
+                  <div className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                  <span>{isVi ? "Đang khởi động..." : "Initializing..."}</span>
                 </div>
               )}
             </div>
 
-            {/* Trạng thái Cử chỉ & Hướng Dẫn */}
-            <div className="pt-1 text-center space-y-1">
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono font-bold">
+            <div className="pt-0.5 text-center space-y-1">
+              <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono font-medium">
                 {gesture === "FIST_BRAKE" ? (
-                  <span className="text-red-400 flex items-center gap-1 animate-pulse">
+                  <span className="text-danger flex items-center gap-1">
                     <OctagonAlert className="w-3.5 h-3.5" />
-                    ĐÃ NẮM TAY (DỪNG)
+                    {isVi ? "Nắm tay · Dừng" : "Fist · Brake"}
                   </span>
                 ) : gesture === "ONE_FINGER_UP" ? (
-                  <span className="text-emerald-400 flex items-center gap-1 animate-pulse">
-                    <ArrowUp className="w-3.5 h-3.5 text-emerald-400" />
-                    1 Ngón: Đang Cuộn Lên
+                  <span className="text-live flex items-center gap-1">
+                    <ArrowUp className="w-3.5 h-3.5" />
+                    {isVi ? "1 Ngón · Cuộn lên" : "1 Finger · Up"}
                   </span>
                 ) : gesture === "TWO_FINGERS_DOWN" ? (
-                  <span className="text-yellow-400 flex items-center gap-1 animate-pulse">
-                    <ArrowDown className="w-3.5 h-3.5 text-yellow-400" />
-                    2 Ngón: Đang Cuộn Xuống
+                  <span className="text-accent flex items-center gap-1">
+                    <ArrowDown className="w-3.5 h-3.5" />
+                    {isVi ? "2 Ngón · Cuộn xuống" : "2 Fingers · Down"}
                   </span>
                 ) : gesture === "NEUTRAL" ? (
-                  <span className="text-zinc-400">Đang Dừng (Neutral)</span>
+                  <span className="text-ink-secondary">{isVi ? "Trung lập" : "Neutral"}</span>
                 ) : (
-                  <span className="text-zinc-500">Giơ 1 hoặc 2 ngón tay</span>
+                  <span className="text-ink-muted">
+                    {isVi ? "1 lên · 2 xuống · Nắm dừng" : "1 up · 2 down · Fist stop"}
+                  </span>
                 )}
               </div>
-
-              <p className="text-[8px] font-mono text-zinc-400 leading-tight">
-                {gesture === "FIST_BRAKE"
-                  ? "Nắm tay = Phanh dừng ngay lập tức"
-                  : gesture === "ONE_FINGER_UP"
-                  ? "Giơ 1 ngón = Cuộn Lên êm ru"
-                  : gesture === "TWO_FINGERS_DOWN"
-                  ? "Giơ 2 ngón = Cuộn Xuống thoải mái"
-                  : "1 ngón = Lên • 2 ngón = Xuống • Nắm = Dừng"}
-              </p>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 }

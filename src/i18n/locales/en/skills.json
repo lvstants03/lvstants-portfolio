@@ -2,10 +2,52 @@
   "badge": "TECHNICAL EXPERTISE",
   "title": "Skills &",
   "subtitle": "Tech Matrix",
-  "description": "Core engineering capabilities, distributed systems architecture, and production-grade development standards.",
+  "description": "Core engineering pillars forged in production enterprise environments—from 2D seaport berth allocation and hardware IoT to distributed backend systems.",
   "expertise_label": "Dedicated Fields",
   "certificates_title": "Related Certificates",
   "no_certificates": "Updating...",
   "core_tech": "Core Technologies",
-  "achievements": "Projects & Achievements"
+  "achievements": "Projects & Achievements",
+  "pillars": {
+    "frontend": {
+      "title": "Frontend Architecture",
+      "desc": "High-performance, accessible web applications engineered for clarity and speed.",
+      "exp": "2+ Years",
+      "capabilities": [
+        "Server-Side Rendering (SSR), Next.js App Router & Layered Architecture",
+        "Core Web Vitals optimization (sub-second LCP, zero layout shifts)",
+        "Scalable design systems & WCAG-compliant responsive interfaces"
+      ]
+    },
+    "backend": {
+      "title": "Backend & Microservices",
+      "desc": "Resilient APIs, distributed architectures, and mission-critical domain workflows.",
+      "exp": "2+ Years",
+      "capabilities": [
+        "Modular service boundaries built for maintainability and zero regressions",
+        "Real-time WebSocket / Socket.IO event broadcasting & live telemetry",
+        "Multi-tier tariff engines, idempotency & BKAV e-Invoice lifecycles"
+      ]
+    },
+    "database": {
+      "title": "Databases & Caching",
+      "desc": "Normalized relational schemas, query tuning, and low-latency state synchronization.",
+      "exp": "2+ Years",
+      "capabilities": [
+        "PostgreSQL & SQL Server schema modeling with high-throughput indexing",
+        "Redis Pub/Sub messaging for distributed service coordination",
+        "Strict ACID transaction design for seaport TOS and FinTech workflows"
+      ]
+    },
+    "architecture": {
+      "title": "Systems, IoT & AI",
+      "desc": "Containerized infrastructure, industrial hardware bridges, and intelligent tooling.",
+      "exp": "Specialized",
+      "capabilities": [
+        "2D Spatial-Temporal Planning (Berth Allocation Map) & collision detection",
+        "Web Serial API weighbridge IoT (VT-200) & multi-camera live verification",
+        "Dockerized deployments, quantitative tooling & AI-assisted workflows"
+      ]
+    }
+  }
 }

@@ -42,28 +42,28 @@ interface Edge {
 
 const LANG_COLORS: Record<string, { stroke: string; fill: string; badge: string }> = {
   TypeScript: {
-    stroke: "#38bdf8",
-    fill: "rgba(56, 189, 248, 0.16)",
-    badge: "text-sky-400 bg-sky-500/10 border-sky-500/30",
+    stroke: "#7DD3FC",
+    fill: "rgba(125, 211, 252, 0.12)",
+    badge: "text-sky-300 bg-sky-400/10 border-sky-400/20",
   },
   Python: {
-    stroke: "#34d399",
-    fill: "rgba(52, 211, 153, 0.16)",
-    badge: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30",
+    stroke: "#6EE7B7",
+    fill: "rgba(110, 231, 183, 0.12)",
+    badge: "text-emerald-300 bg-emerald-400/10 border-emerald-400/20",
   },
   JavaScript: {
-    stroke: "#facc15",
-    fill: "rgba(250, 204, 21, 0.16)",
-    badge: "text-yellow-400 bg-yellow-500/10 border-yellow-500/30",
+    stroke: "#E5B85C",
+    fill: "rgba(229, 184, 92, 0.14)",
+    badge: "text-accent bg-accent/10 border-accent/25",
   },
 };
 
 function getLangPalette(lang?: string) {
   if (lang && LANG_COLORS[lang]) return LANG_COLORS[lang];
   return {
-    stroke: "#a78bfa",
-    fill: "rgba(167, 139, 250, 0.16)",
-    badge: "text-violet-400 bg-violet-500/10 border-violet-500/30",
+    stroke: "#A1A1AA",
+    fill: "rgba(161, 161, 170, 0.12)",
+    badge: "text-ink-secondary bg-white/[0.04] border-white/[0.12]",
   };
 }
 
@@ -254,32 +254,24 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
   const activePalette = getLangPalette(selectedRepo?.language);
 
   return (
-    <div className="rounded-3xl bg-zinc-950/90 border border-zinc-800/90 shadow-2xl overflow-hidden backdrop-blur-xl select-none flex flex-col lg:flex-row">
+    <div className="surface-panel rounded-2xl overflow-hidden select-none flex flex-col lg:flex-row">
       {/* Left: Interactive Orbital Graph Canvas */}
       <div
         ref={containerRef}
         tabIndex={0}
-        className="relative flex-1 min-h-[460px] lg:h-[600px] focus:outline-none overflow-hidden"
+        className="relative flex-1 min-h-[460px] lg:h-[580px] bg-canvas/80 focus:outline-none overflow-hidden"
       >
-        {/* Subtle Radial Glow & Dot Grid */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.06) 0%, rgba(9, 9, 11, 0) 62%)",
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.14] pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(#52525b 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
+              "radial-gradient(circle at 50% 50%, rgba(229, 184, 92, 0.045) 0%, rgba(10, 10, 11, 0) 62%)",
           }}
         />
 
         {/* Top Bar: Hint + Zoom Controls */}
-        <div className="hidden sm:flex absolute top-4 left-4 z-20 items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300 backdrop-blur-md">
-          <Info className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
+        <div className="hidden sm:flex absolute top-4 left-4 z-20 items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-1/90 border border-white/[0.08] text-xs font-mono text-ink-secondary backdrop-blur-md">
+          <Info className="w-3.5 h-3.5 text-accent shrink-0" />
           <span>{t(`${p}.graph_hint`, { defaultValue: "Nhấp vào Node để xem chi tiết" })}</span>
         </div>
 
@@ -290,9 +282,9 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2 }}
-              className="absolute top-14 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-xl bg-zinc-900/95 border border-yellow-500/40 text-yellow-300 text-xs font-medium shadow-xl backdrop-blur-md pointer-events-none flex items-center gap-2"
+              className="absolute top-14 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-lg bg-surface-2/95 border border-accent/40 text-accent text-xs font-mono shadow-xl backdrop-blur-md pointer-events-none flex items-center gap-2"
             >
-              <span className="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-[10px] font-mono text-white">
+              <span className="px-1.5 py-0.5 rounded bg-canvas border border-white/[0.12] text-[10px] text-ink-primary">
                 Ctrl
               </span>
               <span>+</span>
@@ -301,32 +293,35 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
           )}
         </AnimatePresence>
 
-        <div className="absolute top-4 right-4 z-20 flex items-center gap-1 p-1 rounded-xl bg-zinc-900/90 border border-zinc-800 shadow-md backdrop-blur-md">
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-1 p-1 rounded-lg bg-surface-1/90 border border-white/[0.08] backdrop-blur-md">
           <button
+            type="button"
             onClick={handleZoomOut}
             title={t(`${p}.zoom_out`, { defaultValue: "Thu nhỏ" })}
             aria-label="Zoom out"
-            className="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-white/[0.07] text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
-          <span className="text-xs font-mono text-zinc-300 px-1.5 font-semibold min-w-[46px] text-center">
+          <span className="text-xs font-mono text-ink-primary px-1.5 min-w-[46px] text-center tabular">
             {Math.round(zoom * 100)}%
           </span>
           <button
+            type="button"
             onClick={handleZoomIn}
             title={t(`${p}.zoom_in`, { defaultValue: "Phóng to" })}
             aria-label="Zoom in"
-            className="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-white/[0.07] text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer"
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
-          <div className="w-px h-4 bg-zinc-800 mx-0.5" />
+          <div className="w-px h-4 bg-white/[0.08] mx-0.5" />
           <button
+            type="button"
             onClick={handleResetZoom}
             title={t(`${p}.reset_zoom`, { defaultValue: "Đặt lại" })}
             aria-label="Reset zoom"
-            className="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-white/[0.07] text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -457,24 +452,24 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                       {/* Root Node */}
                       {isRoot && (
                         <g filter="url(#nodeGlow)">
-                          <circle r={38} fill="#09090b" stroke="#facc15" strokeWidth={2} />
-                          <circle r={30} fill="#facc15" fillOpacity={0.1} />
+                          <circle r={38} fill="#0A0A0B" stroke="#E5B85C" strokeWidth={1.8} />
+                          <circle r={30} fill="#E5B85C" fillOpacity={0.1} />
                           <text
                             textAnchor="middle"
                             dy="-1"
-                            fill="#facc15"
+                            fill="#E5B85C"
                             fontSize="10"
-                            fontWeight="800"
-                            letterSpacing="1.2"
+                            fontWeight="700"
+                            letterSpacing="1.4"
                           >
                             LVSTANTS
                           </text>
                           <text
                             textAnchor="middle"
                             dy="12"
-                            fill="#a1a1aa"
+                            fill="#A1A1AA"
                             fontSize="8.5"
-                            fontWeight="600"
+                            fontWeight="500"
                           >
                             {validRepos.length} REPOS
                           </text>
@@ -486,11 +481,11 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                         <g>
                           <circle
                             r={21}
-                            fill="#111114"
+                            fill="#111113"
                             stroke={palette.stroke}
-                            strokeWidth={1.8}
+                            strokeWidth={1.6}
                           />
-                          <circle r={8} fill={palette.stroke} fillOpacity={0.85} />
+                          <circle r={7} fill={palette.stroke} fillOpacity={0.85} />
                           {(() => {
                             const label = `${node.name} · ${node.count ?? 0}`;
                             const w = Math.max(76, label.length * 7.2 + 16);
@@ -501,19 +496,19 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                                   y={25}
                                   width={w}
                                   height={20}
-                                  rx={10}
-                                  fill="#09090b"
-                                  fillOpacity={0.92}
+                                  rx={6}
+                                  fill="#0A0A0B"
+                                  fillOpacity={0.94}
                                   stroke={palette.stroke}
-                                  strokeOpacity={0.5}
+                                  strokeOpacity={0.45}
                                   strokeWidth={1}
                                 />
                                 <text
                                   textAnchor="middle"
                                   dy={38.5}
-                                  fill="#f4f4f5"
+                                  fill="#F5F5F4"
                                   fontSize="10.5"
-                                  fontWeight="700"
+                                  fontWeight="600"
                                 >
                                   {label}
                                 </text>
@@ -527,7 +522,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                       {isProject && (
                         <g
                           style={{
-                            transform: isSelected || isHovered ? "scale(1.14)" : "scale(1)",
+                            transform: isSelected || isHovered ? "scale(1.12)" : "scale(1)",
                             transition: "transform 0.2s ease",
                           }}
                         >
@@ -536,20 +531,20 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                               r={22}
                               fill="none"
                               stroke={palette.stroke}
-                              strokeWidth={1.8}
+                              strokeWidth={1.5}
                               strokeDasharray="4 3"
                               className="animate-spin"
-                              style={{ transformOrigin: "0 0", animationDuration: "10s" }}
+                              style={{ transformOrigin: "0 0", animationDuration: "12s" }}
                             />
                           )}
                           <circle
-                            r={14}
-                            fill={isSelected ? palette.stroke : "#18181b"}
-                            stroke={isSelected || isHovered ? palette.stroke : "#3f3f46"}
-                            strokeWidth={isSelected ? 2 : 1.5}
+                            r={13}
+                            fill={isSelected ? palette.stroke : "#17171A"}
+                            stroke={isSelected || isHovered ? palette.stroke : "#3F3F46"}
+                            strokeWidth={isSelected ? 1.8 : 1.3}
                             filter={isSelected ? "url(#nodeGlow)" : undefined}
                           />
-                          <circle r={4.5} fill={isSelected ? "#09090b" : palette.stroke} />
+                          <circle r={4} fill={isSelected ? "#0A0A0B" : palette.stroke} />
 
                           {(() => {
                             const displayName =
@@ -559,21 +554,21 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                               <g>
                                 <rect
                                   x={-pillW / 2}
-                                  y={20}
+                                  y={19}
                                   width={pillW}
                                   height={20}
-                                  rx={10}
-                                  fill={isSelected ? "#18181b" : "#09090b"}
+                                  rx={6}
+                                  fill={isSelected ? "#17171A" : "#0A0A0B"}
                                   fillOpacity={0.95}
-                                  stroke={isSelected ? palette.stroke : isHovered ? "#71717a" : "#27272a"}
-                                  strokeWidth={isSelected ? 1.4 : 1}
+                                  stroke={isSelected ? palette.stroke : isHovered ? "#71717A" : "#27272A"}
+                                  strokeWidth={isSelected ? 1.3 : 1}
                                 />
                                 <text
                                   textAnchor="middle"
-                                  dy={33.5}
-                                  fill={isSelected ? "#ffffff" : isHovered ? "#ffffff" : "#d4d4d8"}
+                                  dy={32.5}
+                                  fill={isSelected ? "#F5F5F4" : isHovered ? "#F5F5F4" : "#A1A1AA"}
                                   fontSize="10.5"
-                                  fontWeight={isSelected ? "700" : "500"}
+                                  fontWeight={isSelected ? "600" : "500"}
                                   className="pointer-events-none"
                                 >
                                   {displayName}
@@ -593,7 +588,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
       </div>
 
       {/* Right: Dedicated Non-Overlapping Inspector Panel */}
-      <div className="w-full lg:w-[340px] xl:w-[370px] border-t lg:border-t-0 lg:border-l border-zinc-800/80 bg-zinc-900/40 p-6 flex flex-col justify-between">
+      <div className="w-full lg:w-[340px] xl:w-[370px] border-t lg:border-t-0 lg:border-l border-white/[0.08] bg-surface-1 p-6 flex flex-col justify-between">
         <AnimatePresence mode="wait">
           {selectedRepo ? (
             <motion.div
@@ -602,37 +597,32 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2 }}
-              className="space-y-5"
+              className="space-y-6"
             >
               {/* Header */}
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-400">
-                    <Layers className="w-3.5 h-3.5 text-yellow-400" />
-                    <span>{isVi ? "CHI TIẾT NODE" : "NODE INSPECTOR"}</span>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-ink-muted">
+                    <Layers className="w-3.5 h-3.5 text-accent" />
+                    <span>{isVi ? "Chi tiết Node" : "Inspector"}</span>
                   </span>
-                  <span className={`px-2.5 py-0.5 text-xs font-mono font-semibold rounded-full border ${activePalette.badge}`}>
+                  <span className={`px-2.5 py-0.5 text-[11px] font-mono rounded-md border ${activePalette.badge}`}>
                     {selectedRepo.language}
                   </span>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-yellow-400 shrink-0">
-                    <Code2 className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="text-lg font-bold text-white tracking-tight break-words leading-snug">
-                      {selectedRepo.name}
-                    </h4>
-                    <p className="text-xs font-mono text-zinc-500 truncate mt-0.5">
-                      {selectedRepo.fullName}
-                    </p>
-                  </div>
+                <div>
+                  <h4 className="text-lg font-semibold text-ink-primary tracking-tight break-words leading-snug">
+                    {selectedRepo.name}
+                  </h4>
+                  <p className="text-xs font-mono text-ink-muted truncate mt-1">
+                    {selectedRepo.fullName}
+                  </p>
                 </div>
               </div>
 
               {/* Description */}
-              <p className="text-sm text-zinc-300 leading-relaxed border-l-2 border-yellow-500/40 pl-3">
+              <p className="text-sm text-ink-secondary leading-[1.65] border-l-2 border-accent/60 pl-3.5">
                 {selectedRepo.description}
               </p>
 
@@ -642,7 +632,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                   {selectedRepo.topics.slice(0, 6).map((topic) => (
                     <span
                       key={topic}
-                      className="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-300"
+                      className="px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/[0.08] text-[11px] font-mono text-ink-secondary"
                     >
                       #{topic}
                     </span>
@@ -650,25 +640,25 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                 </div>
               )}
 
-              {/* Metrics */}
-              <div className="grid grid-cols-3 gap-2.5 pt-2">
-                <div className="p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
-                  <div className="flex items-center gap-1 text-yellow-400 font-bold text-sm">
-                    <Star className="w-3.5 h-3.5 fill-yellow-400" />
+              {/* Metrics (Hairline 3-col strip) */}
+              <div className="grid grid-cols-3 gap-4 py-4 border-y border-white/[0.08] tabular">
+                <div>
+                  <div className="flex items-center gap-1.5 text-ink-primary font-semibold text-sm">
+                    <Star className="w-3.5 h-3.5 text-accent" />
                     <span>{selectedRepo.stars}</span>
                   </div>
-                  <div className="text-xs text-zinc-500 mt-0.5">Stars</div>
+                  <div className="text-[11px] font-mono text-ink-muted mt-0.5">Stars</div>
                 </div>
-                <div className="p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
-                  <div className="flex items-center gap-1 text-zinc-200 font-bold text-sm">
-                    <GitFork className="w-3.5 h-3.5 text-zinc-400" />
+                <div>
+                  <div className="flex items-center gap-1.5 text-ink-primary font-semibold text-sm">
+                    <GitFork className="w-3.5 h-3.5 text-ink-muted" />
                     <span>{selectedRepo.forks}</span>
                   </div>
-                  <div className="text-xs text-zinc-500 mt-0.5">Forks</div>
+                  <div className="text-[11px] font-mono text-ink-muted mt-0.5">Forks</div>
                 </div>
-                <div className="p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
-                  <div className="flex items-center gap-1 text-zinc-200 font-bold text-xs">
-                    <Calendar className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                <div>
+                  <div className="flex items-center gap-1.5 text-ink-primary font-semibold text-xs pt-0.5">
+                    <Calendar className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                     <span className="truncate">
                       {new Date(selectedRepo.updatedAt).toLocaleDateString(isVi ? "vi-VN" : "en-US", {
                         month: "short",
@@ -676,20 +666,22 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                       })}
                     </span>
                   </div>
-                  <div className="text-xs text-zinc-500 mt-0.5">{isVi ? "Cập nhật" : "Updated"}</div>
+                  <div className="text-[11px] font-mono text-ink-muted mt-0.5">
+                    {isVi ? "Cập nhật" : "Updated"}
+                  </div>
                 </div>
               </div>
 
               {/* Actions */}
-              <div className="flex items-center gap-2.5 pt-2">
+              <div className="flex items-center gap-2.5">
                 {selectedRepo.homepage && (
                   <a
                     href={selectedRepo.homepage}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-yellow-500/15 transition-colors"
+                    className="flex-1 h-10 px-3 rounded-xl bg-accent hover:bg-accent-hover text-canvas font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <span>{t(`${p}.live_demo`, { defaultValue: "Xem Demo" })}</span>
+                    <span>{t(`${p}.live_demo`, { defaultValue: "Live Demo" })}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 )}
@@ -697,15 +689,15 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                   href={selectedRepo.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 hover:text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                  className="flex-1 h-10 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.1] text-ink-primary font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <Github className="w-3.5 h-3.5" />
-                  <span>{t(`${p}.view_repo`, { defaultValue: "Mã nguồn" })}</span>
+                  <span>{t(`${p}.view_repo`, { defaultValue: "Source" })}</span>
                 </a>
               </div>
             </motion.div>
           ) : (
-            <div className="h-full flex items-center justify-center text-xs text-zinc-500">
+            <div className="h-full flex items-center justify-center text-xs font-mono text-ink-muted">
               {isVi ? "Chọn một node dự án trên đồ thị" : "Select a project node on the graph"}
             </div>
           )}

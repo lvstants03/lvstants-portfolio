@@ -4,9 +4,8 @@ import { useState, useEffect, startTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import Flag from "react-world-flags";
 import { useTranslation } from "react-i18next";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 
@@ -20,15 +19,14 @@ const defaultSectionIds = ["home", "introduce", "skills", "projects", "certifica
 const handleSmoothScroll = (elementId: string) => {
   const element = document.getElementById(elementId);
   if (element) {
-    const offset = 90;
+    const offset = 84;
     const bodyRect = document.body.getBoundingClientRect().top;
     const elementRect = element.getBoundingClientRect().top;
-    const elementPosition = elementRect - bodyRect;
-    const offsetPosition = elementPosition - offset;
+    const offsetPosition = elementRect - bodyRect - offset;
 
     window.scrollTo({
-      top: offsetPosition,
-      behavior: "smooth"
+      top: Math.max(0, offsetPosition),
+      behavior: "smooth",
     });
   }
 };
@@ -37,6 +35,7 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
   const { t, i18n } = useTranslation();
   const pathname = usePathname();
   const isHomePage = pathname === "/";
+  const isVi = i18n.language === "vi";
   const spyActiveSection = useScrollSpy(defaultSectionIds, { enabled: isHomePage, key: pathname });
   const currentActiveSection = activeSection || spyActiveSection || "home";
 
@@ -48,77 +47,72 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
     document.body.style.overflow = "";
   }, [pathname]);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      const isScrolled = window.scrollY > 16;
+      setScrolled((prev) => (prev !== isScrolled ? isScrolled : prev));
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
+
   const navigationItems = [
     { id: "home", name: t("nav.home", { defaultValue: "Home" }) },
     { id: "introduce", name: t("nav.about", { defaultValue: "About" }) },
     { id: "skills", name: t("nav.skills", { defaultValue: "Skills" }) },
     { id: "projects", name: t("nav.projects", { defaultValue: "Projects" }) },
+    { id: "experience", name: t("nav.experience", { defaultValue: "Experience" }) },
     { id: "certificates", name: t("nav.certificates", { defaultValue: "Credentials" }) },
-    { id: "experience", name: t("nav.experience", { defaultValue: "Experience" }) }
   ];
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const isScrolled = window.scrollY > 20;
-      setScrolled((prev) => (prev !== isScrolled ? isScrolled : prev));
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [mobileMenuOpen]);
-
-  const toggleLanguage = (lang: string) => {
+  const toggleLanguage = (lang: "vi" | "en") => {
     i18n.changeLanguage(lang);
-    setMobileMenuOpen(false);
   };
 
   return (
-    <header className="fixed top-4 left-0 right-0 z-[100] px-4 max-w-5xl mx-auto">
-      <div
-        className={`w-full rounded-full transition-all duration-300 backdrop-blur-2xl border flex items-center justify-between px-3 sm:px-4 py-2 ${
-          scrolled
-            ? "bg-zinc-950/90 border-yellow-500/20 shadow-2xl shadow-black/80"
-            : "bg-zinc-950/75 border-zinc-800/80 shadow-xl shadow-black/40"
-        }`}
-      >
+    <header
+      className={`fixed top-0 inset-x-0 z-[100] transition-all duration-300 ${
+        scrolled
+          ? "bg-canvas/85 backdrop-blur-xl border-b border-white/[0.08]"
+          : "bg-transparent border-b border-transparent"
+      }`}
+    >
+      <div className="mx-auto max-w-6xl px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
         {/* Brand Monogram */}
-        <Link href="/" className="relative z-[110]">
-          <div
-            className="flex items-center gap-2.5 group cursor-pointer"
-            onClick={() => {
-              if (isHomePage) handleSmoothScroll("home");
-              setMobileMenuOpen(false);
-            }}
-          >
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-zinc-800 bg-zinc-950 flex items-center justify-center relative shadow-sm">
-              <Image
-                src="/logo.png"
-                alt="Logo"
-                width={32}
-                height={32}
-                className="w-full h-full object-cover"
-                priority
-              />
-            </div>
-
-            <div className="flex flex-col">
-              <span className="text-xs font-black tracking-tight text-white uppercase leading-none">
-                LÝ VĂN <span className="text-yellow-400">MỸ</span>
-              </span>
-              <span className="text-[9px] text-zinc-400 font-mono tracking-wider uppercase hidden sm:block">
-                Software Engineer
-              </span>
-            </div>
+        <Link
+          href="/"
+          className="relative z-[110] inline-flex items-center gap-3 group"
+          onClick={() => {
+            if (isHomePage) handleSmoothScroll("home");
+            setMobileMenuOpen(false);
+          }}
+        >
+          <div className="w-8 h-8 rounded-lg overflow-hidden border border-white/[0.12] bg-surface-1 flex items-center justify-center transition-colors group-hover:border-accent/50">
+            <Image
+              src="/logo.png"
+              alt="LVSTANTS Logo"
+              width={32}
+              height={32}
+              unoptimized
+              className="w-full h-full object-cover"
+              priority
+            />
           </div>
+          <span className="text-sm font-bold tracking-[-0.02em] text-ink-primary">
+            LVSTANTS<span className="text-accent">.</span>
+          </span>
         </Link>
 
-        {/* Desktop Navigation Pills */}
-        <nav className="hidden lg:flex items-center gap-1 bg-zinc-900/60 border border-zinc-800/60 p-1 rounded-full">
+        {/* Desktop Navigation */}
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
           {navigationItems.map((item) => {
             const isActive = isHomePage && currentActiveSection === item.id;
 
@@ -126,6 +120,7 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
               return (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => {
                     startTransition(() => {
                       onNavigate?.(item.id);
@@ -134,18 +129,16 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
                       handleSmoothScroll(item.id);
                     });
                   }}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium tracking-tight transition-all duration-200 relative cursor-pointer ${
-                    isActive
-                      ? "text-zinc-950 font-bold"
-                      : "text-zinc-400 hover:text-zinc-200 font-normal"
+                  className={`relative px-3.5 py-2 text-[13px] font-medium transition-colors duration-200 cursor-pointer ${
+                    isActive ? "text-ink-primary" : "text-ink-muted hover:text-ink-primary"
                   }`}
                 >
-                  <span className="relative z-10">{item.name}</span>
+                  <span>{item.name}</span>
                   {isActive && (
-                    <motion.div
-                      layoutId="activeFloatingTab"
-                      className="absolute inset-0 bg-yellow-400 rounded-full shadow-md shadow-yellow-500/20"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    <motion.span
+                      layoutId="activeNavUnderline"
+                      className="absolute left-3.5 right-3.5 bottom-0.5 h-[1.5px] bg-accent rounded-full"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}
                 </button>
@@ -157,50 +150,68 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
               <Link
                 key={item.id}
                 href={targetHref}
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-tight transition-all duration-200 relative cursor-pointer text-zinc-400 hover:text-zinc-200 font-normal"
+                className="px-3.5 py-2 text-[13px] font-medium text-ink-muted hover:text-ink-primary transition-colors duration-200"
               >
-                <span className="relative z-10">{item.name}</span>
+                {item.name}
               </Link>
             );
           })}
         </nav>
 
-        {/* Right Action: Language Switcher & Mobile Menu */}
-        <div className="flex items-center gap-2 relative z-[110]">
-          {/* Language Toggle Pill */}
-          <div className="flex items-center bg-zinc-900/80 border border-zinc-800 p-0.5 rounded-full">
+        {/* Right Controls: Typographic Language Toggle + Contact CTA */}
+        <div className="flex items-center gap-3 relative z-[110]">
+          {/* Clean Typographic VI / EN Switcher */}
+          <div
+            role="group"
+            aria-label="Language switcher"
+            className="inline-flex items-center font-mono text-[11px] tracking-[0.12em] bg-white/[0.03] border border-white/[0.08] rounded-lg p-0.5"
+          >
             <button
+              type="button"
               onClick={() => toggleLanguage("vi")}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer ${
-                i18n.language === "vi"
-                  ? "bg-yellow-400 text-zinc-950 shadow-sm font-bold"
-                  : "text-zinc-400 hover:text-white"
+              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                isVi
+                  ? "bg-white/[0.1] text-ink-primary font-semibold"
+                  : "text-ink-muted hover:text-ink-primary"
               }`}
             >
-              <Flag code="vn" className="w-3.5 h-2.5 object-cover rounded-[1px]" />
-              <span>VI</span>
+              VI
             </button>
-
             <button
+              type="button"
               onClick={() => toggleLanguage("en")}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer ${
-                i18n.language === "en"
-                  ? "bg-yellow-400 text-zinc-950 shadow-sm font-bold"
-                  : "text-zinc-400 hover:text-white"
+              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                !isVi
+                  ? "bg-white/[0.1] text-ink-primary font-semibold"
+                  : "text-ink-muted hover:text-ink-primary"
               }`}
             >
-              <Flag code="us" className="w-3.5 h-2.5 object-cover rounded-[1px]" />
-              <span>EN</span>
+              EN
             </button>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="lg:hidden w-9 h-9 flex items-center justify-center bg-zinc-900/80 border border-zinc-800 rounded-full text-zinc-300 hover:text-white transition-all active:scale-95 cursor-pointer"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
+          {/* Primary Header Contact Link */}
+          <Link
+            href="/contact"
+            className={`hidden sm:inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
+              pathname === "/contact"
+                ? "bg-accent text-canvas"
+                : "bg-white/[0.05] hover:bg-accent text-ink-primary hover:text-canvas border border-white/[0.1] hover:border-accent"
+            }`}
           >
-            {mobileMenuOpen ? <X className="w-4 h-4 text-yellow-400" /> : <Menu className="w-4 h-4" />}
+            <span>{isVi ? "Liên hệ" : "Contact"}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+
+          {/* Mobile Menu Trigger */}
+          <button
+            type="button"
+            className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg bg-white/[0.04] border border-white/[0.08] text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4 text-accent" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
@@ -209,33 +220,42 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -15 }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-x-4 top-20 bg-zinc-950/95 backdrop-blur-2xl border border-zinc-800 rounded-3xl p-6 shadow-2xl z-[100] lg:hidden space-y-4"
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="lg:hidden border-b border-white/[0.08] bg-canvas/98 backdrop-blur-2xl px-6 py-6 shadow-2xl"
           >
-            <div className="flex flex-col gap-2">
-              {navigationItems.map((item) => {
+            <div className="flex flex-col divide-y divide-white/[0.06]">
+              {navigationItems.map((item, idx) => {
                 const isActive = isHomePage && currentActiveSection === item.id;
+                const indexLabel = `0${idx}`;
 
                 if (isHomePage) {
                   return (
                     <button
                       key={item.id}
+                      type="button"
                       onClick={() => {
                         handleSmoothScroll(item.id);
                         onNavigate?.(item.id);
                         setMobileMenuOpen(false);
                       }}
-                      className={`px-4 py-3 rounded-2xl text-left text-sm font-mono font-semibold uppercase tracking-wider flex items-center justify-between transition-colors ${
-                        isActive
-                          ? "bg-yellow-400 text-zinc-950 font-bold"
-                          : "text-zinc-400 hover:bg-zinc-900 hover:text-white"
-                      }`}
+                      className="py-3.5 flex items-center justify-between text-left cursor-pointer group"
                     >
-                      <span>{item.name}</span>
-                      {isActive && <span className="w-2 h-2 rounded-full bg-zinc-950" />}
+                      <span className="flex items-center gap-3">
+                        <span className="font-mono text-[11px] text-ink-muted tabular">
+                          {indexLabel}
+                        </span>
+                        <span
+                          className={`text-base font-medium transition-colors ${
+                            isActive ? "text-accent" : "text-ink-primary group-hover:text-accent"
+                          }`}
+                        >
+                          {item.name}
+                        </span>
+                      </span>
+                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-accent" />}
                     </button>
                   );
                 }
@@ -246,12 +266,26 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
                     key={item.id}
                     href={targetHref}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="px-4 py-3 rounded-2xl text-left text-sm font-mono font-semibold uppercase tracking-wider flex items-center justify-between transition-colors text-zinc-400 hover:bg-zinc-900 hover:text-white"
+                    className="py-3.5 flex items-center gap-3 text-base font-medium text-ink-primary hover:text-accent transition-colors"
                   >
+                    <span className="font-mono text-[11px] text-ink-muted tabular">
+                      {indexLabel}
+                    </span>
                     <span>{item.name}</span>
                   </Link>
                 );
               })}
+
+              <div className="pt-5">
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-accent hover:bg-accent-hover text-canvas font-semibold text-sm transition-colors"
+                >
+                  <span>{isVi ? "Liên hệ hợp tác" : "Get in Touch"}</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
           </motion.div>
         )}
