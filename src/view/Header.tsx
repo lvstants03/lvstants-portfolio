@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useEffect, startTransition } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
+import { BrandMark } from "@/components/BrandMark";
 
 interface HeaderProps {
   activeSection?: string;
@@ -95,16 +95,8 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
             setMobileMenuOpen(false);
           }}
         >
-          <div className="w-8 h-8 rounded-lg overflow-hidden border border-white/[0.12] bg-surface-1 flex items-center justify-center transition-colors group-hover:border-accent/50">
-            <Image
-              src="/logo.png"
-              alt="LVSTANTS Logo"
-              width={32}
-              height={32}
-              unoptimized
-              className="w-full h-full object-cover"
-              priority
-            />
+          <div className="w-8 h-8 rounded-lg p-1 border border-white/[0.12] bg-surface-1 flex items-center justify-center transition-colors group-hover:border-accent/50">
+            <BrandMark />
           </div>
           <span className="text-sm font-bold tracking-[-0.02em] text-ink-primary">
             LVSTANTS<span className="text-accent">.</span>

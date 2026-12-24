@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Github, Linkedin, Mail, Facebook, ArrowUpRight, ArrowUp, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import homeData from "@/data/home.json";
+import { BrandMark } from "@/components/BrandMark";
 
 export default function Footer() {
   const { t, i18n } = useTranslation();
@@ -65,15 +65,8 @@ export default function Footer() {
           {/* Brand Column */}
           <div className="md:col-span-6 space-y-5">
             <Link href="/" className="inline-flex items-center gap-3 group">
-              <div className="w-9 h-9 rounded-lg overflow-hidden border border-white/[0.12] bg-surface-1 flex items-center justify-center group-hover:border-accent/50 transition-colors">
-                <Image
-                  src="/logo.png"
-                  alt="LVSTANTS Logo"
-                  width={36}
-                  height={36}
-                  unoptimized
-                  className="w-full h-full object-cover"
-                />
+              <div className="w-9 h-9 rounded-lg p-1.5 border border-white/[0.12] bg-surface-1 flex items-center justify-center group-hover:border-accent/50 transition-colors">
+                <BrandMark />
               </div>
               <div className="flex flex-col">
                 <span className="text-base font-bold tracking-[-0.02em] text-ink-primary leading-none">

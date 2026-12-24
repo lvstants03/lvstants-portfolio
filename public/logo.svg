@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141417" />
+      <stop offset="100%" stop-color="#09090B" />
+    </linearGradient>
+    <radialGradient id="ambientGlow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#E5B85C" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#0A0A0B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldMetallic" x1="14%" y1="10%" x2="86%" y2="90%">
+      <stop offset="0%" stop-color="#F7DFA4" />
+      <stop offset="48%" stop-color="#E5B85C" />
+      <stop offset="100%" stop-color="#B98732" />
+    </linearGradient>
+    <linearGradient id="orbitGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#B98732" />
+      <stop offset="50%" stop-color="#F7DFA4" />
+      <stop offset="100%" stop-color="#D4A442" />
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian Rounded Square Tile -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect width="512" height="512" rx="112" fill="url(#ambientGlow)" />
+  <rect x="6" y="6" width="500" height="500" rx="106" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="4" />
+
+  <!-- Option 02: Orbital Crescent scaled cleanly inside 512x512 -->
+  <g transform="translate(56 56) scale(6.25)">
+    <!-- Back orbital arc -->
+    <ellipse
+      cx="32"
+      cy="33"
+      rx="23"
+      ry="8.2"
+      transform="rotate(-24 32 33)"
+      stroke="url(#orbitGrad)"
+      stroke-width="2.3"
+      stroke-linecap="round"
+      stroke-dasharray="62 14"
+      opacity="0.92"
+    />
+
+    <!-- Precision Crescent Moon -->
+    <path
+      fill="url(#goldMetallic)"
+      d="M38.5 13.5C27.8 13.5 19.2 21.8 19.2 32C19.2 42.2 27.8 50.5 38.5 50.5C43.2 50.5 47.5 48.9 50.8 46.2C48.1 47.1 45.2 47.5 42.2 47.2C32.7 46.3 25.8 38.1 26.7 28.8C27.4 21.6 32.5 15.8 39.2 13.6C39.0 13.5 38.7 13.5 38.5 13.5Z"
+    />
+
+    <!-- Focal Satellite Star Node -->
+    <circle cx="46.5" cy="24.5" r="3.1" fill="url(#goldMetallic)" />
+  </g>
+</svg>
