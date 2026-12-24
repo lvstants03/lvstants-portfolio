@@ -1,16 +1,16 @@
 {
-  "status": "Available for full-time & contract roles",
-  "headline_p1": "Full-stack Engineer &",
-  "headline_p2": "System Architect",
-  "bio_desc": "Specializing in building robust backend systems, scalable microservices architectures, and modern high-performance web interfaces.",
-  "description": "I am <1>{{name}}</1>. {{bio}}",
+  "status": "Full-Stack Software Engineer",
+  "headline_p1": "Full-Stack Engineer &",
+  "headline_p2": "Enterprise Systems",
+  "bio_desc": "Full-Stack Software Engineer with over 1 year of production experience building Port Terminal Operating Systems (GTOS) and enterprise web applications with Next.js 15, React, TypeScript, Node.js, PostgreSQL, and MSSQL.",
+  "description": "I am <1>{{name}}</1> — {{bio}}",
   "btn_cv": "Download Official CV",
   "btn_projects": "Explore Projects",
-  "location": "Ho Chi Minh City, VN",
+  "location": "Ho Chi Minh City, Vietnam",
   "university": "FPT University",
-  "years_exp": "Since 2025",
-  "motto": "MERN, NestJS & .NET",
+  "years_exp": "1+ Yr Production",
+  "motto": "Next.js 15 · Node.js · FastAPI",
   "core_tech_title": "Core Technologies",
-  "stats_exp": "Years Exp",
-  "stats_projects": "Projects Done"
+  "stats_exp": "Year Production",
+  "stats_projects": "Live Port Systems"
 }

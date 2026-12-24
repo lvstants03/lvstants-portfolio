@@ -2,75 +2,73 @@
   "workExperience": [
     {
       "id": "ceh-software-engineer",
-      "company": "CEH Technology Platform Joint Stock Company",
+      "company": "CEH Technology Platform JSC",
       "website": "https://cehsoft.com/",
       "previewImage": "https://s.wordpress.com/mshots/v1/https://cehsoft.com?w=800&h=600",
       "role": "Software Engineer",
       "period": "05/2026 - Hiện tại",
-      "location": "Hồ Chí Minh",
-      "summary": "Phát triển và vận hành Production các phân hệ cốt lõi cho Hệ thống điều hành cảng quốc tế Mỹ Thủy (GTOS - MTIP): bản đồ điều độ cầu bến 2D (BA Map), engine tính cước & quy trình hợp đồng OPS/PTC, vòng đời hóa đơn điện tử BKAV và vận hành cổng.",
+      "location": "TP. Hồ Chí Minh",
+      "summary": "Phát triển và vận hành Production các Hệ thống Điều hành Cảng biển (GTOS) cho Cảng Quốc tế Gemadept Dung Quất và Cảng Quốc tế Mỹ Thủy (MTIP): hiện đại hóa Hybrid Next.js 15 SSR, tích hợp phần cứng cân điện tử Web Serial VT-200, bản đồ cầu bến 2D (BA Map), quy trình hợp đồng OPS/PTC và hóa đơn điện tử BKAV.",
       "projects": [
-        {
-          "name": "GTOS - My Thuy International Port Operating System (MTIP)",
-          "url": "https://gtos-mtip.hethongdulieu.com",
-          "techStack": ["Node.js", "Express.js", "EJS", "MSSQL", "Knex.js", "Redis", "Socket.IO", "BKAV e-Invoice"],
-          "responsibilities": [
-            "Xây dựng bản đồ điều độ cầu bến 2D (BA Map) theo không gian - thời gian: kéo-thả tàu theo mét thập phân, phát hiện va chạm cầu bến, ràng buộc booking/milestone và theo dõi năng suất đa cẩu.",
-            "Thiết kế quy trình hợp đồng & tính cước liên phòng ban OPS -> PTC: kiểm soát thứ tự xác nhận/hủy phiếu tính cước (Cancel PTC), engine tính cước đa tầng (GT, HP, MT, TEU), xử lý VAT, hạn mức tín dụng và làm tròn đa tiền tệ VND/USD.",
-            "Tích hợp và vận hành Production Hóa đơn điện tử BKAV: tự động tách dòng, kiểm soát vòng đời phát hành & thu hồi hóa đơn (CmdType 303) với cơ chế chặn xung đột dải số và chuẩn hóa múi giờ UTC+7.",
-            "Triển khai Idempotency chống trùng lặp giao dịch/QR, phân quyền RBAC, tích hợp Gate Operations (tuyến đường, theo dõi phương tiện) và hệ thống báo cáo doanh thu - sản lượng cảng."
-          ]
-        },
         {
           "name": "GTOS - Gemadept Dung Quat International Port",
           "url": "https://gtos-dungquat.cehcloud.net/",
-          "techStack": ["Next.js 15", "React 19", "TypeScript", "TanStack Query", "Zustand", "Web Serial API", "Node.js", "PostgreSQL", "Socket.IO"],
+          "techStack": ["Next.js 15", "React 19", "TypeScript", "TanStack Query/Table", "Zustand", "Zod", "Web Serial API", "Node.js", "Express", "PostgreSQL", "Socket.IO"],
           "responsibilities": [
-            "Hiện đại hóa kiến trúc từ Express/EJS legacy sang Hybrid Next.js 15 SSR + Custom Server (:8888) theo mô hình Layered Architecture (Repository - Service - Hook - Store) kết hợp TanStack Query/Table, Zustand và Zod.",
-            "Tích hợp IoT Trạm cân điện tử (Weighbridge): giao tiếp Web Serial API đọc trực tiếp đầu cân VT-200, luồng 3-camera live view đối soát và xuất in phiếu cân.",
-            "Phát triển các phân hệ điều độ cốt lõi trên Next.js & Backend: bản đồ cầu bến 2D BA Map (Socket.IO, ràng buộc booking/milestone), thiết kế block bãi (cmBlockDesign), cấu hình tuyến đường & theo dõi cổng (Gate Tracking, CancelGateIn).",
-            "Xây dựng nghiệp vụ Đặt lệnh/Booking (ordeirBulk, Booking Management), quy trình hợp đồng OPS/PTC, tính cước đa tầng, hóa đơn điện tử BKAV và báo cáo doanh thu/sản lượng Tally."
+            "Chuyển đổi giao diện Express/EJS legacy sang kiến trúc Hybrid Next.js 15 SSR + Express Custom Server (:8888), tổ chức theo mô hình Layered Architecture (Repository – Service – Hook – Store) với xác thực lược đồ Zod.",
+            "Tích hợp Web Serial API đọc trực tiếp dữ liệu cân điện tử từ đầu cân VT-200 theo thời gian thực cùng bảng đối soát 3-camera live view và tự động in phiếu cân.",
+            "Phát triển các phân hệ điều độ cảng và cổng cốt lõi gồm Bản đồ điều độ cầu bến 2D thời gian thực (Socket.IO), thiết kế block bãi, đặt lệnh hàng rời, cấu hình tuyến đường và theo dõi cổng (Gate Tracking).",
+            "Triển khai quy trình hợp đồng & tính cước OPS/PTC, tích hợp hóa đơn điện tử BKAV và báo cáo sản lượng hàng hóa / Tally."
+          ]
+        },
+        {
+          "name": "GTOS - My Thuy International Port (MTIP)",
+          "url": "https://gtos-mtip.hethongdulieu.com",
+          "techStack": ["Node.js", "Express.js", "EJS", "MSSQL", "Knex.js", "Redis", "Socket.IO", "BKAV e-Invoice"],
+          "responsibilities": [
+            "Xây dựng bản đồ điều độ cầu bến 2D không gian – thời gian (BA Map) hỗ trợ kéo-thả tàu theo mét thập phân, kiểm tra va chạm cầu bến, ràng buộc booking/milestone, xuất PDF và theo dõi đa cẩu.",
+            "Thiết kế quy trình phê duyệt liên phòng ban OPS → PTC và hoàn tác Cancel PTC đồng bộ giữa schema Prod/Test, hỗ trợ biểu cước đa tầng (GT, HP, MT, TEU), giá gồm VAT và làm tròn tiền tệ VND/USD.",
+            "Vận hành phân hệ Hóa đơn điện tử BKAV trên Production với tự động tách dòng, thu hồi hóa đơn chưa phát hành (CmdType 303) có cơ chế chống xung đột dải số và chuẩn hóa ngày giờ UTC+7.",
+            "Triển khai kiểm tra Idempotency cho thanh toán/QR, phân quyền RBAC cùng các tính năng quản lý cổng và theo dõi phương tiện."
           ]
         }
       ],
       "keyTakeaways": [
-        "Kiến trúc Hệ thống Điều hành Cảng biển (GTOS)",
-        "Next.js 15 SSR Hybrid & Layered Architecture",
-        "IoT Web Serial VT-200 & 3-Camera Live View",
-        "BA Map 2D, Gate Tracking & BKAV e-Invoice"
+        "Port Terminal Operating Systems (GTOS)",
+        "Hybrid Next.js 15 SSR & Layered Architecture",
+        "Web Serial API (VT-200) & 3-Camera Live View",
+        "2D BA Map, OPS/PTC Billing & BKAV e-Invoice"
       ]
     },
     {
       "id": "ceh-fullstack-dev",
-      "company": "CEH Technology Platform Joint Stock Company",
+      "company": "CEH Technology Platform JSC",
       "website": "https://cehsoft.com/",
       "previewImage": "https://s.wordpress.com/mshots/v1/https://cehsoft.com?w=800&h=600",
       "role": "Full Stack Developer",
       "period": "02/2025 - 05/2025",
-      "location": "Hồ Chí Minh",
-      "summary": "Tham gia phát triển giao diện ngân hàng BIDV và hệ thống tự động hóa quản lý container tại Cảng biển Hải Phòng.",
+      "location": "TP. Hồ Chí Minh",
+      "summary": "Phát triển giao diện Dashboard ngân hàng chuẩn WCAG tích hợp hệ thống BIDV và bảo trì hệ thống tự động hóa kiểm soát container bằng OCR tại Cảng Hải Phòng.",
       "projects": [
         {
           "name": "BIDV Banking Interface Integration",
-          "techStack": ["Next.js", "Tailwind CSS", "Shadcn UI", "TypeScript"],
+          "techStack": ["Next.js", "TypeScript", "Tailwind CSS", "Shadcn UI"],
           "responsibilities": [
-            "Phát triển giao diện Dashboard ngân hàng tích hợp hệ thống BIDV, đảm bảo quy trình giao dịch an toàn và mượt mà.",
-            "Chuyển đổi các bản thiết kế phức tạp thành mã nguồn hiệu năng cao, chuẩn responsive đa thiết bị."
+            "Phát triển giao diện Dashboard ngân hàng chuẩn responsive và tiếp cận WCAG tích hợp với hệ thống BIDV dựa trên đặc tả tài chính."
           ]
         },
         {
-          "name": "SmartGate – Hải Phòng Seaport Automation",
-          "techStack": ["Node.js", "PostgreSQL", "OCR Technology"],
+          "name": "SmartGate – Hai Phong Seaport Automation",
+          "techStack": ["Node.js", "PostgreSQL", "OCR"],
           "responsibilities": [
-            "Xây dựng và bảo trì hệ thống tự động hóa kiểm soát container ra/vào cổng cảng sử dụng công nghệ nhận diện camera OCR.",
-            "Tối ưu hóa quy trình xử lý dữ liệu để tăng cường độ chính xác trong việc kiểm soát gate-in/gate-out."
+            "Bảo trì hệ thống tự động hóa kiểm soát container ra/vào cổng sử dụng nhận diện camera OCR và tối ưu hóa truy vấn PostgreSQL cho Cảng Hải Phòng."
           ]
         }
       ],
       "keyTakeaways": [
-        "Phát triển giao diện Fintech chuẩn bảo mật cao",
-        "Tự động hóa công nghiệp và xử lý dữ liệu OCR camera",
-        "Làm việc trực tiếp với khách hàng và giải quyết bài toán nghiệp vụ phức tạp"
+        "WCAG-Compliant Banking Dashboard UI",
+        "OCR Camera Gate Automation",
+        "PostgreSQL Query Optimization"
       ]
     }
   ]

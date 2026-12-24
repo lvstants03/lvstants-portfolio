@@ -14,19 +14,54 @@ interface SkillPillarConfig {
 const skillPillars: SkillPillarConfig[] = [
   {
     id: "frontend",
-    technologies: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS", "Shadcn UI", "HTML5/CSS3"],
+    technologies: [
+      "Next.js 15",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS",
+      "TanStack Query",
+      "Zustand",
+      "Zod",
+      "WCAG",
+    ],
   },
   {
     id: "backend",
-    technologies: ["Node.js", "Express.js", "NestJS", ".NET 9.0", "Knex.js", "RESTful APIs"],
+    technologies: [
+      "Node.js",
+      "Express.js",
+      "NestJS",
+      "Python (FastAPI)",
+      "RESTful APIs",
+      "Socket.IO",
+      "WebSockets",
+      "Redis Pub/Sub",
+    ],
   },
   {
     id: "database",
-    technologies: ["PostgreSQL", "SQL Server", "MongoDB", "Redis", "Knex.js"],
+    technologies: [
+      "PostgreSQL",
+      "MSSQL",
+      "Knex.js",
+      "MongoDB",
+      "Redis",
+      "Docker",
+      "Docker Compose",
+      "Nginx",
+      "Git",
+    ],
   },
   {
     id: "architecture",
-    technologies: ["Docker", "Microservices", "Python/FastAPI", "2D BA Map", "AI Workflows"],
+    technologies: [
+      "Web Serial API",
+      "VT-200 Scale",
+      "3-Cam Live View",
+      "OCR Gate",
+      "BKAV e-Invoice",
+      "TCBS API",
+    ],
   },
 ];
 

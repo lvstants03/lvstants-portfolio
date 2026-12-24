@@ -1,16 +1,16 @@
 {
-  "status": "Sẵn sàng nhận dự án & công việc toàn thời gian",
-  "headline_p1": "Kỹ sư Full-stack &",
-  "headline_p2": "Kiến trúc sư Hệ thống",
-  "bio_desc": "Chuyên xây dựng hệ thống backend mạnh mẽ, kiến trúc microservices scalable và giao diện web hiện đại, tối ưu hiệu năng.",
-  "description": "Tôi là <1>{{name}}</1>. {{bio}}",
+  "status": "Kỹ sư Phần mềm Full-Stack",
+  "headline_p1": "Kỹ sư Full-Stack &",
+  "headline_p2": "Hệ thống Doanh nghiệp",
+  "bio_desc": "Kỹ sư Phần mềm Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp bằng Next.js 15, React, TypeScript, Node.js, PostgreSQL và MSSQL.",
+  "description": "Tôi là <1>{{name}}</1> — {{bio}}",
   "btn_cv": "Tải CV chính thức",
   "btn_projects": "Xem các dự án",
-  "location": "Quận 9, TP. Hồ Chí Minh",
+  "location": "TP. Hồ Chí Minh, Việt Nam",
   "university": "Đại học FPT",
-  "years_exp": "Thực chiến từ 2025",
-  "motto": "MERN, NestJS & .NET",
+  "years_exp": "1+ Năm Production",
+  "motto": "Next.js 15 · Node.js · FastAPI",
   "core_tech_title": "Công nghệ cốt lõi",
-  "stats_exp": "Năm kinh nghiệm",
-  "stats_projects": "Dự án hoàn thành"
+  "stats_exp": "Năm KN Production",
+  "stats_projects": "Cảng biển Live Prod"
 }

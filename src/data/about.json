@@ -1,9 +1,9 @@
 {
   "sectionTitle": "Giới thiệu về tôi",
-  "bio": "Full-Stack Software Engineer với kinh nghiệm thực tế toàn diện vòng đời phát triển phần mềm. Nền tảng vững chắc trong việc xây dựng hệ thống quy mô lớn, kiến trúc microservices và định hướng phát triển trở thành Software Architect.",
+  "bio": "Kỹ sư Phần mềm Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và các ứng dụng web doanh nghiệp hiện đại.",
   "education": {
     "title": "Học vấn",
-    "degree": "Bachelor - Kỹ thuật phần mềm (Software Engineering)",
+    "degree": "Bachelor of Software Engineering",
     "university": "FPT University",
     "duration": "11/2021 - 05/2026",
     "logo": "https://tse2.mm.bing.net/th/id/OIP.JKoUOGYRQEIVB2AI__DyHQHaHa?rs=1&pid=ImgDetMain&o=7&rm=3"
@@ -12,38 +12,23 @@
     {
       "id": "frontend",
       "icon": "Monitor",
-      "title": "Frontend Engineering",
-      "desc": "Next.js 15, React 19, Tailwind CSS, TypeScript, WCAG responsive interfaces",
-      "experience": "2 năm"
+      "title": "Frontend & Architecture",
+      "desc": "Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, TanStack Query & Table, Zustand, Zod, Layered Architecture, WCAG",
+      "experience": "Production"
     },
     {
       "id": "backend",
       "icon": "Server",
-      "title": "Backend & System Architecture",
-      "desc": "Node.js, Express, NestJS, .NET 9.0, Microservices, SQL Server, PostgreSQL, Redis",
-      "experience": "2 năm"
+      "title": "Backend & Real-Time",
+      "desc": "Node.js, Express.js, NestJS, Python (FastAPI), RESTful APIs, Socket.IO, WebSockets, PostgreSQL, MSSQL, Redis Pub/Sub",
+      "experience": "Production"
     },
     {
       "id": "uiux",
       "icon": "Palette",
-      "title": "UI/UX & Product Design",
-      "desc": "User Research, Wireframing, Human-Centered Design, Interactive Prototyping",
-      "experience": "1 năm"
+      "title": "Hardware, IoT & UI/UX",
+      "desc": "Web Serial API (VT-200 Scale), Multi-Camera Live View, OCR Gate Automation, BKAV e-Invoice, Human-Centered UX",
+      "experience": "Production"
     }
-  ],
-  "skillIcons": {
-    "Next.js": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg",
-    "ReactJS": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
-    "Tailwind CSS": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg",
-    "JavaScript ES6+": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg",
-    "TypeScript": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg",
-    "ShadcnUI": "https://raw.githubusercontent.com/shadcn-ui/ui/main/apps/www/public/favicon.ico",
-    "Node.js": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg",
-    "NestJS": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nestjs/nestjs-original.svg",
-    ".NET 9.0": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dotnetcore/dotnetcore-original.svg",
-    "PostgreSQL": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg",
-    "MongoDB": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg",
-    "Docker": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg",
-    "Figma": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/figma/figma-original.svg"
-  }
+  ]
 }

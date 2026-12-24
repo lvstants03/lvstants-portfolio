@@ -34,20 +34,25 @@ const shareImage =
 
 export const metadata: Metadata = {
   title: {
-    default: "Lý Văn Mỹ | Full-stack Developer & Software Engineer",
+    default: "Lý Văn Mỹ | Full-Stack Software Engineer",
     template: "%s | Lý Văn Mỹ",
   },
   description:
-    "Lý Văn Mỹ (LVSTANTS) - Chuyên gia phát triển Full-stack với kinh nghiệm về MERN Stack, Next.js, NestJS và hệ thống .NET.",
+    "Lý Văn Mỹ (LVSTANTS) — Full-Stack Software Engineer chuyên xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp với Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL và MSSQL.",
   generator: "lvstants.dev",
   keywords: [
     "Lý Văn Mỹ",
     "LVSTANTS",
-    "Fullstack Developer",
+    "Full-Stack Software Engineer",
     "Software Engineer",
-    "MERN Stack",
-    "Next.js",
-    "NestJs",
+    "Next.js 15",
+    "TypeScript",
+    "Node.js",
+    "NestJS",
+    "FastAPI",
+    "PostgreSQL",
+    "MSSQL",
+    "GTOS",
   ],
   authors: [{ name: "Lý Văn Mỹ", url: "https://lvstants-portfolio.vercel.app" }],
   metadataBase: new URL("https://lvstants-portfolio.vercel.app"),
@@ -72,8 +77,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Lý Văn Mỹ | Portfolio - Full-stack Developer",
-    description: "Khám phá các dự án công nghệ và kỹ năng lập trình Full-stack của Lý Văn Mỹ.",
+    title: "Lý Văn Mỹ | Full-Stack Software Engineer",
+    description:
+      "Khám phá các hệ thống GTOS, dự án doanh nghiệp và kỹ năng Full-Stack của Lý Văn Mỹ.",
     url: "https://lvstants-portfolio.vercel.app",
     siteName: "Lý Văn Mỹ Portfolio",
     locale: "vi_VN",
@@ -89,7 +95,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Lý Văn Mỹ | Full-stack Developer",
+    title: "Lý Văn Mỹ | Full-Stack Software Engineer",
     images: [shareImage],
   },
   other: {
@@ -105,7 +111,7 @@ const jsonLd = {
       "@id": "https://lvstants-portfolio.vercel.app/#person",
       name: "Lý Văn Mỹ",
       alternateName: "LVSTANTS",
-      jobTitle: "Software Engineer & Full-stack Developer",
+      jobTitle: "Full-Stack Software Engineer",
       url: "https://lvstants-portfolio.vercel.app",
       image: "https://lvstants-portfolio.vercel.app/avatar.jpg",
       sameAs: [
@@ -114,7 +120,7 @@ const jsonLd = {
         "https://www.facebook.com/Myx2406/",
       ],
       description:
-        "Chuyên gia phát triển Full-stack với kinh nghiệm về MERN Stack, Next.js, NestJS và hệ thống .NET.",
+        "Full-Stack Software Engineer với kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp với Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL và MSSQL.",
     },
     {
       "@type": "WebSite",

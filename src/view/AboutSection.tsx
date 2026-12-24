@@ -21,19 +21,19 @@ export default function AboutSection() {
       value: t("about.major_val", { defaultValue: "Software Engineering" }),
     },
     {
-      label: isVi ? "Niên khóa" : "Class",
-      value: t("about.education.duration", { defaultValue: "2021 - 2025 (Graduated)" }),
+      label: isVi ? "Niên khóa" : "Duration",
+      value: t("about.education.duration", { defaultValue: "11/2021 - 05/2026" }),
     },
     {
-      label: t("about.career_vision", { defaultValue: "Career Vision" }),
+      label: t("about.career_vision", { defaultValue: "Languages" }),
       value: t("about.career_vision_val", {
-        defaultValue: "Software Architect (Enterprise & Microservices)",
+        defaultValue: "Vietnamese (Native) · English (Intermediate)",
       }),
       accent: true,
     },
     {
       label: isVi ? "Trọng tâm" : "Core Stack",
-      value: "Next.js 15 · NestJS · .NET 9.0 · PostgreSQL",
+      value: "Next.js 15 · Node.js · FastAPI · PostgreSQL · MSSQL",
     },
   ];
 

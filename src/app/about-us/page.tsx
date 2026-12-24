@@ -18,24 +18,24 @@ export default function AboutUsPage() {
   const disciplines = [
     {
       index: "01",
-      title: isVi ? "Kỹ thuật Frontend" : "Frontend Engineering",
+      title: isVi ? "Frontend & Kiến trúc" : "Frontend & Architecture",
       desc: isVi
-        ? "Next.js 15, React 19, TypeScript, Tailwind CSS, tiêu chuẩn tiếp cận WCAG và tối ưu chỉ số LCP dưới 1 giây."
-        : "Next.js 15, React 19, TypeScript, Tailwind CSS, WCAG accessibility, and sub-second LCP performance.",
+        ? "Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, TanStack Query & Table, Zustand, Zod, Layered Architecture và tiêu chuẩn WCAG."
+        : "Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, TanStack Query & Table, Zustand, Zod, Layered Architecture, and WCAG.",
     },
     {
       index: "02",
-      title: isVi ? "Backend & Hệ thống Phân tán" : "Backend & Distributed Systems",
+      title: isVi ? "Backend, Thời gian thực & DevOps" : "Backend, Real-Time & DevOps",
       desc: isVi
-        ? "NestJS, .NET 9.0, Node.js, kiến trúc Microservices, Redis Caching, PostgreSQL & SQL Server."
-        : "NestJS, .NET 9.0, Node.js, microservices architectures, Redis caching, PostgreSQL, and SQL Server.",
+        ? "Node.js, Express.js, NestJS, Python (FastAPI), Socket.IO, WebSockets, PostgreSQL, MSSQL, Redis Pub/Sub, Docker Compose và Nginx."
+        : "Node.js, Express.js, NestJS, Python (FastAPI), Socket.IO, WebSockets, PostgreSQL, MSSQL, Redis Pub/Sub, Docker Compose, and Nginx.",
     },
     {
       index: "03",
-      title: isVi ? "Thiết kế Sản phẩm & Trải nghiệm" : "Product & Interface Systems",
+      title: isVi ? "Phần cứng & Tích hợp Hệ thống" : "Hardware & System Integrations",
       desc: isVi
-        ? "Nghiên cứu người dùng, wireframing, tạo mẫu tương tác độ chân thực cao và hệ thống Design System Tokens."
-        : "User research, wireframing, high-fidelity prototyping, and scalable Design System token architecture.",
+        ? "Web Serial API (đầu cân VT-200), Multi-Camera Live View, OCR Gate Automation, Hóa đơn điện tử BKAV (CmdType 303) và TCBS API."
+        : "Web Serial API (VT-200 Scale), Multi-Camera Live View, OCR Gate Automation, BKAV e-Invoice (CmdType 303), and TCBS API.",
     },
   ];
 
@@ -49,8 +49,8 @@ export default function AboutUsPage() {
           accent={isVi ? "Tư duy Hệ thống." : "Systems Thinking."}
           description={
             isVi
-              ? "Tôi là Lý Văn Mỹ (LVSTANTS), Kỹ sư phần mềm Full-stack với định hướng Kiến trúc sư phần mềm (Software Architect). Chuyên sâu về hệ thống doanh nghiệp, kiến trúc microservices và trải nghiệm web hiệu năng cao."
-              : "I am Ly Van My (LVSTANTS), a Full-stack Software Engineer aspiring toward Software Architecture—specializing in enterprise operations, distributed systems, and performance-first web interfaces."
+              ? "Tôi là Lý Văn Mỹ (LVSTANTS), Kỹ sư Phần mềm Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp bằng Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL và MSSQL."
+              : "I am Ly Van My (LVSTANTS), a Full-Stack Software Engineer with over 1 year of production experience building Port Terminal Operating Systems (GTOS) and enterprise web applications with Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL, and MSSQL."
           }
           backHref="/"
           backLabel={isVi ? "Quay lại trang chủ" : "Back to Home"}
@@ -98,27 +98,27 @@ export default function AboutUsPage() {
             </h2>
             <p className="text-[15px] text-ink-secondary leading-[1.75]">
               {isVi
-                ? "Mỗi dòng mã đều hướng tới tính bền vững, khả năng module hóa cao và kiểm thử chặt chẽ. Tôi ưu tiên Core Web Vitals, loại bỏ hiện tượng giật giao diện và đảm bảo tính mở rộng dài hạn cho hệ thống backend."
-                : "Every module is engineered for clarity, maintainability, and strict type safety. I prioritize Core Web Vitals, zero layout shifts, and resilient backend contracts designed to scale under real enterprise load."}
+                ? "Mỗi phân hệ đều hướng tới kiến trúc phân lớp rõ ràng, an toàn kiểu dữ liệu với TypeScript & Zod, khả năng mở rộng dài hạn và hiệu năng ổn định trong môi trường vận hành doanh nghiệp thực tế."
+                : "Every module is engineered with layered boundaries, strict TypeScript & Zod validation, and production reliability built for real-world enterprise operations."}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-white/[0.08]">
               <div className="space-y-1">
-                <span className="text-xs font-mono text-accent">01 / Modular</span>
+                <span className="text-xs font-mono text-accent">01 / Layered</span>
                 <h3 className="text-sm font-semibold text-ink-primary">
-                  {isVi ? "Kiến trúc Sạch" : "Clean Architecture"}
+                  {isVi ? "Kiến trúc Phân lớp" : "Layered Architecture"}
                 </h3>
                 <p className="text-xs text-ink-secondary leading-relaxed">
-                  {isVi ? "Dễ bảo trì, tách lớp rõ ràng, dễ kiểm thử." : "Maintainable, layered, and testable."}
+                  {isVi ? "Repository – Service – Hook – Store, dễ bảo trì và kiểm thử." : "Repository – Service – Hook – Store, maintainable and testable."}
                 </p>
               </div>
               <div className="space-y-1">
-                <span className="text-xs font-mono text-accent">02 / Strict</span>
+                <span className="text-xs font-mono text-accent">02 / Production</span>
                 <h3 className="text-sm font-semibold text-ink-primary">
-                  {isVi ? "Không Hồi quy" : "Zero Regression"}
+                  {isVi ? "Độ tin cậy Thực chiến" : "Production Guardrails"}
                 </h3>
                 <p className="text-xs text-ink-secondary leading-relaxed">
-                  {isVi ? "An toàn kiểu dữ liệu và kiểm duyệt nghiêm ngặt." : "Strict type-safety and disciplined audits."}
+                  {isVi ? "Idempotency, RBAC, chuẩn hóa UTC+7 và kiểm duyệt chặt chẽ." : "Idempotency, RBAC, UTC+7 normalization, and strict audits."}
                 </p>
               </div>
             </div>
@@ -129,11 +129,11 @@ export default function AboutUsPage() {
           </div>
         </section>
 
-        {/* Enterprise Milestones */}
+        {/* Enterprise & Personal Milestones */}
         <section className="space-y-6 pt-4 border-t border-white/[0.08]">
           <div className="flex items-center justify-between pt-8">
             <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
-              {isVi ? "Dấu ấn Thực chiến Doanh nghiệp" : "Enterprise Case Studies"}
+              {isVi ? "Dự án Thực chiến & Cá nhân" : "Production & Personal Systems"}
             </span>
             <Link
               href="/projects"
@@ -181,7 +181,9 @@ export default function AboutUsPage() {
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   ) : (
-                    <span className="text-xs font-mono text-ink-muted">Internal</span>
+                    <span className="text-xs font-mono text-ink-muted">
+                      {study.scope === "personal" ? (isVi ? "Cá nhân" : "Personal") : "Internal"}
+                    </span>
                   )}
                 </div>
               </div>
@@ -207,27 +209,29 @@ export default function AboutUsPage() {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-ink-primary">
-                  {isVi ? "Cử nhân Kỹ thuật Phần mềm" : "B.Sc. Software Engineering"}
+                  {isVi ? "Cử nhân Kỹ thuật Phần mềm" : "Bachelor of Software Engineering"}
                 </h3>
                 <p className="text-xs font-mono text-ink-muted mt-0.5">
-                  {aboutData.education.university} · 2021 – 2025
+                  {aboutData.education.university} · 11/2021 – 05/2026
                 </p>
               </div>
             </div>
             <dl className="divide-y divide-white/[0.07] text-sm">
               <div className="py-3.5 flex items-baseline justify-between gap-4">
                 <dt className="text-xs font-mono text-ink-muted">
-                  {isVi ? "Trạng thái" : "Status"}
+                  {isVi ? "Tiếng Việt" : "Vietnamese"}
                 </dt>
-                <dd className="text-xs font-mono text-live">
-                  {isVi ? "Đã tốt nghiệp" : "Graduated"}
+                <dd className="text-xs font-mono text-ink-primary">
+                  {isVi ? "Bản ngữ / Thành thạo" : "Native / Fluent"}
                 </dd>
               </div>
               <div className="py-3.5 flex items-baseline justify-between gap-4">
                 <dt className="text-xs font-mono text-ink-muted">
-                  {isVi ? "Định hướng" : "Trajectory"}
+                  {isVi ? "Tiếng Anh" : "English"}
                 </dt>
-                <dd className="text-xs font-mono text-accent">Software Architect</dd>
+                <dd className="text-xs font-mono text-accent">
+                  {isVi ? "Trung cấp (Đọc hiểu tài liệu kỹ thuật)" : "Intermediate (Technical Docs)"}
+                </dd>
               </div>
             </dl>
           </div>

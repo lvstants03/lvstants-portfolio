@@ -2,7 +2,7 @@
   "badge": "NĂNG LỰC KỸ THUẬT",
   "title": "Kỹ năng &",
   "subtitle": "Ma trận Công nghệ",
-  "description": "Các trụ cột kỹ thuật cốt lõi được rèn luyện qua những hệ thống doanh nghiệp vận hành thực tế: từ điều độ cảng biển 2D, IoT phần cứng đến kiến trúc microservices.",
+  "description": "4 nhóm năng lực kỹ thuật cốt lõi được tôi luyện qua các hệ thống Điều hành Cảng biển (GTOS), ứng dụng doanh nghiệp và nền tảng thời gian thực.",
   "expertise_label": "Lĩnh vực chuyên tâm",
   "certificates_title": "Chứng chỉ liên quan",
   "no_certificates": "Đang cập nhật...",
@@ -10,43 +10,43 @@
   "achievements": "Dự án & Thành tựu",
   "pillars": {
     "frontend": {
-      "title": "Kiến trúc Frontend",
-      "desc": "Xây dựng ứng dụng web hiệu năng cao, chuẩn accessibility và tối ưu trải nghiệm người dùng.",
-      "exp": "2+ Năm KN",
+      "title": "Frontend & Kiến trúc",
+      "desc": "Hiện đại hóa ứng dụng web với Next.js 15 App Router, Layered Architecture và giao diện chuẩn tiếp cận WCAG.",
+      "exp": "Production",
       "capabilities": [
-        "Server-Side Rendering (SSR), Next.js App Router & Layered Architecture",
-        "Tối ưu Core Web Vitals (Sub-second LCP, không giật layout)",
-        "Hệ thống Design System & giao diện responsive chuẩn WCAG"
+        "Hybrid Next.js 15 SSR + Express Custom Server với cấu trúc Repository – Service – Hook – Store",
+        "Quản lý trạng thái & dữ liệu lớn bằng TanStack Query/Table, Zustand và xác thực lược đồ Zod",
+        "Giao diện responsive chuẩn WCAG cho bảng điều khiển tài chính và điều độ vận hành cảng"
       ]
     },
     "backend": {
-      "title": "Backend & Microservices",
-      "desc": "Thiết kế API chuẩn mực, hệ thống phân tán chịu tải và nghiệp vụ doanh nghiệp phức tạp.",
-      "exp": "2+ Năm KN",
+      "title": "Backend & Thời gian thực",
+      "desc": "Thiết kế API chuẩn mực, luồng đồng bộ thời gian thực và quy trình nghiệp vụ doanh nghiệp chặt chẽ.",
+      "exp": "Real-Time",
       "capabilities": [
-        "Kiến trúc module hóa chặt chẽ, bảo toàn độ tin cậy khi mở rộng",
-        "Đồng bộ thời gian thực qua WebSocket / Socket.IO & Event-driven",
-        "Engine tính cước đa tầng, Idempotency & tích hợp Hóa đơn điện tử BKAV"
+        "Node.js, Express.js, NestJS & Python (FastAPI) cho hệ thống nghiệp vụ phức tạp",
+        "Socket.IO, WebSockets & Redis Pub/Sub đồng bộ trực tiếp bản đồ cầu bến 2D và luồng dữ liệu",
+        "Kiểm soát phân quyền RBAC, Idempotency thanh toán/QR và quy trình hợp đồng OPS/PTC"
       ]
     },
     "database": {
-      "title": "Cơ sở dữ liệu & Caching",
-      "desc": "Thiết kế lược đồ quan hệ chuẩn hóa, tối ưu truy vấn lớn và bộ nhớ đệm thời gian thực.",
-      "exp": "2+ Năm KN",
+      "title": "Cơ sở dữ liệu & DevOps",
+      "desc": "Thiết kế lược đồ quan hệ chuẩn hóa, tối ưu truy vấn lớn và đóng gói hạ tầng bằng Docker.",
+      "exp": "Infrastructure",
       "capabilities": [
-        "Thiết kế lược đồ PostgreSQL / SQL Server & tối ưu truy vấn phức tạp",
-        "Redis Pub/Sub đồng bộ hóa trạng thái giữa các tiến trình phân tán",
-        "Giao dịch ACID an toàn cho hệ thống cảng biển & tài chính ngân hàng"
+        "PostgreSQL, Microsoft SQL Server (MSSQL), Knex.js và MongoDB cho hệ thống GTOS & OCR",
+        "Redis caching & lưu trữ dữ liệu thị trường độ trễ thấp, đồng bộ giữa các dịch vụ",
+        "Đóng gói dịch vụ với Docker, Docker Compose, Nginx Gateway và quản lý mã nguồn Git"
       ]
     },
     "architecture": {
-      "title": "Hệ thống, IoT & AI",
-      "desc": "Đóng gói hạ tầng, tích hợp thiết bị phần cứng công nghiệp và quy trình thông minh.",
-      "exp": "Chuyên sâu",
+      "title": "Phần cứng & Tích hợp Hệ thống",
+      "desc": "Kết nối trực tiếp thiết bị công nghiệp trên trình duyệt và tích hợp cổng dịch vụ sản xuất.",
+      "exp": "Integrations",
       "capabilities": [
-        "Bản đồ không gian - thời gian 2D (Berth Allocation Map) & phát hiện va chạm",
-        "Giao tiếp IoT đầu cân điện tử (Web Serial VT-200) & đối soát đa camera",
-        "Tự động hóa quy trình kỹ thuật, Docker & tích hợp AI workflows"
+        "Web Serial API đọc dữ liệu cân điện tử trực tiếp từ đầu cân VT-200 & bảng đối soát 3-camera live",
+        "Vận hành Hóa đơn điện tử BKAV (CmdType 303), tách dòng tự động & chuẩn hóa múi giờ UTC+7",
+        "Tự động hóa cổng cảng bằng camera OCR và tích hợp TCBS API theo dõi rủi ro giao dịch"
       ]
     }
   }

@@ -1,11 +1,11 @@
 {
   "name": "Lý Văn Mỹ",
-  "role": "Software Engineer",
-  "specialization": "Full-Stack Software Engineer & System Architect",
-  "description": "Kinh nghiệm thực chiến toàn diện vòng đời phát triển phần mềm, xây dựng hệ thống quy mô lớn, kiến trúc microservices và giải pháp enterprise hiệu năng cao.",
+  "role": "Full-Stack Software Engineer",
+  "specialization": "Full-Stack Software Engineer",
+  "description": "Kỹ sư Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp với Next.js 15, TypeScript, Node.js, PostgreSQL và MSSQL.",
   "email": "lyvanmy357@gmail.com",
-  "phone": "0915461265",
-  "location": "Quận 9, TP. Hồ Chí Minh",
+  "phone": "0915 461 265",
+  "location": "TP. Hồ Chí Minh, Việt Nam",
   "birthDate": "24/06/2003",
   "github": "https://github.com/lvstants03",
   "linkedin": "https://www.linkedin.com/in/m%E1%BB%B9-l%C3%BD-v%C4%83n-1b5427242/",
@@ -14,9 +14,9 @@
   "logo": "/logo.png",
   "cvLink": "/Lý_Văn_Mỹ_cv.pdf",
   "stats": {
-    "yearsExp": "Since 2025",
-    "projects": "9+",
+    "yearsExp": "1+ Year",
+    "projects": "2 Live Ports",
     "expLabel": "Production Experience",
-    "projectLabel": "Projects Done"
+    "projectLabel": "Live Port Systems"
   }
 }

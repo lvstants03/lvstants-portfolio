@@ -59,7 +59,7 @@
     "items": [
       {
         "q": "Do you take freelance projects?",
-        "a": "Yes. I take on full-stack web projects, backend systems (NestJS, .NET) and frontend performance work (Next.js, React)."
+        "a": "Yes. I take on full-stack web projects, backend systems (Node.js, NestJS, FastAPI) and frontend performance work (Next.js, React)."
       },
       {
         "q": "Do you work remotely?",

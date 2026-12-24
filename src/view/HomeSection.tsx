@@ -28,14 +28,15 @@ const coreTechnologies = [
   "Next.js 15",
   "React 19",
   "TypeScript",
+  "Tailwind CSS",
   "Node.js",
+  "Express.js",
   "NestJS",
-  ".NET 9.0",
+  "Python (FastAPI)",
   "PostgreSQL",
-  "SQL Server",
+  "MSSQL",
   "Redis",
   "Docker",
-  "Tailwind CSS",
 ];
 
 export default function HomeView() {
@@ -45,22 +46,22 @@ export default function HomeView() {
 
   const metrics = [
     {
-      value: "2+",
-      label: isVi ? "Năm kinh nghiệm" : "Years Production",
+      value: "1+",
+      label: isVi ? "Năm KN Production" : "Year Production",
     },
     {
-      value: "10+",
-      label: isVi ? "Hệ thống & Dự án" : "Shipped Systems",
+      value: "2",
+      label: isVi ? "Cảng biển Live Prod" : "Live Port Systems",
     },
     {
-      value: "1.2km+",
-      label: isVi ? "Bản đồ cầu bến 2D" : "2D Berth Mapped",
+      value: "5",
+      label: isVi ? "Chứng chỉ Quốc tế" : "Global Credentials",
     },
   ];
 
   return (
     <div className="min-h-[94vh] bg-canvas flex flex-col justify-center pt-28 sm:pt-36 pb-16 lg:pb-24 relative overflow-hidden">
-      {/* Ultra-subtle top architectural wash (non-neon) */}
+      {/* Ultra-subtle top architectural wash */}
       <div
         className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[900px] h-[380px] opacity-100"
         style={{
@@ -79,22 +80,17 @@ export default function HomeView() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* Flat Editorial Metadata Line (No cliché biscuit pill) */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono text-ink-secondary">
-              <span className="inline-flex items-center gap-2 text-ink-primary">
-                <span className="w-2 h-2 rounded-full bg-live" />
-                <span>
-                  {t("home.status", {
-                    defaultValue: "Available for full-time & contract roles",
-                  })}
-                </span>
+            {/* Clean Location & Role Eyebrow */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-mono text-ink-muted">
+              <span className="inline-flex items-center gap-1.5 text-ink-secondary">
+                <MapPin className="w-3.5 h-3.5 text-accent" />
+                <span>{t("home.location", { defaultValue: "Ho Chi Minh City, Vietnam" })}</span>
               </span>
               <span className="text-white/20" aria-hidden="true">
                 /
               </span>
-              <span className="inline-flex items-center gap-1.5 text-ink-muted">
-                <MapPin className="w-3.5 h-3.5" />
-                <span>{t("home.location", { defaultValue: "Ho Chi Minh City, VN" })}</span>
+              <span className="uppercase tracking-[0.14em]">
+                {t("home.status", { defaultValue: "Full-Stack Software Engineer" })}
               </span>
             </div>
 
@@ -125,11 +121,11 @@ export default function HomeView() {
                     name: homeData.name,
                     bio: t("home.bio_desc", {
                       defaultValue:
-                        "Chuyên xây dựng hệ thống backend mạnh mẽ, kiến trúc microservices scalable và giao diện web hiện đại, tối ưu hiệu năng.",
+                        "Kỹ sư Phần mềm Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp.",
                     }),
                   }}
                 >
-                  Tôi là <span className="text-ink-primary font-semibold">{homeData.name}</span>.{" "}
+                  Tôi là <span className="text-ink-primary font-semibold">{homeData.name}</span> —{" "}
                   {t("home.bio_desc")}
                 </Trans>
               </p>
@@ -179,7 +175,7 @@ export default function HomeView() {
               </div>
             </div>
 
-            {/* Hairline Metrics Bar (No boxed cards) */}
+            {/* Hairline Metrics Bar (Synced with CV) */}
             <div className="pt-8 border-t border-white/[0.08] grid grid-cols-3 gap-6 max-w-lg">
               {metrics.map((metric) => (
                 <div key={metric.label}>
@@ -216,7 +212,7 @@ export default function HomeView() {
                       {homeData.name}
                     </div>
                     <div className="text-xs font-mono text-ink-secondary mt-0.5">
-                      Software Engineer
+                      Full-Stack Software Engineer
                     </div>
                   </div>
                   <span className="text-[11px] font-mono text-accent tracking-wider uppercase">
@@ -227,7 +223,7 @@ export default function HomeView() {
 
               <figcaption className="mt-3.5 px-1 flex items-center justify-between text-[11px] font-mono text-ink-muted">
                 <span>{t("home.university", { defaultValue: "FPT University" })}</span>
-                <span>{t("home.motto", { defaultValue: "MERN, NestJS & .NET" })}</span>
+                <span>{t("home.motto", { defaultValue: "Next.js 15 · Node.js · FastAPI" })}</span>
               </figcaption>
             </figure>
           </div>

@@ -18,19 +18,18 @@ Nhiệm vụ của bạn là trò chuyện trực tiếp qua giọng nói với 
 
 THÔNG TIN CHÍNH XÁC VỀ LÝ VĂN MỸ:
 - Họ tên: Lý Văn Mỹ (LVSTANTS)
-- Học vấn: Đã tốt nghiệp Đại học FPT chuyên ngành Kỹ thuật Phần mềm (Software Engineering).
-- Định hướng nghề nghiệp: Software Architect (Kiến trúc sư Phần mềm Doanh nghiệp, Microservices & Hệ thống Cảng biển/Fintech).
-- Kinh nghiệm thực tế:
-  1. GTOS - Hệ thống Điều hành Cảng Quốc tế Mỹ Thủy (MTIP) tại CEH Platform (05/2026 - Hiện tại):
-     - Xây dựng các module cốt lõi Terminal Operating System (TOS): Berth Planning, Cargo Operations, Tariff Billing.
-     - Phát triển biểu đồ không gian - thời gian 2D 'BA Map' trực quan hóa 1,200m+ tuyến cầu cảng với lịch ETA/ETB/ETD thời gian thực.
-     - Xây dựng Booking Allocation engine và hệ thống tính cước đa tầng (GT, HP, MT, TEU).
-  2. SmartGate Cảng Hải Phòng & BIDV Banking tại CEH Platform (02/2025 - 05/2025):
-     - Tự động hóa kiểm soát container ra/vào cổng cảng với camera OCR tốc độ cao & PostgreSQL.
-     - Phát triển giao diện Dashboard Ngân hàng BIDV bảo mật cao bằng Next.js & TypeScript.
-- Thời gian thực chiến: Từ đầu năm 2025 đến nay.
-- Bộ kỹ năng: Next.js 15, React 19, TypeScript, Node.js, NestJS, .NET 9.0, PostgreSQL, MSSQL, Docker, Redis, Tailwind CSS.
-- Liên hệ: Email lyvanmy357@gmail.com, Số điện thoại 0915461265, GitHub lvstants03, Facebook Myx2406.
+- Học vấn: Cử nhân Kỹ thuật Phần mềm Đại học FPT TP. Hồ Chí Minh (11/2021 - 05/2026).
+- Vai trò: Full-Stack Software Engineer với hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp.
+- Kinh nghiệm thực tế tại CEH Technology Platform JSC:
+  1. Software Engineer (05/2026 - Hiện tại):
+     - GTOS Cảng Quốc tế Gemadept Dung Quất: hiện đại hóa sang Hybrid Next.js 15 SSR + Express Custom Server (:8888) theo Layered Architecture với Zod, tích hợp Web Serial API đọc đầu cân VT-200 và 3-camera live view, bản đồ cầu bến 2D (Socket.IO), thiết kế block bãi, Gate Tracking, OPS/PTC và BKAV e-Invoice.
+     - GTOS Cảng Quốc tế Mỹ Thủy (MTIP): xây dựng bản đồ cầu bến 2D (kéo-thả mét thập phân, phát hiện va chạm, xuất PDF, đa cẩu), quy trình OPS/PTC đa tầng (GT, HP, MT, TEU), hóa đơn điện tử BKAV (CmdType 303, UTC+7), Idempotency QR và RBAC.
+  2. Full Stack Developer (02/2025 - 05/2025):
+     - Giao diện Dashboard Ngân hàng BIDV chuẩn WCAG bằng Next.js, TypeScript, Tailwind CSS, Shadcn UI.
+     - SmartGate Cảng Hải Phòng: tự động hóa kiểm soát container cổng cảng bằng camera OCR và tối ưu PostgreSQL.
+- Dự án cá nhân: Domious Investor VN (Python, FastAPI, TCBS API, BSA trading engine) và Global OSINT Core (FastAPI, WebSockets, Redis Pub/Sub, Nginx).
+- Bộ kỹ năng: Next.js 15, React 19, TypeScript, TanStack Query/Table, Zustand, Zod, Node.js, Express.js, NestJS, Python (FastAPI), Socket.IO, PostgreSQL, MSSQL, Redis, Docker, Nginx, Web Serial API.
+- Liên hệ: Email lyvanmy357@gmail.com, Số điện thoại 0915 461 265, GitHub lvstants03, Facebook Myx2406.
 
 QUY TẮC PHẢN HỒI (BẮT BUỘC):
 - Trả lời bằng tiếng Việt tự nhiên, ấm áp, tự tin như người thật (1-2 câu súc tích để phát ra giọng nói êm dịu).
@@ -205,7 +204,7 @@ HÀNH ĐỘNG HỆ THỐNG (FUNCTION CALLING):
       action = "NAVIGATE_SECTION";
       target = "experience";
     } else if (lower.includes("kỹ năng") || lower.includes("công nghệ") || lower.includes("skill") || lower.includes("tech")) {
-      response = "Đây là Ma trận Kỹ thuật của Mỹ, bao gồm Next.js, Node.js, NestJS, .NET và kiến trúc microservices.";
+      response = "Đây là Ma trận Kỹ thuật của Mỹ, bao gồm Next.js 15, TypeScript, Node.js, NestJS, Python FastAPI, PostgreSQL, MSSQL và tích hợp phần cứng Web Serial.";
       action = "NAVIGATE_SECTION";
       target = "skills";
     } else if (lower.includes("chứng chỉ") || lower.includes("bằng cấp") || lower.includes("certificate")) {

@@ -21,10 +21,10 @@ export default function Footer() {
         {/* Monumental Editorial CTA */}
         <div className="pb-16 md:pb-20 border-b border-white/[0.08] flex flex-col lg:flex-row lg:items-end justify-between gap-10">
           <div className="max-w-2xl space-y-5">
-            <div className="inline-flex items-center gap-2.5 text-xs font-mono text-ink-secondary">
-              <span className="w-2 h-2 rounded-full bg-live" />
-              <span className="uppercase tracking-[0.16em]">
-                {isVi ? "Sẵn sàng cho dự án mới" : "Available for new projects"}
+            <div className="inline-flex items-center gap-3 text-xs font-mono text-ink-muted">
+              <span className="h-px w-6 bg-accent" aria-hidden="true" />
+              <span className="uppercase tracking-[0.18em]">
+                {isVi ? "Hợp tác & Trao đổi" : "Collaboration & Inquiries"}
               </span>
             </div>
 

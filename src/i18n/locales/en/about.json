@@ -2,38 +2,38 @@
   "sectionTitle": "About Me",
   "focus_title": "Background & Engineering Focus",
   "philosophy_badge": "Philosophy & Approach",
-  "philosophy_title": "Building reliable software with scalable architectures",
-  "philosophy_desc": "I focus on delivering end-to-end software solutions from backend to frontend, emphasizing scalability, high performance, and refined user experience.",
-  "clean_code": "Clean Code & Architecture",
-  "clean_code_desc": "Maintainable, Modular, Testable",
-  "perf_ui": "Performance-First UI",
-  "perf_ui_desc": "Fast LCP, Zero Layout Shifts",
-  "formal_edu": "Formal Education",
+  "philosophy_title": "Modernizing web architecture and mission-critical enterprise systems",
+  "philosophy_desc": "Over 1 year of production experience delivering Port Terminal Operating Systems (GTOS) and enterprise web applications—focused on frontend architecture modernization, 2D berth planning tools, Web Serial hardware integration, and production e-Invoice systems.",
+  "clean_code": "Layered Architecture & Type Safety",
+  "clean_code_desc": "Repository – Service – Hook – Store layers with Zod schema validation",
+  "perf_ui": "Real-Time & Hardware Integration",
+  "perf_ui_desc": "Web Serial VT-200, Socket.IO, Redis Pub/Sub & WCAG-compliant interfaces",
+  "formal_edu": "Education",
   "major": "Major",
   "major_val": "Software Engineering",
-  "career_vision": "Career Vision",
-  "career_vision_val": "Software Architect (Enterprise & Microservices)",
+  "career_vision": "Languages",
+  "career_vision_val": "Vietnamese (Native) · English (Intermediate Tech)",
   "education": {
-    "title": "Education",
-    "degree": "Bachelor of Software Engineering (Graduated)",
-    "university": "FPT University HCM",
-    "duration": "2021 - 2025 (Graduated)"
+    "title": "Background & Education",
+    "degree": "Bachelor of Software Engineering",
+    "university": "FPT University · Ho Chi Minh City",
+    "duration": "11/2021 - 05/2026"
   },
   "expertiseCategories": {
     "frontend": {
-      "title": "Frontend Engineering",
-      "desc": "Next.js 15, React 19, Tailwind CSS, TypeScript, WCAG-compliant responsive interfaces",
-      "experience": "2 years experience"
+      "title": "Frontend & Architecture",
+      "desc": "Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, TanStack Query & Table, Zustand, Zod, Layered Architecture, and WCAG.",
+      "experience": "Production"
     },
     "backend": {
-      "title": "Backend & System Architecture",
-      "desc": "Node.js, Express, NestJS, .NET 9.0, Microservices, SQL Server, PostgreSQL, Redis",
-      "experience": "2 years experience"
+      "title": "Backend & Real-Time",
+      "desc": "Node.js, Express.js, NestJS, Python (FastAPI), RESTful APIs, Socket.IO, WebSockets, PostgreSQL, MSSQL, Redis Pub/Sub, RBAC & Idempotency.",
+      "experience": "Production"
     },
     "uiux": {
-      "title": "UI/UX & Product Design",
-      "desc": "User Research, Wireframing, Human-Centered Design, Interactive Prototyping",
-      "experience": "1 year experience"
+      "title": "Hardware, Integrations & UX",
+      "desc": "Web Serial API (VT-200 Scale), Multi-Camera Live View, OCR Gate Automation, BKAV e-Invoice (CmdType 303), and UX research/design.",
+      "experience": "Production"
     }
   }
 }

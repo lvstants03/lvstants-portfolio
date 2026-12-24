@@ -94,12 +94,6 @@ export default function ContactPage() {
           description={t(`${c}.description`)}
           backHref="/"
           backLabel={isVi ? "Quay lại trang chủ" : "Back to Home"}
-          meta={
-            <span className="inline-flex items-center gap-2 text-xs font-mono text-ink-secondary">
-              <span className="w-2 h-2 rounded-full bg-live" />
-              <span>{t(`${c}.available`)}</span>
-            </span>
-          }
         />
 
         {/* Info Column + Form Column */}

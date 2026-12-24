@@ -2,73 +2,71 @@
   "badge": "Career Timeline",
   "title": "Work",
   "subtitle": "Experience",
-  "description": "Hands-on experience delivering enterprise-scale terminal operating systems, seaport automation and fintech integrations.",
-  "select_position": "Select Position",
+  "description": "Hands-on production experience building Port Terminal Operating Systems (GTOS), modernizing frontend architectures, integrating Web Serial hardware, and delivering WCAG banking interfaces.",
+  "select_position": "Positions",
   "company_website": "Company Website",
   "deliverables": "Key Projects & Deliverables",
-  "takeaways_label": "Skills & Key Takeaways",
+  "takeaways_label": "Core Takeaways",
   "items": {
     "ceh-software-engineer": {
       "role": "Software Engineer",
-      "company": "CEH Technology Platform Joint Stock Company",
-      "company_short": "CEH Platform",
+      "company": "CEH Technology Platform JSC",
+      "company_short": "CEH Technology Platform",
       "period": "05/2026 - Present",
-      "location": "Ho Chi Minh City, VN",
-      "summary": "Engineered and operated production core modules for My Thuy International Port Operating System (GTOS - MTIP), covering 2D berth planning (BA Map), OPS/PTC contract & multi-tier tariff workflows, BKAV e-Invoice lifecycle, and gate operations.",
+      "location": "Ho Chi Minh City, Vietnam",
+      "summary": "Engineered and operated production Port Terminal Operating Systems (GTOS) for Gemadept Dung Quat International Port and My Thuy International Port (MTIP)—spanning Hybrid Next.js 15 SSR modernization, Web Serial VT-200 weighbridge IoT, 2D berth planning, OPS/PTC contract billing, and BKAV e-Invoice.",
       "projects": [
-        {
-          "name": "GTOS - My Thuy International Port Operating System (MTIP)",
-          "responsibilities": [
-            "Engineered the 2D spatial-temporal BA Map: drag-and-drop vessel positioning with decimal meter precision, berth collision detection, booking/milestone constraints, and multi-crane throughput tracking.",
-            "Designed cross-department OPS -> PTC contract & billing workflows: order-preserving approvals, Cancel PTC synchronization across Prod/Test DBs, multi-tier tariff engine (GT, HP, MT, TEU), VAT handling, credit limits, and VND/USD currency rounding.",
-            "Integrated and operated BKAV e-Invoice in Production: automated line-item splitting, draft/release and unissued invoice revocation (CmdType 303) with sequence-conflict guardrails and UTC+7 normalization.",
-            "Implemented payment/QR Idempotency, RBAC access control, Gate Operations (route config, vehicle tracking), and port revenue/throughput reporting."
-          ]
-        },
         {
           "name": "GTOS - Gemadept Dung Quat International Port",
           "responsibilities": [
-            "Modernized legacy Express/EJS frontend into Hybrid Next.js 15 SSR + Custom Server (:8888) using Layered Architecture (Repository - Service - Hook - Store) with TanStack Query/Table, Zustand, and Zod.",
-            "Integrated Weighbridge IoT: Web Serial API for live VT-200 scale indicator readings, 3-camera live view monitoring, and weighbridge ticket printing.",
-            "Built core planning & gate modules on Next.js & Express: 2D BA Map (Socket.IO, booking/milestone validation), yard block design (cmBlockDesign), route config, and Gate Tracking / CancelGateIn.",
-            "Delivered bulk order & booking workflows (ordeirBulk, Booking Management), OPS/PTC multi-tier billing, BKAV e-Invoice, and revenue/Tally throughput reporting."
+            "Migrated legacy Express/EJS views to a hybrid Next.js 15 SSR and Express custom server (:8888), structured into repository, service, hook, and store layers with Zod schema validation.",
+            "Integrated the Web Serial API to read live weight data from VT-200 scale indicators alongside a 3-camera live view panel and automated weighbridge ticket printing.",
+            "Developed core port planning and gate modules including a real-time 2D Berth Allocation Map (Socket.IO), yard block design, bulk order booking, route configuration, and gate tracking.",
+            "Implemented OPS/PTC contract billing workflows, BKAV e-Invoice integration, and cargo/Tally throughput reporting."
+          ]
+        },
+        {
+          "name": "GTOS - My Thuy International Port (MTIP)",
+          "responsibilities": [
+            "Built the interactive 2D spatial-temporal BA Map supporting decimal-meter vessel drag-and-drop, berth collision checks, booking/milestone constraints, PDF export, and multi-crane tracking.",
+            "Designed the cross-department OPS to PTC approval and Cancel PTC rollback workflow across Prod/Test schemas, supporting multi-tier tariffs (GT, HP, MT, TEU), VAT-inclusive pricing, and VND/USD rounding.",
+            "Operated the BKAV e-Invoice module in production with automated line-item splitting, unissued invoice revocation (CmdType 303) with sequence guardrails, and UTC+7 date normalization.",
+            "Added QR/payment idempotency checks, RBAC permissions, and gate/vehicle tracking features."
           ]
         }
       ],
       "takeaways": [
-        "Enterprise TOS Architecture",
-        "Next.js 15 SSR Hybrid & Layered Architecture",
-        "IoT Web Serial VT-200 & 3-Camera Live View",
-        "2D BA Map, Gate Tracking & BKAV e-Invoice"
+        "Port Terminal Operating Systems (GTOS)",
+        "Hybrid Next.js 15 SSR & Layered Architecture",
+        "Web Serial API (VT-200) & 3-Camera Live View",
+        "2D BA Map, OPS/PTC Billing & BKAV e-Invoice"
       ]
     },
     "ceh-fullstack-dev": {
       "role": "Full Stack Developer",
-      "company": "CEH Technology Platform Joint Stock Company",
-      "company_short": "CEH Platform",
+      "company": "CEH Technology Platform JSC",
+      "company_short": "CEH Technology Platform",
       "period": "02/2025 - 05/2025",
-      "location": "Ho Chi Minh City, VN",
-      "summary": "Developed BIDV banking dashboard interfaces and industrial automation systems for seaport container management.",
+      "location": "Ho Chi Minh City, Vietnam",
+      "summary": "Developed responsive, WCAG-compliant banking dashboard interfaces for BIDV and maintained OCR camera container gate automation for Hai Phong Port.",
       "projects": [
         {
           "name": "BIDV Banking Interface Integration",
           "responsibilities": [
-            "Built secure, high-performance banking dashboard interfaces integrated with BIDV systems using Next.js & TypeScript.",
-            "Transformed complex financial design specs into pixel-perfect, accessible (WCAG) and responsive UI components."
+            "Developed responsive, WCAG-compliant banking dashboard interfaces integrated with BIDV systems based on financial specifications."
           ]
         },
         {
           "name": "SmartGate – Hai Phong Seaport Automation",
           "responsibilities": [
-            "Engineered automated container gate-in/gate-out tracking systems powered by high-speed OCR camera integration.",
-            "Optimized backend data pipelines with PostgreSQL to maximize gate processing throughput and detection accuracy."
+            "Maintained container gate-in/gate-out automation powered by OCR camera recognition and optimized PostgreSQL queries for Hai Phong Port."
           ]
         }
       ],
       "takeaways": [
-        "High-Security Fintech UI",
-        "Industrial OCR Automation",
-        "Client Requirement Engineering"
+        "WCAG-Compliant Banking Dashboard UI",
+        "OCR Camera Gate Automation",
+        "PostgreSQL Query Optimization"
       ]
     }
   }

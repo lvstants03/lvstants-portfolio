@@ -11,24 +11,25 @@ export default function InteractiveTerminal() {
     profile: `{
   "name": "Ly Van My",
   "alias": "LVSTANTS",
-  "role": "Full-stack Software Engineer",
-  "education": "FPT University HCM",
-  "status": "Available for enterprise challenges",
-  "location": "Ho Chi Minh City, VN"
+  "role": "Full-Stack Software Engineer",
+  "company": "CEH Technology Platform JSC",
+  "education": "FPT University (11/2021 - 05/2026)",
+  "languages": ["Vietnamese (Native)", "English (Intermediate)"],
+  "location": "Ho Chi Minh City, Vietnam"
 }`,
-    tech: `// Core Engineering Matrix
+    tech: `// Core Technical Matrix (CV)
 const TechStack = {
-  frontend: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS"],
-  backend: [".NET 9.0", "NestJS", "Node.js", "Microservices"],
-  database: ["PostgreSQL", "SQL Server", "Redis", "MongoDB"],
-  systems: ["Docker", "2D BA Map", "Web Serial IoT", "CI/CD"]
+  frontend: ["Next.js 15", "React 19", "TypeScript", "TanStack Query", "Zustand", "Zod"],
+  backend: ["Node.js", "Express.js", "NestJS", "Python (FastAPI)", "Socket.IO", "Redis Pub/Sub"],
+  databases: ["PostgreSQL", "MSSQL", "Knex.js", "MongoDB", "Docker Compose", "Nginx"],
+  integrations: ["Web Serial (VT-200)", "3-Cam Live", "OCR Gate", "BKAV e-Invoice", "TCBS API"]
 };`,
     contact: `curl -X POST https://lvstants-portfolio.vercel.app/api/contact \\
   -H "Content-Type: application/json" \\
   -d '{
     "email": "lyvanmy357@gmail.com",
-    "github": "https://github.com/lvstants03",
-    "note": "Let us build something enduring."
+    "phone": "0915 461 265",
+    "github": "https://github.com/lvstants03"
   }'`,
   };
 

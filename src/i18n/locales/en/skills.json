@@ -2,7 +2,7 @@
   "badge": "TECHNICAL EXPERTISE",
   "title": "Skills &",
   "subtitle": "Tech Matrix",
-  "description": "Core engineering pillars forged in production enterprise environments—from 2D seaport berth allocation and hardware IoT to distributed backend systems.",
+  "description": "Four core technical pillars forged across production Port Terminal Operating Systems (GTOS), enterprise web apps, and real-time systems.",
   "expertise_label": "Dedicated Fields",
   "certificates_title": "Related Certificates",
   "no_certificates": "Updating...",
@@ -10,43 +10,43 @@
   "achievements": "Projects & Achievements",
   "pillars": {
     "frontend": {
-      "title": "Frontend Architecture",
-      "desc": "High-performance, accessible web applications engineered for clarity and speed.",
-      "exp": "2+ Years",
+      "title": "Frontend & Architecture",
+      "desc": "Modernizing enterprise interfaces with Next.js 15 App Router, Layered Architecture, and WCAG accessibility.",
+      "exp": "Production",
       "capabilities": [
-        "Server-Side Rendering (SSR), Next.js App Router & Layered Architecture",
-        "Core Web Vitals optimization (sub-second LCP, zero layout shifts)",
-        "Scalable design systems & WCAG-compliant responsive interfaces"
+        "Hybrid Next.js 15 SSR + Express custom server organized into repository, service, hook, and store layers",
+        "Type-safe state & data grids powered by TanStack Query & Table, Zustand, and Zod schema validation",
+        "Responsive, WCAG-compliant interfaces for banking dashboards and 2D port planning tools"
       ]
     },
     "backend": {
-      "title": "Backend & Microservices",
-      "desc": "Resilient APIs, distributed architectures, and mission-critical domain workflows.",
-      "exp": "2+ Years",
+      "title": "Backend & Real-Time",
+      "desc": "Resilient APIs, low-latency real-time broadcasting, and mission-critical domain workflows.",
+      "exp": "Real-Time",
       "capabilities": [
-        "Modular service boundaries built for maintainability and zero regressions",
-        "Real-time WebSocket / Socket.IO event broadcasting & live telemetry",
-        "Multi-tier tariff engines, idempotency & BKAV e-Invoice lifecycles"
+        "Node.js, Express.js, NestJS & Python (FastAPI) engineered for high-reliability enterprise workflows",
+        "Socket.IO, WebSockets & Redis Pub/Sub powering live 2D berth planning and real-time feeds",
+        "RBAC permissions, QR/payment idempotency checks, and cross-department OPS/PTC billing pipelines"
       ]
     },
     "database": {
-      "title": "Databases & Caching",
-      "desc": "Normalized relational schemas, query tuning, and low-latency state synchronization.",
-      "exp": "2+ Years",
+      "title": "Databases & DevOps",
+      "desc": "Normalized relational schemas, high-throughput query tuning, and containerized deployments.",
+      "exp": "Infrastructure",
       "capabilities": [
-        "PostgreSQL & SQL Server schema modeling with high-throughput indexing",
-        "Redis Pub/Sub messaging for distributed service coordination",
-        "Strict ACID transaction design for seaport TOS and FinTech workflows"
+        "PostgreSQL, Microsoft SQL Server (MSSQL), Knex.js & MongoDB for GTOS and OCR pipelines",
+        "Redis caching & low-latency state storage across distributed background workers",
+        "Containerized services with Docker, Docker Compose, Nginx Gateway, and Git workflows"
       ]
     },
     "architecture": {
-      "title": "Systems, IoT & AI",
-      "desc": "Containerized infrastructure, industrial hardware bridges, and intelligent tooling.",
-      "exp": "Specialized",
+      "title": "Hardware & Integrations",
+      "desc": "Direct browser-to-hardware industrial bridges and production third-party system integrations.",
+      "exp": "Integrations",
       "capabilities": [
-        "2D Spatial-Temporal Planning (Berth Allocation Map) & collision detection",
-        "Web Serial API weighbridge IoT (VT-200) & multi-camera live verification",
-        "Dockerized deployments, quantitative tooling & AI-assisted workflows"
+        "Web Serial API reading live weight data from VT-200 scale indicators alongside 3-camera live view",
+        "Production BKAV e-Invoice lifecycle (CmdType 303), automated line-item splitting & UTC+7 normalization",
+        "OCR camera gate automation for seaport containers and TCBS API integration for margin risk monitoring"
       ]
     }
   }

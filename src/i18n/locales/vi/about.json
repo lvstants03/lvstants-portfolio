@@ -2,38 +2,38 @@
   "sectionTitle": "Giới thiệu về tôi",
   "focus_title": "Nền tảng & Định hướng Kỹ thuật",
   "philosophy_badge": "Triết lý & Phương pháp",
-  "philosophy_title": "Xây dựng phần mềm tin cậy với kiến trúc mở rộng",
-  "philosophy_desc": "Tôi tập trung vào việc phát triển các giải pháp phần mềm toàn diện từ backend đến frontend, chú trọng tính mở rộng (scalability), hiệu năng cao và trải nghiệm người dùng tinh tế.",
-  "clean_code": "Clean Code & Kiến trúc",
-  "clean_code_desc": "Dễ bảo trì, module hóa, kiểm thử tốt",
-  "perf_ui": "UI Tối ưu Hiệu năng",
-  "perf_ui_desc": "Tốc độ tải nhanh, không giật layout",
-  "formal_edu": "Nền tảng Giáo dục Chính quy",
+  "philosophy_title": "Hiện đại hóa kiến trúc web và hệ thống điều hành doanh nghiệp",
+  "philosophy_desc": "Hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp. Chuyên sâu về hiện đại hóa kiến trúc frontend, bản đồ điều độ cầu bến 2D, tích hợp phần cứng Web Serial và vận hành hệ thống hóa đơn điện tử thực tế.",
+  "clean_code": "Kiến trúc Phân lớp & Chuẩn hóa",
+  "clean_code_desc": "Repository – Service – Hook – Store, xác thực Zod & an toàn kiểu dữ liệu",
+  "perf_ui": "Tích hợp Phần cứng & Thời gian thực",
+  "perf_ui_desc": "Web Serial VT-200, Socket.IO, Redis Pub/Sub & tối ưu Core Web Vitals",
+  "formal_edu": "Học vấn",
   "major": "Chuyên ngành",
   "major_val": "Kỹ thuật Phần mềm (Software Engineering)",
-  "career_vision": "Định hướng Nghề nghiệp",
-  "career_vision_val": "Software Architect (Enterprise & Microservices)",
+  "career_vision": "Ngôn ngữ",
+  "career_vision_val": "Tiếng Việt (Bản ngữ) · Tiếng Anh (Trung cấp kỹ thuật)",
   "education": {
-    "title": "Học vấn",
-    "degree": "Cử nhân Kỹ thuật Phần mềm (Đã tốt nghiệp)",
-    "university": "Đại học FPT Hồ Chí Minh",
-    "duration": "2021 - 2025 (Đã tốt nghiệp)"
+    "title": "Nền tảng & Học vấn",
+    "degree": "Cử nhân Kỹ thuật Phần mềm",
+    "university": "Đại học FPT · TP. Hồ Chí Minh",
+    "duration": "11/2021 - 05/2026"
   },
   "expertiseCategories": {
     "frontend": {
-      "title": "Phát triển Frontend",
-      "desc": "Next.js 15, React 19, Tailwind CSS, TypeScript, giao diện responsive chuẩn WCAG",
-      "experience": "2 năm kinh nghiệm"
+      "title": "Frontend & Kiến trúc",
+      "desc": "Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, TanStack Query & Table, Zustand, Zod, Layered Architecture và WCAG.",
+      "experience": "Production"
     },
     "backend": {
-      "title": "Backend & Kiến trúc Hệ thống",
-      "desc": "Node.js, Express, NestJS, .NET 9.0, Microservices, SQL Server, PostgreSQL, Redis",
-      "experience": "2 năm kinh nghiệm"
+      "title": "Backend & Thời gian thực",
+      "desc": "Node.js, Express.js, NestJS, Python (FastAPI), RESTful APIs, Socket.IO, WebSockets, PostgreSQL, MSSQL, Redis Pub/Sub, RBAC & Idempotency.",
+      "experience": "Production"
     },
     "uiux": {
-      "title": "Thiết kế UI/UX & Sản phẩm",
-      "desc": "Nghiên cứu người dùng, Wireframing, Human-Centered Design, Interactive Prototyping",
-      "experience": "1 năm kinh nghiệm"
+      "title": "Phần cứng, Tích hợp & UX",
+      "desc": "Web Serial API (đầu cân VT-200), Multi-Camera Live View, OCR Gate Automation, Hóa đơn điện tử BKAV (CmdType 303) và thiết kế UI/UX.",
+      "experience": "Production"
     }
   }
 }

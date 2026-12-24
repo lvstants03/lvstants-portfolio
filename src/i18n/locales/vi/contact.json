@@ -59,7 +59,7 @@
     "items": [
       {
         "q": "Bạn có nhận dự án freelance không?",
-        "a": "Có. Tôi nhận các dự án web full-stack, xây dựng hệ thống backend (NestJS, .NET) và tối ưu hiệu năng frontend (Next.js, React)."
+        "a": "Có. Tôi nhận các dự án web full-stack, xây dựng hệ thống backend (Node.js, NestJS, FastAPI) và tối ưu hiệu năng frontend (Next.js, React)."
       },
       {
         "q": "Bạn có làm việc từ xa không?",

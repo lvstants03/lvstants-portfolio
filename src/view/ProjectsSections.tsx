@@ -58,13 +58,15 @@ export default function ProjectSections() {
           })}
         />
 
-        {/* Layer 1: Flagship Enterprise Case Studies (Editorial Hairline Rows) */}
+        {/* Layer 1: Flagship Enterprise & Personal Projects (Synced with CV) */}
         <div className="mb-20">
           <div className="flex items-center justify-between mb-6">
             <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
-              {isVi ? "Hệ thống Doanh nghiệp Tiêu biểu" : "Flagship Production Systems"}
+              {isVi ? "Dự án Thực chiến & Cá nhân Tiêu biểu" : "Flagship Production & Personal Systems"}
             </span>
-            <span className="text-[11px] font-mono text-ink-muted tabular">03 / Production</span>
+            <span className="text-[11px] font-mono text-ink-muted tabular">
+              0{enterpriseCaseStudies.length} / {isVi ? "Chọn lọc" : "Selected"}
+            </span>
           </div>
 
           <div className="border-y border-white/[0.08] divide-y divide-white/[0.08]">
@@ -81,6 +83,11 @@ export default function ProjectSections() {
                   <span className="text-xs font-mono text-ink-muted block">
                     {isVi ? study.domain.vi : study.domain.en}
                   </span>
+                  {study.period && (
+                    <span className="text-[11px] font-mono text-ink-muted/80 tabular block">
+                      {isVi ? study.period.vi : study.period.en}
+                    </span>
+                  )}
                 </div>
 
                 {/* Title, Architecture Summary & Stack */}
@@ -122,7 +129,9 @@ export default function ProjectSections() {
                     </a>
                   ) : (
                     <span className="text-xs font-mono text-ink-muted px-3 py-1.5 rounded-lg border border-white/[0.07]">
-                      {isVi ? "Nội bộ Doanh nghiệp" : "Enterprise Internal"}
+                      {study.scope === "personal"
+                        ? isVi ? "Dự án Cá nhân" : "Personal Project"
+                        : isVi ? "Nội bộ Doanh nghiệp" : "Enterprise Internal"}
                     </span>
                   )}
                 </div>
