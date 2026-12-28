@@ -1,14 +1,23 @@
 "use client";
 
 import { useState, useEffect, useMemo, startTransition } from "react";
+import dynamic from "next/dynamic";
 import { Network, Table2, ArrowUpRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useGitHubProjects } from "@/hooks/useGitHubProjects";
-import ProjectsGraphView from "@/components/ProjectsGraphView";
 import ProjectsTableView from "@/components/ProjectsTableView";
 import { SectionHeader } from "@/components/ui/section-header";
 import { TechChip } from "@/components/ui/chip";
 import { enterpriseCaseStudies } from "@/data/case-studies";
+
+const ProjectsGraphView = dynamic(() => import("@/components/ProjectsGraphView"), {
+  ssr: false,
+  loading: () => (
+    <div className="surface-panel rounded-2xl h-[480px] lg:h-[600px] flex items-center justify-center text-xs font-mono text-ink-muted">
+      Initializing 3D Celestial Universe...
+    </div>
+  ),
+});
 
 export default function ProjectSections() {
   const { t, i18n } = useTranslation();
