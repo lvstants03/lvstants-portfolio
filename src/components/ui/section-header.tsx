@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { LunarPhase, LunarPhaseIcon } from "@/components/ui/lunar-phase-icon";
 
@@ -25,8 +26,14 @@ export function SectionHeader({
   action,
   className,
 }: SectionHeaderProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
-    <div
+    <motion.div
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "mb-14 md:mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6",
         className
@@ -34,11 +41,29 @@ export function SectionHeader({
     >
       <div className="max-w-2xl">
         <div className="inline-flex items-center gap-2.5 mb-4">
-          {phase ? <LunarPhaseIcon phase={phase} className="text-accent" /> : null}
+          {phase ? (
+            <motion.span
+              initial={prefersReducedMotion ? false : { scale: 0.7, opacity: 0 }}
+              whileInView={{ scale: 1, opacity: 1 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.45, delay: 0.08 }}
+              className="inline-flex"
+            >
+              <LunarPhaseIcon phase={phase} className="text-accent" />
+            </motion.span>
+          ) : null}
           <span className="text-xs font-mono font-medium text-accent tracking-[0.16em] tabular">
             {index}
           </span>
-          <span className="h-px w-8 bg-white/[0.14]" aria-hidden="true" />
+          <motion.span
+            initial={prefersReducedMotion ? false : { scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: "left" }}
+            className="h-px w-8 bg-gradient-to-r from-accent/70 to-white/[0.14]"
+            aria-hidden="true"
+          />
           <span className="text-[11px] text-ink-muted font-mono uppercase tracking-[0.2em]">
             {badge}
           </span>
@@ -62,6 +87,6 @@ export function SectionHeader({
       </div>
 
       {action ? <div className="shrink-0">{action}</div> : null}
-    </div>
+    </motion.div>
   );
 }

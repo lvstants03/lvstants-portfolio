@@ -9,6 +9,8 @@ import CertificatesSection from "./CertificationSection";
 import ExperienceSection from "./ExperienceSection";
 import ScrollProgressBar from "@/components/ScrollProgressBar";
 import CosmicBackdrop from "@/components/CosmicBackdrop";
+import EclipseHorizonDivider from "@/components/EclipseHorizonDivider";
+import LunarTransitRail from "@/components/LunarTransitRail";
 
 export default function Portfolio() {
   useEffect(() => {
@@ -31,29 +33,40 @@ export default function Portfolio() {
     <div className="bg-canvas text-ink-primary min-h-screen relative">
       <CosmicBackdrop />
       <ScrollProgressBar />
+      <LunarTransitRail />
 
       <div className="relative z-10">
         <section id="home" className="scroll-mt-24">
           <HomeView />
         </section>
 
-        <section id="introduce" className="border-t border-white/[0.07] scroll-mt-24">
+        <EclipseHorizonDivider nextIndex="01" angleLabel="052°" />
+
+        <section id="introduce" className="scroll-mt-24">
           <AboutSection />
         </section>
 
-        <section id="skills" className="border-t border-white/[0.07] scroll-mt-24">
+        <EclipseHorizonDivider nextIndex="02" angleLabel="090°" />
+
+        <section id="skills" className="scroll-mt-24">
           <SkillsSection />
         </section>
 
-        <section id="projects" className="border-t border-white/[0.07] scroll-mt-24">
+        <EclipseHorizonDivider nextIndex="03" angleLabel="132°" />
+
+        <section id="projects" className="scroll-mt-24">
           <ProjectSections />
         </section>
 
-        <section id="experience" className="border-t border-white/[0.07] scroll-mt-24">
+        <EclipseHorizonDivider nextIndex="04" angleLabel="180°" />
+
+        <section id="experience" className="scroll-mt-24">
           <ExperienceSection />
         </section>
 
-        <section id="certificates" className="border-t border-white/[0.07] scroll-mt-24">
+        <EclipseHorizonDivider nextIndex="05" angleLabel="270°" />
+
+        <section id="certificates" className="scroll-mt-24">
           <CertificatesSection />
         </section>
       </div>
