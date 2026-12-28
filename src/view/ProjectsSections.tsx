@@ -54,10 +54,11 @@ export default function ProjectSections() {
   }, [repos, activeFilter]);
 
   return (
-    <div className="py-24 md:py-32 relative bg-canvas text-ink-primary">
+    <div className="py-24 md:py-32 relative bg-transparent text-ink-primary">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionHeader
           index="03"
+          phase="gibbous"
           badge={t(`${p}.badge`, { defaultValue: "SELECTED WORK & OPEN SOURCE" })}
           title={t(`${p}.title`, { defaultValue: "Featured" })}
           accent={t(`${p}.subtitle`, { defaultValue: "Projects" })}

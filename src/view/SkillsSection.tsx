@@ -70,10 +70,11 @@ export default function SkillsSection() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="py-24 md:py-32 bg-canvas text-ink-primary relative">
+    <div className="py-24 md:py-32 bg-transparent text-ink-primary relative">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionHeader
           index="02"
+          phase="quarter"
           badge={t("skills.badge", { defaultValue: "TECHNICAL EXPERTISE" })}
           title={t("skills.title", { defaultValue: "Skills &" })}
           accent={t("skills.subtitle", { defaultValue: "Tech Matrix" })}
@@ -83,8 +84,16 @@ export default function SkillsSection() {
           })}
         />
 
-        {/* Unified 2x2 Hairline Architectural Matrix */}
-        <div className="rounded-2xl border border-white/[0.08] bg-surface-1/70 overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 divide-white/[0.08]">
+        {/* Observatory 2x2 Orbital Capability Matrix */}
+        <div className="relative rounded-2xl border border-white/[0.08] bg-surface-1/75 backdrop-blur-md overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 divide-white/[0.08]">
+          {/* Precision Center Reticle Crosshair (Desktop) */}
+          <span
+            aria-hidden="true"
+            className="hidden md:flex pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-5 h-5 items-center justify-center rounded-full bg-canvas border border-accent/40"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+          </span>
+
           {skillPillars.map((pillar, idx) => {
             const title = t(`skills.pillars.${pillar.id}.title`);
             const desc = t(`skills.pillars.${pillar.id}.desc`);
@@ -104,24 +113,27 @@ export default function SkillsSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.4, delay: prefersReducedMotion ? 0 : idx * 0.06 }}
-                className={`p-7 sm:p-9 flex flex-col justify-between gap-7 hover:bg-white/[0.015] transition-colors duration-300 ${borderClasses}`}
+                className={`relative p-7 sm:p-9 flex flex-col justify-between gap-7 group hover:bg-white/[0.02] transition-colors duration-300 ${borderClasses}`}
               >
                 <div className="space-y-5">
-                  {/* Top Row: Index + Tenure */}
+                  {/* Top Row: Orbit Index + Scope */}
                   <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-accent tabular">0{idx + 1}</span>
+                    <span className="inline-flex items-center gap-2 text-accent tabular">
+                      <span className="w-1.5 h-1.5 rounded-full bg-accent/80 group-hover:bg-accent transition-colors" />
+                      <span>ORBIT 0{idx + 1}</span>
+                    </span>
                     <span className="text-ink-muted uppercase tracking-[0.14em]">{exp}</span>
                   </div>
 
                   {/* Title & Subtitle */}
                   <div className="space-y-2">
-                    <h3 className="text-xl font-semibold text-ink-primary tracking-[-0.02em]">
+                    <h3 className="text-xl font-semibold text-ink-primary tracking-[-0.02em] group-hover:text-accent transition-colors">
                       {title}
                     </h3>
                     <p className="text-sm text-ink-secondary leading-[1.65]">{desc}</p>
                   </div>
 
-                  {/* Capabilities with Hairline Dashes */}
+                  {/* Capabilities */}
                   <ul className="space-y-2.5 pt-2">
                     {capabilities.map((cap, cIdx) => (
                       <li

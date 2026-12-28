@@ -16,8 +16,17 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative bg-canvas border-t border-white/[0.08] pt-20 md:pt-28 pb-24 sm:pb-24 text-ink-primary">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+    <footer className="relative z-10 bg-canvas/90 backdrop-blur-md border-t border-white/[0.08] pt-20 md:pt-28 pb-24 sm:pb-24 text-ink-primary overflow-hidden">
+      {/* Subtle Lunar Horizon Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[760px] h-[220px]"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 0%, rgba(229, 184, 92, 0.09) 0%, rgba(229, 184, 92, 0.02) 45%, transparent 72%)",
+        }}
+      />
+      <div className="mx-auto max-w-6xl px-6 lg:px-8 relative z-10">
         {/* Monumental Editorial CTA */}
         <div className="pb-16 md:pb-20 border-b border-white/[0.08] flex flex-col lg:flex-row lg:items-end justify-between gap-10">
           <div className="max-w-2xl space-y-5">

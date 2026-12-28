@@ -8,6 +8,7 @@ import ProjectSections from "./ProjectsSections";
 import CertificatesSection from "./CertificationSection";
 import ExperienceSection from "./ExperienceSection";
 import ScrollProgressBar from "@/components/ScrollProgressBar";
+import CosmicBackdrop from "@/components/CosmicBackdrop";
 
 export default function Portfolio() {
   useEffect(() => {
@@ -28,6 +29,7 @@ export default function Portfolio() {
 
   return (
     <div className="bg-canvas text-ink-primary min-h-screen relative">
+      <CosmicBackdrop />
       <ScrollProgressBar />
 
       <div className="relative z-10">

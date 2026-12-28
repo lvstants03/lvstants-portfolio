@@ -2,6 +2,7 @@
 
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { LunarPhase, LunarPhaseIcon } from "@/components/ui/lunar-phase-icon";
 
 interface SectionHeaderProps {
   index: string;
@@ -9,6 +10,7 @@ interface SectionHeaderProps {
   title: ReactNode;
   accent?: ReactNode;
   description?: string;
+  phase?: LunarPhase;
   action?: ReactNode;
   className?: string;
 }
@@ -19,6 +21,7 @@ export function SectionHeader({
   title,
   accent,
   description,
+  phase,
   action,
   className,
 }: SectionHeaderProps) {
@@ -30,7 +33,8 @@ export function SectionHeader({
       )}
     >
       <div className="max-w-2xl">
-        <div className="inline-flex items-center gap-3 mb-4">
+        <div className="inline-flex items-center gap-2.5 mb-4">
+          {phase ? <LunarPhaseIcon phase={phase} className="text-accent" /> : null}
           <span className="text-xs font-mono font-medium text-accent tracking-[0.16em] tabular">
             {index}
           </span>

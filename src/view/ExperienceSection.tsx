@@ -17,10 +17,11 @@ export default function ExperienceSection() {
   const currentExp = experiences.find((e) => e.id === selectedId) || experiences[0];
 
   return (
-    <div className="py-24 md:py-32 bg-canvas text-ink-primary relative">
+    <div className="py-24 md:py-32 bg-transparent text-ink-primary relative">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionHeader
           index="04"
+          phase="full"
           badge={t(`${expPrefix}.badge`, { defaultValue: "CAREER TIMELINE" })}
           title={t(`${expPrefix}.title`, { defaultValue: "Work" })}
           accent={t(`${expPrefix}.subtitle`, { defaultValue: "Experience" })}
@@ -30,15 +31,15 @@ export default function ExperienceSection() {
           })}
         />
 
-        {/* Editorial Split Timeline (No triple-nested cards) */}
+        {/* Editorial Split Trajectory Timeline */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Left Sticky Rail: Role Selector */}
+          {/* Left Sticky Trajectory Rail */}
           <div className="lg:col-span-4 lg:sticky lg:top-28">
             <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted block mb-5">
               {t(`${expPrefix}.select_position`, { defaultValue: "Positions" })}
             </span>
 
-            <div className="border-l border-white/[0.08] space-y-1">
+            <div className="border-l border-white/[0.1] space-y-1 ml-1">
               {experiences.map((exp, idx) => {
                 const isSelected = exp.id === currentExp.id;
                 const roleName = t(`${expPrefix}.items.${exp.id}.role`, { defaultValue: exp.role });
@@ -54,14 +55,21 @@ export default function ExperienceSection() {
                     key={exp.id}
                     type="button"
                     onClick={() => setSelectedId(exp.id)}
-                    className={`relative w-full text-left pl-6 pr-4 py-4 transition-colors duration-200 cursor-pointer group ${
-                      isSelected ? "bg-white/[0.03]" : "hover:bg-white/[0.015]"
+                    className={`relative w-full text-left pl-6 pr-4 py-4 rounded-r-xl transition-colors duration-200 cursor-pointer group ${
+                      isSelected ? "bg-surface-1/80 backdrop-blur-sm" : "hover:bg-white/[0.02]"
                     }`}
                   >
-                    {/* Active Hairline Rail Indicator */}
+                    {/* Celestial Node Marker on Trajectory Rail */}
+                    <span
+                      className={`absolute -left-[5px] top-6 w-2.5 h-2.5 rounded-full border transition-all ${
+                        isSelected
+                          ? "bg-accent border-accent shadow-[0_0_12px_rgba(229,184,92,0.75)]"
+                          : "bg-canvas border-white/25 group-hover:border-accent/60"
+                      }`}
+                    />
                     <span
                       className={`absolute left-[-1px] top-0 bottom-0 w-[2px] transition-colors ${
-                        isSelected ? "bg-accent" : "bg-transparent group-hover:bg-white/20"
+                        isSelected ? "bg-accent/80" : "bg-transparent"
                       }`}
                     />
 

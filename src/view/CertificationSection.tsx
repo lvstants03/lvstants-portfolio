@@ -27,10 +27,11 @@ export default function CertificatesSection() {
   const allCertificates = certData.certificates as Certificate[];
 
   return (
-    <div className="py-24 md:py-32 bg-canvas relative text-ink-primary">
+    <div className="py-24 md:py-32 bg-transparent relative text-ink-primary">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionHeader
           index="05"
+          phase="eclipse"
           badge={t("certificates.badge", { defaultValue: "ACCREDITATIONS & CREDENTIALS" })}
           title={t("certificates.title", { defaultValue: "Certificates" })}
           accent={`& ${t("certificates.subtitle", { defaultValue: "Recognitions" })}`}

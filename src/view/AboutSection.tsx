@@ -38,10 +38,11 @@ export default function AboutSection() {
   ];
 
   return (
-    <div className="py-24 md:py-32 bg-canvas text-ink-primary relative">
+    <div className="py-24 md:py-32 bg-transparent text-ink-primary relative">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionHeader
           index="01"
+          phase="crescent"
           badge={t("about.education.title", { defaultValue: "BACKGROUND & PHILOSOPHY" })}
           title={isVi ? "Nền tảng &" : "Background &"}
           accent={isVi ? "Tư duy Kỹ thuật" : "Engineering Focus"}
@@ -56,7 +57,7 @@ export default function AboutSection() {
           }
         />
 
-        {/* Editorial Manifesto + Architectural Spec Sheet */}
+        {/* Editorial Manifesto + Observatory Telemetry Spec Sheet */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left: Engineering Manifesto */}
           <div className="lg:col-span-7 space-y-6">
@@ -73,7 +74,7 @@ export default function AboutSection() {
               })}
             </p>
 
-            {/* Two Engineering Principles separated by hairline */}
+            {/* Two Engineering Principles */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-7 border-t border-white/[0.08]">
               <div className="space-y-1.5">
                 <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-accent">
@@ -105,9 +106,32 @@ export default function AboutSection() {
             </div>
           </div>
 
-          {/* Right: Architectural Spec Sheet (No nested boxes) */}
-          <div className="lg:col-span-5 surface-panel rounded-2xl p-6 sm:p-7">
-            <div className="flex items-center gap-4 pb-6 border-b border-white/[0.08]">
+          {/* Right: Observatory Dossier Card */}
+          <div className="lg:col-span-5 relative overflow-hidden surface-panel bg-surface-1/75 backdrop-blur-md rounded-2xl p-6 sm:p-7">
+            {/* Subtle Orbital Arc Watermark */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 220 220"
+              className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 text-accent/[0.08]"
+              fill="none"
+            >
+              <circle cx="110" cy="110" r="88" stroke="currentColor" strokeWidth="1" />
+              <circle
+                cx="110"
+                cy="110"
+                r="62"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeDasharray="4 6"
+              />
+            </svg>
+
+            <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted pb-4 mb-5 border-b border-white/[0.07]">
+              <span>{isVi ? "Hồ sơ Quan sát" : "Observatory Profile"}</span>
+              <span className="text-accent tabular">10.82°N · 106.63°E</span>
+            </div>
+
+            <div className="relative z-10 flex items-center gap-4 pb-6 border-b border-white/[0.08]">
               <div className="relative w-11 h-11 shrink-0 rounded-lg overflow-hidden bg-white p-1.5 border border-white/10">
                 <Image
                   src={aboutData.education.logo}
@@ -129,7 +153,7 @@ export default function AboutSection() {
               </div>
             </div>
 
-            <dl className="divide-y divide-white/[0.07]">
+            <dl className="relative z-10 divide-y divide-white/[0.07]">
               {specs.map((spec) => (
                 <div
                   key={spec.label}
@@ -138,7 +162,9 @@ export default function AboutSection() {
                   <dt className="text-xs font-mono text-ink-muted shrink-0">{spec.label}</dt>
                   <dd
                     className={`text-right font-medium leading-snug ${
-                      spec.accent ? "text-accent font-mono text-xs" : "text-ink-primary text-xs sm:text-[13px]"
+                      spec.accent
+                        ? "text-accent font-mono text-xs"
+                        : "text-ink-primary text-xs sm:text-[13px]"
                     }`}
                   >
                     {spec.value}
@@ -149,7 +175,7 @@ export default function AboutSection() {
           </div>
         </div>
 
-        {/* 3 Core Disciplines — Clean Hairline Columns (Zero card repetition) */}
+        {/* 3 Core Disciplines — Hairline Orbital Columns */}
         <div className="mt-16 pt-12 border-t border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-0 md:divide-x md:divide-white/[0.08]">
           {aboutData.expertiseCategories.map((item, index) => {
             const key = item.id as "frontend" | "backend" | "uiux";
@@ -159,7 +185,10 @@ export default function AboutSection() {
                 className="md:px-8 first:md:pl-0 last:md:pr-0 flex flex-col justify-between space-y-3"
               >
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-accent tabular">0{index + 1}</span>
+                  <span className="inline-flex items-center gap-2 text-accent tabular">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                    <span>0{index + 1}</span>
+                  </span>
                   <span className="text-ink-muted">
                     {t(`about.expertiseCategories.${key}.experience`)}
                   </span>
