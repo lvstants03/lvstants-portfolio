@@ -111,13 +111,28 @@ function createHaloTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+interface HeroLunarSceneProps {
+  /** Astronomical lunar phase angle in degrees: 0 = New Moon, 90 = First Quarter, 180 = Full Moon, 270 = Last Quarter */
+  phaseAngleDeg?: number;
+}
+
 /**
- * Hero 3D WebGL Sculpted Crescent Moon + Orbital Ring (echoing the LVSTANTS Orbital Crescent logo).
- * Reacts smoothly to mouse parallax and respects prefers-reduced-motion.
+ * Hero 3D WebGL Sculpted Moon + Orbital Ring.
+ * Physically orbits the Sun DirectionalLight around the 3D Moon to render authentic
+ * crescent, quarter, gibbous, full, and eclipse shadow phases at 60fps.
  */
-export default function HeroLunarScene() {
+export default function HeroLunarScene({ phaseAngleDeg = 52 }: HeroLunarSceneProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const [fallback, setFallback] = useState(false);
+
+  // Live phase angle ref so switching phases smoothly orbits the 3D light without remounting WebGL
+  const targetAngleDegRef = useRef(phaseAngleDeg);
+  const forceRenderRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    targetAngleDegRef.current = phaseAngleDeg;
+    forceRenderRef.current?.();
+  }, [phaseAngleDeg]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -136,35 +151,32 @@ export default function HeroLunarScene() {
     }
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const width = container.clientWidth || 420;
-    const height = container.clientHeight || 420;
+    const width = container.clientWidth || 440;
+    const height = container.clientHeight || 440;
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.15;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(0, 0.35, 10.2);
+    camera.position.set(0, 0.28, 9.8);
 
-    // Dramatic crescent lighting: warm Champagne Gold key light from upper-left/back-side
-    const ambient = new THREE.AmbientLight(0x27272a, 0.45);
+    // Subtle earthshine ambient so the eclipsed/shadowed side stays deep obsidian with faint surface detail
+    const ambient = new THREE.AmbientLight(0x27272a, 0.22);
     scene.add(ambient);
 
-    const crescentKey = new THREE.DirectionalLight(0xf7dfa4, 4.4);
-    crescentKey.position.set(-5.8, 3.2, -1.6);
-    scene.add(crescentKey);
+    // Primary Sun DirectionalLight — orbits dynamically around the Moon based on phaseAngleDeg
+    const sunKey = new THREE.DirectionalLight(0xf7dfa4, 4.6);
+    scene.add(sunKey);
 
-    const rimFill = new THREE.DirectionalLight(0xe5b85c, 1.45);
-    rimFill.position.set(-4.5, -2.5, 3.5);
-    scene.add(rimFill);
-
-    const coolEdge = new THREE.DirectionalLight(0x7dd3fc, 0.35);
-    coolEdge.position.set(5, 2, -4);
-    scene.add(coolEdge);
+    // Delicate Eclipse Back-Rim Light (intensifies near New Moon 0 deg for the golden corona silhouette)
+    const eclipseRim = new THREE.DirectionalLight(0xe5b85c, 1.2);
+    eclipseRim.position.set(0, 0.8, -8.5);
+    scene.add(eclipseRim);
 
     // Master parallax group
     const rootGroup = new THREE.Group();
@@ -172,42 +184,42 @@ export default function HeroLunarScene() {
 
     // Procedural Lunar Sphere
     const { map, bumpMap } = createLunarTextures();
-    const moonGeo = new THREE.SphereGeometry(2.05, 64, 64);
+    const moonGeo = new THREE.SphereGeometry(2.12, 64, 64);
     const moonMat = new THREE.MeshStandardMaterial({
       map,
       bumpMap,
-      bumpScale: 0.08,
+      bumpScale: 0.09,
       color: new THREE.Color("#d4d4d8"),
-      roughness: 0.88,
-      metalness: 0.14,
+      roughness: 0.9,
+      metalness: 0.12,
     });
     const moonMesh = new THREE.Mesh(moonGeo, moonMat);
     rootGroup.add(moonMesh);
 
-    // Subtle atmospheric crescent halo behind moon
+    // Atmospheric corona / eclipse halo behind Moon
     const haloTex = createHaloTexture();
     const haloMat = new THREE.SpriteMaterial({
       map: haloTex,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.85,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const haloSprite = new THREE.Sprite(haloMat);
-    haloSprite.scale.set(6.8, 6.8, 1);
-    haloSprite.position.set(-0.45, 0.2, -1.4);
+    haloSprite.scale.set(6.9, 6.9, 1);
+    haloSprite.position.set(0, 0, -1.5);
     rootGroup.add(haloSprite);
 
-    // Signature tilted Champagne Gold Orbital Ring (matching Option 2 logo)
+    // Signature tilted Champagne Gold Orbital Ring
     const orbitGroup = new THREE.Group();
     orbitGroup.rotation.set(1.18, 0.16, -0.42);
     rootGroup.add(orbitGroup);
 
-    const primaryRingGeo = new THREE.TorusGeometry(3.05, 0.022, 16, 140);
+    const primaryRingGeo = new THREE.TorusGeometry(3.12, 0.022, 16, 140);
     const primaryRingMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color("#E5B85C"),
       emissive: new THREE.Color("#B98732"),
-      emissiveIntensity: 0.7,
+      emissiveIntensity: 0.72,
       metalness: 0.75,
       roughness: 0.25,
       transparent: true,
@@ -216,17 +228,17 @@ export default function HeroLunarScene() {
     const primaryRing = new THREE.Mesh(primaryRingGeo, primaryRingMat);
     orbitGroup.add(primaryRing);
 
-    const outerRingGeo = new THREE.TorusGeometry(3.65, 0.01, 12, 140);
+    const outerRingGeo = new THREE.TorusGeometry(3.72, 0.01, 12, 140);
     const outerRingMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color("#F7DFA4"),
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.2,
     });
     const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
     outerRing.rotation.set(0.35, 0.25, 0.15);
     orbitGroup.add(outerRing);
 
-    // Orbiting Gold Satellite Node (mirrors the dot in the Orbital Crescent logo)
+    // Orbiting Gold Satellite Node
     const satGeo = new THREE.SphereGeometry(0.11, 20, 20);
     const satMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color("#F7DFA4"),
@@ -248,12 +260,12 @@ export default function HeroLunarScene() {
     satGlow.scale.set(0.85, 0.85, 1);
     satellite.add(satGlow);
 
-    // Subtle dust ring particles around the moon
-    const dustCount = 120;
+    // Subtle dust ring particles
+    const dustCount = 110;
     const dustPositions = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i++) {
       const angle = (i / dustCount) * Math.PI * 2 + Math.random() * 0.2;
-      const radius = 2.6 + Math.random() * 1.5;
+      const radius = 2.65 + Math.random() * 1.45;
       dustPositions[i * 3] = Math.cos(angle) * radius;
       dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 0.45;
       dustPositions[i * 3 + 2] = Math.sin(angle) * radius;
@@ -264,13 +276,42 @@ export default function HeroLunarScene() {
       color: 0xe5b85c,
       size: 0.045,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.42,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const dustPoints = new THREE.Points(dustGeo, dustMat);
     dustPoints.rotation.set(0.32, 0, -0.36);
     rootGroup.add(dustPoints);
+
+    // Helper: position Sun light & eclipse halo from phase angle (degrees)
+    let currentAngleDeg = targetAngleDegRef.current;
+
+    const applyLunarPhaseLighting = (deg: number) => {
+      const rad = (deg * Math.PI) / 180;
+      const sunDist = 9.5;
+      // 0° = behind moon (-Z, New Moon), 90° = right (+X, First Quarter), 180° = front (+Z, Full Moon), 270° = left (-X, Last Quarter)
+      const sx = Math.sin(rad) * sunDist;
+      const sz = -Math.cos(rad) * sunDist;
+      const sy = 1.25;
+      sunKey.position.set(sx, sy, sz);
+
+      // Illumination factor 0 (New) -> 1 (Full)
+      const illum = (1 - Math.cos(rad)) / 2;
+
+      // Boost eclipse rim & corona near New Moon (illum ~ 0), soften at Full Moon
+      eclipseRim.intensity = 0.55 + (1 - illum) * 2.4;
+      sunKey.intensity = 3.2 + illum * 1.7;
+      ambient.intensity = 0.14 + illum * 0.24;
+
+      // Shift halo subtly toward the lit limb or center during eclipse
+      haloSprite.position.set(Math.sin(rad) * 0.42, 0.12, -1.5);
+      haloMat.opacity = 0.72 + (1 - illum) * 0.42;
+      const haloScale = 6.7 + (1 - illum) * 0.65;
+      haloSprite.scale.set(haloScale, haloScale, 1);
+    };
+
+    applyLunarPhaseLighting(currentAngleDeg);
 
     // Smooth Mouse Parallax
     const targetMouse = { x: 0, y: 0 };
@@ -304,23 +345,41 @@ export default function HeroLunarScene() {
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      if (!prefersReducedMotion) {
-        moonMesh.rotation.y += dt * 0.11;
-        dustPoints.rotation.y -= dt * 0.06;
-        outerRing.rotation.z += dt * 0.05;
+      // Shortest-path angular interpolation for smooth 3D Sun orbit between Moon phases
+      let diff = ((targetAngleDegRef.current - currentAngleDeg + 540) % 360) - 180;
+      if (Math.abs(diff) < 0.05) {
+        currentAngleDeg = targetAngleDegRef.current;
+        diff = 0;
+      } else {
+        currentAngleDeg += diff * Math.min(1, dt * 6.5);
+      }
+      applyLunarPhaseLighting(currentAngleDeg);
 
-        const satAngle = elapsed * 0.45 + 0.6;
-        satellite.position.set(Math.cos(satAngle) * 3.05, Math.sin(satAngle) * 3.05, 0);
+      if (!prefersReducedMotion) {
+        moonMesh.rotation.y += dt * 0.09;
+        dustPoints.rotation.y -= dt * 0.055;
+        outerRing.rotation.z += dt * 0.045;
+
+        const satAngle = elapsed * 0.42 + 0.6;
+        satellite.position.set(Math.cos(satAngle) * 3.12, Math.sin(satAngle) * 3.12, 0);
 
         currentMouse.x += (targetMouse.x - currentMouse.x) * 0.04;
         currentMouse.y += (targetMouse.y - currentMouse.y) * 0.04;
-        rootGroup.rotation.y = currentMouse.x * 0.22;
-        rootGroup.rotation.x = currentMouse.y * 0.14;
+        rootGroup.rotation.y = currentMouse.x * 0.2;
+        rootGroup.rotation.x = currentMouse.y * 0.12;
       } else {
-        satellite.position.set(Math.cos(0.6) * 3.05, Math.sin(0.6) * 3.05, 0);
+        satellite.position.set(Math.cos(0.6) * 3.12, Math.sin(0.6) * 3.12, 0);
       }
 
       renderer.render(scene, camera);
+    };
+
+    forceRenderRef.current = () => {
+      if (prefersReducedMotion) {
+        currentAngleDeg = targetAngleDegRef.current;
+        applyLunarPhaseLighting(currentAngleDeg);
+        renderer.render(scene, camera);
+      }
     };
 
     const syncLoop = () => {
@@ -351,6 +410,7 @@ export default function HeroLunarScene() {
     syncLoop();
 
     return () => {
+      forceRenderRef.current = null;
       window.cancelAnimationFrame(frameId);
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
