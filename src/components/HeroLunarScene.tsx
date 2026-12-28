@@ -139,7 +139,7 @@ export default function HeroLunarScene() {
     const width = container.clientWidth || 420;
     const height = container.clientHeight || 420;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
@@ -295,8 +295,11 @@ export default function HeroLunarScene() {
 
     const clock = new THREE.Clock();
     let frameId = 0;
+    let isInView = true;
+    let isActive = !document.hidden;
 
     const animate = () => {
+      if (!isInView || !isActive) return;
       frameId = window.requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
@@ -320,10 +323,37 @@ export default function HeroLunarScene() {
       renderer.render(scene, camera);
     };
 
-    animate();
+    const syncLoop = () => {
+      window.cancelAnimationFrame(frameId);
+      if (isInView && isActive) {
+        clock.getDelta();
+        frameId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        isInView = entry.isIntersecting;
+        syncLoop();
+      },
+      { threshold: 0.01 }
+    );
+    intersectionObserver.observe(container);
+
+    const handleVisibility = () => {
+      isActive = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    // Render initial frame immediately
+    renderer.render(scene, camera);
+    syncLoop();
 
     return () => {
       window.cancelAnimationFrame(frameId);
+      intersectionObserver.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("mousemove", handleMouseMove);
       resizeObserver.disconnect();
       moonGeo.dispose();

@@ -68,87 +68,197 @@ export default function ProjectSections() {
           })}
         />
 
-        {/* Layer 1: Flagship Enterprise & Personal Projects (Synced with CV) */}
-        <div className="mb-20">
-          <div className="flex items-center justify-between mb-6">
-            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
-              {isVi ? "Dự án Thực chiến & Cá nhân Tiêu biểu" : "Flagship Production & Personal Systems"}
-            </span>
-            <span className="text-[11px] font-mono text-ink-muted tabular">
-              0{enterpriseCaseStudies.length} / {isVi ? "Chọn lọc" : "Selected"}
-            </span>
-          </div>
+        {/* Layer 1: Flagship Mission Dossiers (Synced with CV) */}
+        {(() => {
+          const enterpriseMissions = enterpriseCaseStudies.filter((s) => s.scope !== "personal");
+          const personalLabs = enterpriseCaseStudies.filter((s) => s.scope === "personal");
 
-          <div className="border-y border-white/[0.08] divide-y divide-white/[0.08]">
-            {enterpriseCaseStudies.map((study) => (
-              <article
-                key={study.id}
-                className="py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start group hover:bg-white/[0.015] -mx-4 px-4 rounded-xl transition-colors duration-200"
-              >
-                {/* Index & Domain */}
-                <div className="lg:col-span-3 space-y-1.5">
-                  <span className="text-xs font-mono text-accent tracking-[0.16em] tabular block">
-                    {study.index}
-                  </span>
-                  <span className="text-xs font-mono text-ink-muted block">
-                    {isVi ? study.domain.vi : study.domain.en}
-                  </span>
-                  {study.period && (
-                    <span className="text-[11px] font-mono text-ink-muted/80 tabular block">
-                      {isVi ? study.period.vi : study.period.en}
+          return (
+            <div className="mb-20 space-y-12">
+              {/* Sector A — Enterprise Production Missions */}
+              <div>
+                <div className="flex items-center justify-between mb-5">
+                  <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                    <span>
+                      {isVi
+                        ? "Phân khu A · Hệ thống Doanh nghiệp Thực chiến"
+                        : "Sector A · Enterprise Production Missions"}
                     </span>
-                  )}
+                  </span>
+                  <span className="text-[11px] font-mono text-accent tabular">
+                    M-01 — M-0{enterpriseMissions.length}
+                  </span>
                 </div>
 
-                {/* Title, Architecture Summary & Stack */}
-                <div className="lg:col-span-6 space-y-4">
-                  <h3 className="text-xl sm:text-2xl font-semibold text-ink-primary tracking-[-0.02em] group-hover:text-accent transition-colors">
-                    {study.title}
-                  </h3>
-                  <p className="text-sm sm:text-[15px] text-ink-secondary leading-[1.7]">
-                    {isVi ? study.summary.vi : study.summary.en}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {study.techStack.map((tech) => (
-                      <TechChip key={tech} label={tech} />
+                <div className="relative surface-panel bg-surface-1/90 rounded-2xl px-6 sm:px-8 divide-y divide-white/[0.08]">
+                  <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 w-2.5 h-2.5 border-t border-l border-accent/40" />
+                  <span aria-hidden="true" className="pointer-events-none absolute top-3 right-3 w-2.5 h-2.5 border-t border-r border-accent/40" />
+                  <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 w-2.5 h-2.5 border-b border-l border-accent/40" />
+                  <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 w-2.5 h-2.5 border-b border-r border-accent/40" />
+
+                  {enterpriseMissions.map((study) => (
+                    <article
+                      key={study.id}
+                      className="py-8 sm:py-9 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start group transition-colors duration-200"
+                    >
+                      {/* Mission Callsign & Domain */}
+                      <div className="lg:col-span-3 space-y-2">
+                        <div className="inline-flex items-center gap-2 text-xs font-mono text-accent tracking-[0.16em] tabular">
+                          <span className="px-2 py-0.5 rounded bg-accent/[0.12] border border-accent/35">
+                            M-{study.index}
+                          </span>
+                        </div>
+                        <span className="text-xs font-mono text-ink-secondary block pt-0.5">
+                          {isVi ? study.domain.vi : study.domain.en}
+                        </span>
+                        {study.period && (
+                          <span className="text-[11px] font-mono text-ink-muted tabular block">
+                            {isVi ? study.period.vi : study.period.en}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Title, Architecture Summary & Stack */}
+                      <div className="lg:col-span-6 space-y-3.5">
+                        <h3 className="text-xl sm:text-2xl font-semibold text-ink-primary tracking-[-0.02em] group-hover:text-accent transition-colors">
+                          {study.title}
+                        </h3>
+                        <p className="text-sm sm:text-[15px] text-ink-secondary leading-[1.7]">
+                          {isVi ? study.summary.vi : study.summary.en}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {study.techStack.map((tech) => (
+                            <TechChip key={tech} label={tech} />
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Impact Metric & Product Link */}
+                      <div className="lg:col-span-3 flex flex-row lg:flex-col items-center lg:items-end justify-between gap-4 lg:text-right h-full">
+                        <div>
+                          <div className="text-xl sm:text-2xl font-bold text-ink-primary tracking-tight tabular">
+                            {study.metric.value}
+                          </div>
+                          <div className="text-xs font-mono text-ink-muted mt-0.5">
+                            {isVi ? study.metric.label.vi : study.metric.label.en}
+                          </div>
+                        </div>
+
+                        {study.liveUrl ? (
+                          <a
+                            href={study.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/[0.12] bg-white/[0.03] hover:bg-accent hover:border-accent text-ink-primary hover:text-canvas text-xs font-mono font-medium transition-all duration-200"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-live group-hover:bg-current" />
+                            <span>{isVi ? "Đường dẫn sản phẩm" : "Product Link"}</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </a>
+                        ) : (
+                          <span className="text-xs font-mono text-ink-muted px-3 py-1.5 rounded-lg border border-white/[0.07]">
+                            {isVi ? "Nội bộ Doanh nghiệp" : "Enterprise Internal"}
+                          </span>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sector B — Personal Deep-Space Labs */}
+              {personalLabs.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
+                      <span className="w-1.5 h-1.5 rounded-full bg-accent/70" />
+                      <span>
+                        {isVi
+                          ? "Phân khu B · Dự án Cá nhân & Nghiên cứu"
+                          : "Sector B · Personal Deep-Space Labs"}
+                      </span>
+                    </span>
+                    <span className="text-[11px] font-mono text-accent tabular">
+                      M-0{enterpriseMissions.length + 1} — M-0{enterpriseCaseStudies.length}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {personalLabs.map((study) => (
+                      <article
+                        key={study.id}
+                        className="relative surface-panel bg-surface-1/90 rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 group hover:border-accent/35 transition-colors duration-200"
+                      >
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="px-2 py-0.5 rounded bg-accent/[0.12] border border-accent/35 text-xs font-mono text-accent tabular">
+                              M-{study.index}
+                            </span>
+                            {study.period && (
+                              <span className="text-[11px] font-mono text-ink-muted tabular">
+                                {isVi ? study.period.vi : study.period.en}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-ink-muted block">
+                              {isVi ? study.domain.vi : study.domain.en}
+                            </span>
+                            <h3 className="text-xl font-semibold text-ink-primary tracking-[-0.02em] group-hover:text-accent transition-colors">
+                              {study.title}
+                            </h3>
+                          </div>
+
+                          <p className="text-sm text-ink-secondary leading-[1.7]">
+                            {isVi ? study.summary.vi : study.summary.en}
+                          </p>
+                        </div>
+
+                        <div className="space-y-4 pt-5 border-t border-white/[0.07]">
+                          <div className="flex flex-wrap gap-1.5">
+                            {study.techStack.map((tech) => (
+                              <TechChip key={tech} label={tech} />
+                            ))}
+                          </div>
+
+                          <div className="flex items-center justify-between gap-4 pt-1">
+                            <div>
+                              <div className="text-lg font-bold text-ink-primary tracking-tight tabular">
+                                {study.metric.value}
+                              </div>
+                              <div className="text-[11px] font-mono text-ink-muted">
+                                {isVi ? study.metric.label.vi : study.metric.label.en}
+                              </div>
+                            </div>
+
+                            {study.liveUrl ? (
+                              <a
+                                href={study.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] hover:bg-accent hover:border-accent text-ink-primary hover:text-canvas text-xs font-mono font-medium transition-all duration-200"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-live group-hover:bg-current" />
+                                <span>{isVi ? "Đường dẫn sản phẩm" : "Product Link"}</span>
+                                <ArrowUpRight className="w-3.5 h-3.5" />
+                              </a>
+                            ) : (
+                              <span className="text-[11px] font-mono text-ink-muted px-2.5 py-1 rounded-md border border-white/[0.07]">
+                                {isVi ? "Dự án Cá nhân" : "Personal Lab"}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </article>
                     ))}
                   </div>
                 </div>
-
-                {/* Impact Metric & Live Link */}
-                <div className="lg:col-span-3 flex flex-row lg:flex-col items-center lg:items-end justify-between lg:justify-between gap-4 lg:text-right h-full">
-                  <div>
-                    <div className="text-xl sm:text-2xl font-bold text-ink-primary tracking-tight tabular">
-                      {study.metric.value}
-                    </div>
-                    <div className="text-xs font-mono text-ink-muted mt-0.5">
-                      {isVi ? study.metric.label.vi : study.metric.label.en}
-                    </div>
-                  </div>
-
-                  {study.liveUrl ? (
-                    <a
-                      href={study.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/[0.12] bg-white/[0.03] hover:bg-accent hover:border-accent text-ink-primary hover:text-canvas text-xs font-mono font-medium transition-all duration-200"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-live group-hover:bg-current" />
-                      <span>{isVi ? "Đường dẫn sản phẩm" : "Product Link"}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
-                  ) : (
-                    <span className="text-xs font-mono text-ink-muted px-3 py-1.5 rounded-lg border border-white/[0.07]">
-                      {study.scope === "personal"
-                        ? isVi ? "Dự án Cá nhân" : "Personal Project"
-                        : isVi ? "Nội bộ Doanh nghiệp" : "Enterprise Internal"}
-                    </span>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Layer 2: Open-Source Archive (GitHub Live Sync) */}
         <div>

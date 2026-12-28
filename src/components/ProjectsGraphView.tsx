@@ -416,7 +416,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
     const width = container.clientWidth || 720;
     const height = container.clientHeight || 580;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -473,7 +473,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
     };
 
     // 1. Deep Cosmic Starfield
-    const starCount = 900;
+    const starCount = width < 768 ? 350 : 600;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
     const starPalette = [
@@ -790,12 +790,15 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
     });
     resizeObserver.observe(container);
 
-    // Animation Loop
+    // Animation Loop (auto-pauses when scrolled off-screen or tab hidden)
     const clock = new THREE.Clock();
     const projected = new THREE.Vector3();
     let frameId = 0;
+    let isInView = true;
+    let isActive = !document.hidden;
 
     const animate = () => {
+      if (!isInView || !isActive) return;
       frameId = window.requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
@@ -901,7 +904,6 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
         if (!el) return;
 
         projected.copy(node.position);
-        // Offset label slightly below sphere
         projected.y -= node.type === "root" ? 2.45 : node.type === "category" ? 1.55 : 0.95;
         projected.project(camera);
 
@@ -929,10 +931,35 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
       });
     };
 
-    animate();
+    const syncLoop = () => {
+      window.cancelAnimationFrame(frameId);
+      if (isInView && isActive) {
+        clock.getDelta();
+        frameId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        isInView = entry.isIntersecting;
+        syncLoop();
+      },
+      { threshold: 0.01 }
+    );
+    intersectionObserver.observe(container);
+
+    const handleVisibility = () => {
+      isActive = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    syncLoop();
 
     return () => {
       window.cancelAnimationFrame(frameId);
+      intersectionObserver.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
       resizeObserver.disconnect();
       controls.removeEventListener("start", onControlStart);
       renderer.domElement.removeEventListener("pointermove", handlePointerMove);
@@ -1056,7 +1083,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                     else labelElsRef.current.delete(node.id);
                   }}
                   onClick={() => handleSelectNode(node)}
-                  className="absolute top-0 left-0 px-2.5 py-0.5 rounded-md bg-canvas/85 border border-accent/40 text-accent text-[10px] font-mono font-semibold tracking-[0.14em] uppercase backdrop-blur-sm cursor-pointer transition-colors hover:border-accent"
+                  className="absolute top-0 left-0 px-2.5 py-0.5 rounded-md bg-canvas/92 border border-accent/45 text-accent text-[10px] font-mono font-semibold tracking-[0.14em] uppercase cursor-pointer transition-colors hover:border-accent will-change-transform"
                   style={{ opacity: 0 }}
                 >
                   LVSTANTS · {validRepos.length}
@@ -1076,7 +1103,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                   onClick={() => handleSelectNode(node)}
                   onMouseEnter={() => setHoveredNodeId(node.id)}
                   onMouseLeave={() => setHoveredNodeId(null)}
-                  className="absolute top-0 left-0 px-2.5 py-0.5 rounded-md bg-canvas/85 border text-[10px] font-mono font-medium text-ink-primary backdrop-blur-sm cursor-pointer whitespace-nowrap transition-colors"
+                  className="absolute top-0 left-0 px-2.5 py-0.5 rounded-md bg-canvas/92 border text-[10px] font-mono font-medium text-ink-primary cursor-pointer whitespace-nowrap transition-colors will-change-transform"
                   style={{
                     opacity: 0,
                     borderColor: isHovered ? node.color : `${node.color}55`,
@@ -1101,12 +1128,12 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                 onClick={() => handleSelectNode(node)}
                 onMouseEnter={() => setHoveredNodeId(node.id)}
                 onMouseLeave={() => setHoveredNodeId(null)}
-                className={`absolute top-0 left-0 px-2 py-0.5 rounded-md text-[10px] font-mono whitespace-nowrap backdrop-blur-sm cursor-pointer transition-colors border ${
+                className={`absolute top-0 left-0 px-2 py-0.5 rounded-md text-[10px] font-mono whitespace-nowrap cursor-pointer transition-colors border will-change-transform ${
                   isSelected
-                    ? "bg-surface-2/95 text-ink-primary font-semibold shadow-lg"
+                    ? "bg-surface-2 text-ink-primary font-semibold shadow-lg"
                     : isHovered
-                      ? "bg-surface-2/90 text-ink-primary"
-                      : "bg-canvas/75 text-ink-secondary hover:text-ink-primary"
+                      ? "bg-surface-2/95 text-ink-primary"
+                      : "bg-canvas/88 text-ink-secondary hover:text-ink-primary"
                 }`}
                 style={{
                   opacity: 0,

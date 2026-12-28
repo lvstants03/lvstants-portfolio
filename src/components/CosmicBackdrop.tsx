@@ -16,7 +16,7 @@ interface Star {
 
 /**
  * Ultra-lightweight ambient starfield canvas for the Lunar Observatory theme.
- * Zero dependencies, pauses on reduced-motion, keeps contrast razor-sharp.
+ * Throttled to ~30fps, pauses when tab is hidden or reduced-motion is enabled.
  */
 export default function CosmicBackdrop() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -30,12 +30,12 @@ export default function CosmicBackdrop() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -45,23 +45,32 @@ export default function CosmicBackdrop() {
 
     resize();
 
-    const starCount = width < 768 ? 55 : 110;
+    const starCount = width < 768 ? 48 : 96;
     const stars: Star[] = Array.from({ length: starCount }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() < 0.14 ? 1.45 : 0.7 + Math.random() * 0.65,
-      baseAlpha: 0.12 + Math.random() * 0.34,
+      r: Math.random() < 0.14 ? 1.4 : 0.7 + Math.random() * 0.6,
+      baseAlpha: 0.12 + Math.random() * 0.32,
       phase: Math.random() * Math.PI * 2,
-      speed: 0.4 + Math.random() * 0.9,
-      vx: (Math.random() - 0.5) * 0.045,
-      vy: -0.02 - Math.random() * 0.04,
+      speed: 0.4 + Math.random() * 0.85,
+      vx: (Math.random() - 0.5) * 0.06,
+      vy: -0.025 - Math.random() * 0.045,
       gold: i % 5 === 0,
     }));
 
     let frameId = 0;
+    let isRunning = !document.hidden;
+    let lastDraw = 0;
     let t = 0;
+    const FRAME_INTERVAL = 33; // ~30fps for calm background stars
 
-    const draw = () => {
+    const renderFrame = (now: number) => {
+      if (!isRunning) return;
+      frameId = window.requestAnimationFrame(renderFrame);
+
+      if (lastDraw && now - lastDraw < FRAME_INTERVAL) return;
+      lastDraw = now;
+
       ctx.clearRect(0, 0, width, height);
 
       for (const s of stars) {
@@ -86,18 +95,36 @@ export default function CosmicBackdrop() {
         ctx.fill();
       }
 
-      if (!prefersReducedMotion) {
-        t += 0.016;
-        frameId = window.requestAnimationFrame(draw);
+      t += 0.032;
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        isRunning = false;
+        window.cancelAnimationFrame(frameId);
+      } else if (!prefersReducedMotion) {
+        isRunning = true;
+        lastDraw = 0;
+        frameId = window.requestAnimationFrame(renderFrame);
       }
     };
 
-    draw();
+    if (prefersReducedMotion) {
+      isRunning = true;
+      renderFrame(0);
+      isRunning = false;
+    } else if (isRunning) {
+      frameId = window.requestAnimationFrame(renderFrame);
+    }
+
     window.addEventListener("resize", resize, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
+      isRunning = false;
       window.cancelAnimationFrame(frameId);
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
 
