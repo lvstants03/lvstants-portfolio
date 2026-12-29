@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import homeData from "@/data/home.json";
 import { BrandMark } from "@/components/BrandMark";
 import { getRealTimeLunarPhase, RealTimeLunarInfo } from "@/utils/lunar-phase";
+import { LunarTidalWave } from "@/components/ui/lunar-tidal-wave";
 
 export default function Footer() {
   const { t, i18n } = useTranslation();
@@ -55,6 +56,16 @@ export default function Footer() {
           strokeDasharray="3 6"
         />
       </svg>
+
+      {/* Subtle Ocean Tidal Wave resting along the bottom of the Lunar Horizon */}
+      <div className="pointer-events-none absolute top-24 sm:top-28 inset-x-0 opacity-45">
+        <div className="mx-auto max-w-6xl px-6 lg:px-8">
+          <LunarTidalWave
+            strength={todayLunar ? todayLunar.tide.strength : 0.45}
+            className="w-full h-5"
+          />
+        </div>
+      </div>
 
       <div className="mx-auto max-w-6xl px-6 lg:px-8 relative z-10">
         {/* Monumental Observatory CTA */}
@@ -125,8 +136,8 @@ export default function Footer() {
               })}
             </p>
 
-            {/* Coordinates + Live Lunar Ephemeris Strip */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted font-mono">
+            {/* Coordinates + Live Lunar Ephemeris & Ocean Tide Strip */}
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xs text-ink-muted font-mono">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-accent" />
                 <span>{t("home.location", { defaultValue: homeData.location })}</span>
@@ -138,6 +149,14 @@ export default function Footer() {
                   <span className="text-white/20" aria-hidden="true">·</span>
                   <span className="text-ink-secondary tabular">
                     {isVi ? todayLunar.name.vi : todayLunar.name.en} ({todayLunar.illuminationPct}%)
+                  </span>
+                  <span className="text-white/20" aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1.5 text-sky-300/90 tabular">
+                    <span className="w-1.5 h-1.5 rounded-full bg-sky-300/80" />
+                    <span>
+                      {isVi ? todayLunar.tide.label.vi : todayLunar.tide.label.en} (+
+                      {todayLunar.tide.rangeMeters.toFixed(1)}m)
+                    </span>
                   </span>
                 </>
               )}

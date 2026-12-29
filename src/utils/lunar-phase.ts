@@ -58,6 +58,56 @@ export const HERO_LUNAR_PHASES: LunarPhasePreset[] = [
   },
 ];
 
+export type LunarTideType = "spring" | "moderate" | "neap";
+
+export interface LunarTideInfo {
+  type: LunarTideType;
+  /** 0 (minimum Neap Tide at 90°/270°) -> 1 (maximum Spring Tide at 0°/180°) */
+  strength: number;
+  /** Simulated Vietnam coastal tidal range in meters (1.1m Neap -> 2.6m Spring) */
+  rangeMeters: number;
+  label: { vi: string; en: string };
+  berthStatus: { vi: string; en: string };
+}
+
+/**
+ * Computes astronomical ocean tide state driven by the Moon-Sun-Earth phase angle.
+ * Syzygy (0° New Moon & 180° Full Moon) => Spring Tide (maximum tidal range).
+ * Quadrature (90° & 270° Quarter Moons) => Neap Tide (minimum tidal range).
+ */
+export function getLunarTideFromAngle(angleDeg: number): LunarTideInfo {
+  const rad = (angleDeg * Math.PI) / 180;
+  // Semi-diurnal spring-neap envelope: 1.0 at 0°/180°, 0.0 at 90°/270°
+  const strength = Number(((1 + Math.cos(2 * rad)) / 2).toFixed(3));
+  const rangeMeters = Number((1.1 + strength * 1.5).toFixed(1));
+
+  if (strength >= 0.72) {
+    return {
+      type: "spring",
+      strength,
+      rangeMeters,
+      label: { vi: "Triều cường", en: "Spring Tide" },
+      berthStatus: { vi: "Tối ưu tàu trọng tải lớn", en: "Deep-Draft Berth Optimal" },
+    };
+  }
+  if (strength <= 0.28) {
+    return {
+      type: "neap",
+      strength,
+      rangeMeters,
+      label: { vi: "Triều kém", en: "Neap Tide" },
+      berthStatus: { vi: "Mặt biển êm · ổn định", en: "Calm Low-Range Window" },
+    };
+  }
+  return {
+    type: "moderate",
+    strength,
+    rangeMeters,
+    label: { vi: "Triều trung bình", en: "Moderate Tide" },
+    berthStatus: { vi: "Điều độ cầu bến tiêu chuẩn", en: "Standard Berth Window" },
+  };
+}
+
 export interface RealTimeLunarInfo {
   ageDays: number;
   cycleFraction: number; // 0..1
@@ -67,6 +117,7 @@ export interface RealTimeLunarInfo {
   isWaxing: boolean;
   name: { vi: string; en: string };
   nearestPresetId: Exclude<HeroLunarPhaseId, "today">;
+  tide: LunarTideInfo;
   dateLabelVi: string;
   dateLabelEn: string;
 }
@@ -77,7 +128,7 @@ const SYNODIC_MONTH_DAYS = 29.530588853;
 const MS_PER_DAY = 86_400_000;
 
 /**
- * Computes real-time astronomical lunar phase for the given date (defaults to now).
+ * Computes real-time astronomical lunar phase & ocean tide for the given date (defaults to now).
  */
 export function getRealTimeLunarPhase(date: Date = new Date()): RealTimeLunarInfo {
   const daysSinceRef = (date.getTime() - REF_NEW_MOON_MS) / MS_PER_DAY;
@@ -90,6 +141,7 @@ export function getRealTimeLunarPhase(date: Date = new Date()): RealTimeLunarInf
   );
   const shadowPct = 100 - illuminationPct;
   const isWaxing = cycleFraction < 0.5;
+  const tide = getLunarTideFromAngle(angleDeg);
 
   let name: { vi: string; en: string };
   let nearestPresetId: Exclude<HeroLunarPhaseId, "today">;
@@ -133,6 +185,7 @@ export function getRealTimeLunarPhase(date: Date = new Date()): RealTimeLunarInf
     isWaxing,
     name,
     nearestPresetId,
+    tide,
     dateLabelVi: `${day}/${month}/${year}`,
     dateLabelEn: `${year}-${month}-${day}`,
   };

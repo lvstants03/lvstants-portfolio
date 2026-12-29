@@ -1,87 +1,128 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Orbit, LayoutGrid } from "lucide-react";
 import { EnterpriseCaseStudy } from "@/data/case-studies";
 import { TechChip } from "@/components/ui/chip";
+import {
+  getLunarTideFromAngle,
+  getRealTimeLunarPhase,
+  LunarTideInfo,
+} from "@/utils/lunar-phase";
 
 interface OrbitalProjectsDeckProps {
   studies: EnterpriseCaseStudy[];
   isVi: boolean;
 }
 
+function buildBlueprintTideWave(yBase: number, strength: number, width = 420): string {
+  const amp = 2 + strength * 4.5;
+  const pts: string[] = [];
+  for (let x = 0; x <= width; x += 14) {
+    const y = yBase + Math.sin((x / 84) * Math.PI * 2) * amp;
+    pts.push(`${x === 0 ? "M" : "L"} ${x} ${y.toFixed(1)}`);
+  }
+  return pts.join(" ");
+}
+
 /**
  * Bespoke lightweight SVG architectural blueprint for each flagship project.
- * Zero WebGL overhead — crisp 60fps GPU-friendly visuals in Warm Obsidian + Champagne Gold.
+ * Integrates live lunar ocean tide telemetry directly into GTOS Seaport blueprints.
  */
-function MissionVisualPreview({ id, isActive }: { id: string; isActive: boolean }) {
+function MissionVisualPreview({
+  id,
+  isActive,
+  tide,
+}: {
+  id: string;
+  isActive: boolean;
+  tide: LunarTideInfo;
+}) {
   const strokeAccent = isActive ? "#E5B85C" : "rgba(229,184,92,0.55)";
   const strokeMuted = "rgba(255,255,255,0.12)";
   const strokeFaint = "rgba(255,255,255,0.06)";
+  const tideTag = `${tide.type.toUpperCase()} +${tide.rangeMeters.toFixed(1)}m`;
 
   switch (id) {
-    case "gtos-dungquat":
+    case "gtos-dungquat": {
+      const wave1 = buildBlueprintTideWave(114, tide.strength);
+      const wave2 = buildBlueprintTideWave(119, tide.strength * 0.65);
       return (
         <svg viewBox="0 0 420 170" className="w-full h-full" fill="none" aria-hidden="true">
           {/* Subtle port blueprint grid */}
           <path d="M0 40H420 M0 85H420 M0 130H420 M70 0V170 M140 0V170 M210 0V170 M280 0V170 M350 0V170" stroke={strokeFaint} strokeWidth="1" />
+          {/* Live Lunar Ocean Tidal Waterline */}
+          <path d={wave2} stroke="rgba(125,211,252,0.22)" strokeWidth="1" />
+          <path d={wave1} stroke="rgba(125,211,252,0.5)" strokeWidth="1.25" />
           {/* Berth quay line */}
-          <line x1="20" y1="112" x2="400" y2="112" stroke={strokeAccent} strokeWidth="1.5" strokeDasharray="4 4" />
+          <line x1="20" y1="110" x2="400" y2="110" stroke={strokeAccent} strokeWidth="1.4" strokeDasharray="4 4" />
           {/* Vessel hull silhouette on 2D Berth Map */}
-          <path d="M52 84 H210 L236 98 L210 108 H52 Q40 96 52 84 Z" fill="rgba(229,184,92,0.1)" stroke={strokeAccent} strokeWidth="1.4" />
-          <rect x="74" y="89" width="28" height="12" rx="1.5" fill="rgba(229,184,92,0.28)" />
-          <rect x="108" y="89" width="28" height="12" rx="1.5" fill="rgba(229,184,92,0.18)" />
-          <rect x="142" y="89" width="28" height="12" rx="1.5" fill="rgba(229,184,92,0.28)" />
-          <rect x="176" y="89" width="18" height="12" rx="1.5" stroke={strokeAccent} strokeWidth="0.9" />
+          <path d="M52 82 H210 L236 96 L210 106 H52 Q40 94 52 82 Z" fill="rgba(229,184,92,0.1)" stroke={strokeAccent} strokeWidth="1.4" />
+          <rect x="74" y="87" width="28" height="12" rx="1.5" fill="rgba(229,184,92,0.28)" />
+          <rect x="108" y="87" width="28" height="12" rx="1.5" fill="rgba(229,184,92,0.18)" />
+          <rect x="142" y="87" width="28" height="12" rx="1.5" fill="rgba(229,184,92,0.28)" />
+          <rect x="176" y="87" width="18" height="12" rx="1.5" stroke={strokeAccent} strokeWidth="0.9" />
           {/* VT-200 Weighbridge Telemetry Box */}
           <rect x="266" y="24" width="132" height="58" rx="6" fill="#0A0A0B" stroke={strokeAccent} strokeWidth="1.1" />
           <text x="278" y="41" fill="rgba(161,161,170,0.85)" fontSize="8.5" fontFamily="var(--font-mono)">WEB SERIAL · VT-200</text>
           <text x="278" y="64" fill="#E5B85C" fontSize="17" fontWeight="700" fontFamily="var(--font-mono)">42.85 T</text>
           <circle cx="382" cy="37" r="3" fill="#34D399" />
-          {/* 3-Camera Live Nodes */}
+          {/* 3-Camera Live Nodes + Live Lunar Tide Readout */}
           {[0, 1, 2].map((cam) => {
-            const cx = 62 + cam * 74;
+            const cx = 56 + cam * 68;
             return (
               <g key={cam}>
-                <rect x={cx - 28} y="126" width="56" height="22" rx="4" fill="#0A0A0B" stroke={strokeMuted} strokeWidth="1" />
-                <circle cx={cx - 17} cy="137" r="2.2" fill="#34D399" />
-                <text x={cx - 10} y="140" fill="#E4E4E7" fontSize="8" fontFamily="var(--font-mono)">CAM-0{cam + 1}</text>
+                <rect x={cx - 26} y="130" width="52" height="22" rx="4" fill="#0A0A0B" stroke={strokeMuted} strokeWidth="1" />
+                <circle cx={cx - 16} cy="141" r="2.2" fill="#34D399" />
+                <text x={cx - 9} y="144" fill="#E4E4E7" fontSize="7.8" fontFamily="var(--font-mono)">CAM-0{cam + 1}</text>
               </g>
             );
           })}
+          <rect x="262" y="130" width="136" height="22" rx="4" fill="#0A0A0B" stroke="rgba(125,211,252,0.35)" strokeWidth="1" />
+          <circle cx="274" cy="141" r="2.3" fill="#7DD3FC" />
+          <text x="283" y="144" fill="#E5B85C" fontSize="8" fontFamily="var(--font-mono)">TIDE · {tideTag}</text>
           {/* Signal connector */}
-          <path d="M236 96 C254 96 254 54 266 54" stroke={strokeAccent} strokeWidth="1.2" strokeDasharray="3 3" />
-          <text x="24" y="34" fill="rgba(161,161,170,0.7)" fontSize="8.5" fontFamily="var(--font-mono)">BERTH 01 · SOCKET.IO LIVE</text>
+          <path d="M236 94 C254 94 254 54 266 54" stroke={strokeAccent} strokeWidth="1.2" strokeDasharray="3 3" />
+          <text x="24" y="34" fill="rgba(161,161,170,0.7)" fontSize="8.5" fontFamily="var(--font-mono)">BERTH 01 · LUNAR TIDE SYNC</text>
         </svg>
       );
+    }
 
-    case "gtos-mtip":
+    case "gtos-mtip": {
+      const mtipWave = buildBlueprintTideWave(122, tide.strength);
       return (
         <svg viewBox="0 0 420 170" className="w-full h-full" fill="none" aria-hidden="true">
           <path d="M0 36H420 M0 72H420 M0 108H420 M0 144H420 M60 0V170 M140 0V170 M220 0V170 M300 0V170 M380 0V170" stroke={strokeFaint} strokeWidth="1" />
+          {/* Live Lunar Ocean Tidal Curve beneath BA Map */}
+          <path d={mtipWave} stroke="rgba(125,211,252,0.42)" strokeWidth="1.2" />
           {/* Spatial-Temporal Axis */}
           <line x1="28" y1="24" x2="394" y2="24" stroke={strokeMuted} strokeWidth="1" />
           {["000m", "150m", "300m", "450m"].map((m, idx) => (
             <text key={m} x={32 + idx * 112} y="18" fill="rgba(161,161,170,0.75)" fontSize="8" fontFamily="var(--font-mono)">{m}</text>
           ))}
           {/* Vessel Allocation Time-Space Blocks */}
-          <rect x="44" y="42" width="136" height="44" rx="5" fill="rgba(229,184,92,0.14)" stroke={strokeAccent} strokeWidth="1.3" />
-          <text x="54" y="59" fill="#E5B85C" fontSize="9" fontWeight="600" fontFamily="var(--font-mono)">MV PACIFIC STAR</text>
-          <text x="54" y="74" fill="rgba(228,228,231,0.75)" fontSize="8" fontFamily="var(--font-mono)">042.5m — 198.0m · QC-01/02</text>
+          <rect x="44" y="40" width="136" height="42" rx="5" fill="rgba(229,184,92,0.14)" stroke={strokeAccent} strokeWidth="1.3" />
+          <text x="54" y="57" fill="#E5B85C" fontSize="9" fontWeight="600" fontFamily="var(--font-mono)">MV PACIFIC STAR</text>
+          <text x="54" y="71" fill="rgba(228,228,231,0.75)" fontSize="8" fontFamily="var(--font-mono)">042.5m — 198.0m · QC-01/02</text>
 
-          <rect x="212" y="76" width="164" height="44" rx="5" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.28)" strokeWidth="1.1" />
-          <text x="222" y="93" fill="#F4F4F5" fontSize="9" fontWeight="600" fontFamily="var(--font-mono)">MV MTIP BULKER</text>
-          <text x="222" y="108" fill="rgba(161,161,170,0.85)" fontSize="8" fontFamily="var(--font-mono)">220.0m — 395.5m · OPS→PTC</text>
+          <rect x="212" y="72" width="164" height="42" rx="5" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.28)" strokeWidth="1.1" />
+          <text x="222" y="89" fill="#F4F4F5" fontSize="9" fontWeight="600" fontFamily="var(--font-mono)">MV MTIP BULKER</text>
+          <text x="222" y="103" fill="rgba(161,161,170,0.85)" fontSize="8" fontFamily="var(--font-mono)">220.0m — 395.5m · OPS→PTC</text>
 
-          {/* Collision-free indicator + BKAV badge */}
-          <rect x="44" y="132" width="144" height="22" rx="4" fill="#0A0A0B" stroke={strokeMuted} strokeWidth="1" />
-          <circle cx="56" cy="143" r="2.5" fill="#34D399" />
-          <text x="65" y="146" fill="#E4E4E7" fontSize="8" fontFamily="var(--font-mono)">0 COLLISIONS · PDF OK</text>
+          {/* Collision-free + Live Tide Window + BKAV badge */}
+          <rect x="28" y="134" width="124" height="22" rx="4" fill="#0A0A0B" stroke={strokeMuted} strokeWidth="1" />
+          <circle cx="40" cy="145" r="2.3" fill="#34D399" />
+          <text x="48" y="148" fill="#E4E4E7" fontSize="7.8" fontFamily="var(--font-mono)">0 COLLISIONS</text>
 
-          <rect x="256" y="132" width="120" height="22" rx="4" fill="#0A0A0B" stroke={strokeAccent} strokeWidth="1" />
-          <text x="268" y="146" fill="#E5B85C" fontSize="8" fontFamily="var(--font-mono)">BKAV CMD 303 · QR</text>
+          <rect x="160" y="134" width="120" height="22" rx="4" fill="#0A0A0B" stroke="rgba(125,211,252,0.35)" strokeWidth="1" />
+          <circle cx="171" cy="145" r="2.3" fill="#7DD3FC" />
+          <text x="179" y="148" fill="#E5B85C" fontSize="7.8" fontFamily="var(--font-mono)">{tideTag}</text>
+
+          <rect x="288" y="134" width="106" height="22" rx="4" fill="#0A0A0B" stroke={strokeAccent} strokeWidth="1" />
+          <text x="298" y="148" fill="#E5B85C" fontSize="7.8" fontFamily="var(--font-mono)">BKAV 303 · QR</text>
         </svg>
       );
+    }
 
     case "smartgate-bidv":
       return (
@@ -173,8 +214,13 @@ function MissionVisualPreview({ id, isActive }: { id: string; isActive: boolean 
 export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDeckProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [deckMode, setDeckMode] = useState<"orbit" | "grid">("orbit");
+  const [todayTide, setTodayTide] = useState<LunarTideInfo>(() => getLunarTideFromAngle(52));
   const dragStartX = useRef<number | null>(null);
   const total = studies.length;
+
+  useEffect(() => {
+    setTodayTide(getRealTimeLunarPhase(new Date()).tide);
+  }, []);
 
   const goNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % total);
@@ -364,7 +410,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
                   >
                     {/* Top Live Architectural Blueprint Viewport */}
                     <div className="relative h-40 sm:h-44 bg-[#070708] border-b border-white/[0.08] overflow-hidden">
-                      <MissionVisualPreview id={study.id} isActive={isCenter} />
+                      <MissionVisualPreview id={study.id} isActive={isCenter} tide={todayTide} />
 
                       {/* Floating Mission Callsign + Metric Badge */}
                       <div className="absolute top-3 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none">
@@ -544,7 +590,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
             >
               <div>
                 <div className="relative h-36 bg-[#070708] border-b border-white/[0.08] overflow-hidden">
-                  <MissionVisualPreview id={study.id} isActive={true} />
+                  <MissionVisualPreview id={study.id} isActive={true} tide={todayTide} />
                   <div className="absolute top-3 left-3.5 right-3.5 flex items-center justify-between pointer-events-none">
                     <span className="px-2 py-0.5 rounded bg-canvas/90 border border-accent/40 text-[11px] font-mono text-accent tabular">
                       M-{study.index}

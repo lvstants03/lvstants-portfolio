@@ -26,8 +26,10 @@ import {
   HERO_LUNAR_PHASES,
   HeroLunarPhaseId,
   RealTimeLunarInfo,
+  getLunarTideFromAngle,
   getRealTimeLunarPhase,
 } from "@/utils/lunar-phase";
+import { LunarTidalWave } from "@/components/ui/lunar-tidal-wave";
 
 const HeroLunarScene = dynamic(() => import("@/components/HeroLunarScene"), {
   ssr: false,
@@ -135,6 +137,10 @@ export default function HomeView() {
 
   const activeAngleDeg =
     activePhase === "today" && todayLunar ? todayLunar.angleDeg : currentPreset.angleDeg;
+  const activeTide =
+    activePhase === "today" && todayLunar
+      ? todayLunar.tide
+      : getLunarTideFromAngle(activeAngleDeg);
   const activeIlluminationPct =
     activePhase === "today" && todayLunar
       ? todayLunar.illuminationPct
@@ -298,9 +304,9 @@ export default function HomeView() {
             </div>
           </div>
 
-          {/* CENTERPIECE: 3D WEBGL MOON WITH REAL-TIME SUN ORBIT & RETICLE */}
+          {/* CENTERPIECE: 3D WEBGL MOON WITH REAL-TIME SUN ORBIT & TIDAL RESONANCE */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center relative">
-            <div className="relative w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[430px] aspect-square">
+            <div className="relative w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[420px] aspect-square">
               {/* Precision Astronomical Azimuth Reticle */}
               <div
                 className="pointer-events-none absolute inset-4 rounded-full border border-white/[0.06]"
@@ -348,6 +354,34 @@ export default function HomeView() {
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
+              </div>
+            </div>
+
+            {/* Live Lunar-Ocean Tidal Resonance Strip (Responds dynamically to active Moon phase) */}
+            <div className="mt-5 w-full max-w-[360px] rounded-xl bg-surface-1/88 border border-white/[0.08] px-3.5 py-2.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.12em]">
+                <span className="inline-flex items-center gap-1.5 text-ink-secondary">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      activeTide.type === "spring"
+                        ? "bg-accent shadow-[0_0_8px_rgba(229,184,92,0.9)]"
+                        : activeTide.type === "neap"
+                          ? "bg-sky-400/80"
+                          : "bg-live"
+                    }`}
+                  />
+                  <span>{isVi ? activeTide.label.vi : activeTide.label.en}</span>
+                </span>
+                <span className="text-accent tabular">+{activeTide.rangeMeters.toFixed(1)}m</span>
+              </div>
+
+              <LunarTidalWave strength={activeTide.strength} className="w-full h-6" />
+
+              <div className="flex items-center justify-between text-[9.5px] font-mono text-ink-muted">
+                <span>{isVi ? "Lực hút Thủy triều · GTOS" : "Lunar Gravity · Port Tide"}</span>
+                <span className="text-ink-secondary truncate ml-2">
+                  {isVi ? activeTide.berthStatus.vi : activeTide.berthStatus.en}
+                </span>
               </div>
             </div>
 
@@ -670,6 +704,15 @@ export default function HomeView() {
                         <div className="py-2 flex justify-between gap-3">
                           <dt className="text-ink-muted">{isVi ? "Góc pha" : "Phase Angle"}</dt>
                           <dd className="text-ink-primary tabular">{todayLunar.angleDeg}°</dd>
+                        </div>
+                        <div className="py-2 flex justify-between gap-3">
+                          <dt className="text-ink-muted">
+                            {isVi ? "Thủy triều biển" : "Ocean Tide"}
+                          </dt>
+                          <dd className="text-accent tabular">
+                            {isVi ? todayLunar.tide.label.vi : todayLunar.tide.label.en} (+
+                            {todayLunar.tide.rangeMeters.toFixed(1)}m)
+                          </dd>
                         </div>
                       </dl>
                     </div>
