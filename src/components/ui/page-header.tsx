@@ -3,7 +3,9 @@
 import { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { LunarPhase, LunarPhaseIcon } from "@/components/ui/lunar-phase-icon";
 
 interface PageHeaderProps {
   index: string;
@@ -11,6 +13,7 @@ interface PageHeaderProps {
   title: ReactNode;
   accent?: ReactNode;
   description?: string;
+  phase?: LunarPhase;
   backHref?: string;
   backLabel?: string;
   meta?: ReactNode;
@@ -24,29 +27,41 @@ export function PageHeader({
   title,
   accent,
   description,
+  phase = "crescent",
   backHref,
   backLabel,
   meta,
   actions,
   className,
 }: PageHeaderProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
-    <header className={cn("pb-12 md:pb-16 border-b border-white/[0.08]", className)}>
+    <motion.header
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className={cn("pb-12 md:pb-16 border-b border-white/[0.08]", className)}
+    >
       {backHref && backLabel ? (
         <Link
           href={backHref}
-          className="inline-flex items-center gap-2 text-xs font-mono text-ink-muted hover:text-ink-primary transition-colors mb-8 group"
+          className="inline-flex items-center gap-2 text-xs font-mono text-ink-muted hover:text-accent transition-colors mb-8 group"
         >
           <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
           <span>{backLabel}</span>
         </Link>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3 mb-5">
+      <div className="flex flex-wrap items-center gap-2.5 mb-5">
+        <LunarPhaseIcon phase={phase} className="text-accent" />
         <span className="text-xs font-mono font-medium text-accent tracking-[0.16em] tabular">
           {index}
         </span>
-        <span className="h-px w-8 bg-white/[0.14]" aria-hidden="true" />
+        <span
+          className="h-px w-8 bg-gradient-to-r from-accent/70 to-white/[0.14]"
+          aria-hidden="true"
+        />
         <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
           {eyebrow.replace(/^\d+\s*\/\/\s*/, "")}
         </span>
@@ -70,6 +85,6 @@ export function PageHeader({
       ) : null}
 
       {actions ? <div className="mt-7 flex flex-wrap items-center gap-3">{actions}</div> : null}
-    </header>
+    </motion.header>
   );
 }

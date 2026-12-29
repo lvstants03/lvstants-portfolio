@@ -40,10 +40,11 @@ export default function AboutUsPage() {
   ];
 
   return (
-    <div className="min-h-screen pt-28 md:pt-36 pb-24 bg-canvas text-ink-primary">
+    <div className="min-h-screen pt-28 md:pt-36 pb-24 bg-transparent text-ink-primary">
       <div className="mx-auto max-w-6xl px-6 lg:px-8 space-y-20">
         <PageHeader
           index="01"
+          phase="crescent"
           eyebrow={isVi ? "Hồ sơ Kỹ sư" : "Engineering Dossier"}
           title={isVi ? "Kiến tạo phần mềm bền vững từ" : "Engineering resilient software with"}
           accent={isVi ? "Tư duy Hệ thống." : "Systems Thinking."}
@@ -193,30 +194,69 @@ export default function AboutUsPage() {
 
         {/* Education & 3 Disciplines */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-5 surface-panel rounded-2xl p-6 sm:p-7">
-            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted block mb-5">
-              {isVi ? "Đào tạo Chính quy" : "Formal Education"}
-            </span>
-            <div className="flex items-center gap-4 pb-6 border-b border-white/[0.08]">
-              <div className="relative w-11 h-11 shrink-0 rounded-lg overflow-hidden bg-white p-1.5 border border-white/10">
-                <Image
-                  src={aboutData.education.logo}
-                  alt="FPT University"
-                  fill
-                  sizes="44px"
-                  className="object-contain"
-                />
+          <div className="lg:col-span-5 relative overflow-hidden surface-panel bg-surface-1/92 rounded-2xl p-6 sm:p-7">
+            <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 w-2.5 h-2.5 border-t border-l border-accent/45" />
+            <span aria-hidden="true" className="pointer-events-none absolute top-3 right-3 w-2.5 h-2.5 border-t border-r border-accent/45" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 w-2.5 h-2.5 border-b border-l border-accent/45" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 w-2.5 h-2.5 border-b border-r border-accent/45" />
+
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 240 240"
+              className="pointer-events-none absolute -top-20 -right-20 w-52 h-52 text-accent/[0.1] motion-safe:animate-[spin_90s_linear_infinite]"
+              fill="none"
+            >
+              <circle cx="120" cy="120" r="102" stroke="currentColor" strokeWidth="0.9" />
+              <circle cx="120" cy="120" r="74" stroke="currentColor" strokeWidth="0.9" strokeDasharray="3 6" />
+              <circle cx="120" cy="120" r="44" stroke="currentColor" strokeWidth="0.75" />
+              <line x1="120" y1="10" x2="120" y2="230" stroke="currentColor" strokeWidth="0.6" />
+              <line x1="10" y1="120" x2="230" y2="120" stroke="currentColor" strokeWidth="0.6" />
+            </svg>
+
+            <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted pb-4 mb-5 border-b border-white/[0.07]">
+              <span className="inline-flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                <span>{isVi ? "Đào tạo Chính quy" : "Formal Education"}</span>
+              </span>
+              <span className="text-accent tabular">10.82°N · 106.63°E</span>
+            </div>
+
+            <div className="relative z-10 pb-5 border-b border-white/[0.08] space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="relative w-11 h-11 shrink-0 rounded-lg overflow-hidden bg-white p-1.5 border border-white/10">
+                  <Image
+                    src={aboutData.education.logo}
+                    alt="FPT University"
+                    fill
+                    sizes="44px"
+                    className="object-contain"
+                  />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-ink-primary">
+                    {isVi ? "Cử nhân Kỹ thuật Phần mềm" : "Bachelor of Software Engineering"}
+                  </h3>
+                  <p className="text-xs font-mono text-ink-muted mt-0.5">
+                    {aboutData.education.university}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-sm font-semibold text-ink-primary">
-                  {isVi ? "Cử nhân Kỹ thuật Phần mềm" : "Bachelor of Software Engineering"}
-                </h3>
-                <p className="text-xs font-mono text-ink-muted mt-0.5">
-                  {aboutData.education.university} · 11/2021 – 05/2026
-                </p>
+
+              <div className="pt-1">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-ink-muted mb-2">
+                  <span className="tabular">11/2021</span>
+                  <span className="text-accent">{isVi ? "Quỹ đạo Đào tạo" : "Academic Orbit"}</span>
+                  <span className="tabular text-ink-primary">05/2026</span>
+                </div>
+                <div className="relative h-1.5 w-full rounded-full bg-white/[0.06] flex items-center">
+                  <div className="h-full w-full rounded-full bg-gradient-to-r from-accent/35 via-accent/75 to-accent" />
+                  <span aria-hidden="true" className="absolute left-0 w-2 h-2 rounded-full bg-accent/60 border border-canvas" />
+                  <span aria-hidden="true" className="absolute right-0 w-2.5 h-2.5 rounded-full bg-accent shadow-[0_0_10px_rgba(229,184,92,0.8)] border border-canvas" />
+                </div>
               </div>
             </div>
-            <dl className="divide-y divide-white/[0.07] text-sm">
+
+            <dl className="relative z-10 divide-y divide-white/[0.07] text-sm">
               <div className="py-3.5 flex items-baseline justify-between gap-4">
                 <dt className="text-xs font-mono text-ink-muted">
                   {isVi ? "Tiếng Việt" : "Vietnamese"}
@@ -239,7 +279,7 @@ export default function AboutUsPage() {
           <div className="lg:col-span-7 divide-y divide-white/[0.08] border-y border-white/[0.08]">
             {disciplines.map((d) => (
               <div key={d.index} className="py-6 flex items-start gap-6">
-                <span className="text-xs font-mono text-accent tabular pt-1">{d.index}</span>
+                <span className="text-xs font-mono text-accent tabular pt-1">NODE {d.index}</span>
                 <div className="space-y-1.5">
                   <h3 className="text-base font-semibold text-ink-primary">{d.title}</h3>
                   <p className="text-sm text-ink-secondary leading-[1.7]">{d.desc}</p>

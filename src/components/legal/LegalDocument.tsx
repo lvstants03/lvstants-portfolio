@@ -42,10 +42,11 @@ export default function LegalDocument({ docKey }: LegalDocumentProps) {
   };
 
   return (
-    <div className="min-h-screen pt-28 md:pt-36 pb-24 bg-canvas text-ink-primary">
+    <div className="min-h-screen pt-28 md:pt-36 pb-24 bg-transparent text-ink-primary">
       <div className="mx-auto max-w-6xl px-6 lg:px-8 space-y-16">
         <PageHeader
           index={docKey === "privacy" ? "L1" : "L2"}
+          phase="eclipse"
           eyebrow={t(`${base}.badge`)}
           title={t(`${base}.title_lead`)}
           accent={t(`${base}.title_highlight`)}

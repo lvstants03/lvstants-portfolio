@@ -84,33 +84,49 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="min-h-screen pt-28 md:pt-36 pb-24 bg-canvas text-ink-primary">
+    <div className="min-h-screen pt-28 md:pt-36 pb-24 bg-transparent text-ink-primary">
       <div className="mx-auto max-w-6xl px-6 lg:px-8 space-y-20">
         <PageHeader
           index="06"
-          eyebrow={t(`${c}.badge`, { defaultValue: "CONTACT" })}
+          phase="full"
+          eyebrow={t(`${c}.badge`, { defaultValue: "OBSERVATORY COMMS" })}
           title={t(`${c}.title_lead`, { defaultValue: "Let's" })}
           accent={t(`${c}.title_highlight`, { defaultValue: "Connect." })}
           description={t(`${c}.description`)}
           backHref="/"
           backLabel={isVi ? "Quay lại trang chủ" : "Back to Home"}
+          meta={
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-1/90 border border-white/[0.08] text-[10px] font-mono uppercase tracking-[0.16em]">
+              <span className="w-1.5 h-1.5 rounded-full bg-live shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
+              <span className="text-live">SIGNAL OPEN</span>
+              <span className="text-white/20">·</span>
+              <span className="text-accent tabular">10.82°N · 106.63°E</span>
+            </span>
+          }
         />
 
         {/* Info Column + Form Column */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Direct Channels */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="space-y-2">
-              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted block">
-                {t(`${c}.info.heading`)}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Direct Channels — Observatory Comms Panel */}
+          <div className="lg:col-span-5 relative surface-panel bg-surface-1/92 rounded-2xl p-6 sm:p-7 space-y-7">
+            <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 w-2.5 h-2.5 border-t border-l border-accent/45" />
+            <span aria-hidden="true" className="pointer-events-none absolute top-3 right-3 w-2.5 h-2.5 border-t border-r border-accent/45" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 w-2.5 h-2.5 border-b border-l border-accent/45" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 w-2.5 h-2.5 border-b border-r border-accent/45" />
+
+            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted pb-3.5 border-b border-white/[0.07]">
+              <span className="inline-flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                <span>{t(`${c}.info.heading`)}</span>
               </span>
+              <span className="text-accent tabular">UTC+7</span>
             </div>
 
-            <dl className="border-y border-white/[0.08] divide-y divide-white/[0.08]">
+            <dl className="divide-y divide-white/[0.08]">
               {infoItems.map(({ key, icon: Icon, label, value, href, copyable }) => (
-                <div key={key} className="py-4 flex items-center justify-between gap-4">
+                <div key={key} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <Icon className="w-4 h-4 text-ink-muted shrink-0" />
+                    <Icon className="w-4 h-4 text-accent/80 shrink-0" />
                     <div className="min-w-0">
                       <dt className="text-[11px] font-mono uppercase tracking-[0.14em] text-ink-muted">
                         {label}
@@ -133,7 +149,7 @@ export default function ContactPage() {
                       onClick={() => handleCopy(key, value)}
                       aria-label={copied === key ? t(`${c}.info.copied`) : t(`${c}.info.copy`)}
                       title={copied === key ? t(`${c}.info.copied`) : t(`${c}.info.copy`)}
-                      className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.02] hover:border-white/[0.2] flex items-center justify-center text-ink-muted hover:text-ink-primary transition-colors cursor-pointer shrink-0"
+                      className="w-8 h-8 rounded-lg border border-white/[0.08] bg-canvas/70 hover:border-accent/50 flex items-center justify-center text-ink-muted hover:text-ink-primary transition-colors cursor-pointer shrink-0"
                     >
                       {copied === key ? (
                         <Check className="w-3.5 h-3.5 text-live" />
@@ -146,7 +162,7 @@ export default function ContactPage() {
               ))}
             </dl>
 
-            <div className="space-y-3">
+            <div className="pt-5 border-t border-white/[0.07] space-y-3">
               <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted block">
                 {t(`${c}.info.socials`)}
               </span>
@@ -158,7 +174,7 @@ export default function ContactPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="w-10 h-10 rounded-xl border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.07] hover:border-white/[0.2] flex items-center justify-center text-ink-secondary hover:text-ink-primary transition-colors"
+                    className="w-10 h-10 rounded-xl border border-white/[0.08] bg-canvas/70 hover:bg-white/[0.07] hover:border-accent/45 flex items-center justify-center text-ink-secondary hover:text-ink-primary transition-colors"
                   >
                     <Icon className="w-4 h-4" />
                   </a>

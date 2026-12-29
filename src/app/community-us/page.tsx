@@ -8,7 +8,7 @@ export default function CommunityUsPage() {
   const isVi = i18n.language === "vi";
 
   return (
-    <div className="min-h-screen pt-20 bg-canvas text-ink-primary">
+    <div className="min-h-screen pt-20 bg-transparent text-ink-primary">
       <ComingSoon
         title={isVi ? "Cộng đồng Kỹ thuật." : "Engineering Community."}
         description={

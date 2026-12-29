@@ -2,6 +2,7 @@ import { Be_Vietnam_Pro, IBM_Plex_Mono } from "next/font/google";
 import Footer from "../view/Footer";
 import { Metadata } from "next";
 import Header from "@/view/Header";
+import CosmicBackdrop from "@/components/CosmicBackdrop";
 import InteractiveWidgets from "@/components/InteractiveWidgets";
 import "../styles/globals.css";
 import I18nProvider from "@/config/i18/I18nProvider";
@@ -141,6 +142,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="font-sans bg-canvas text-ink-primary antialiased" suppressHydrationWarning>
+        <CosmicBackdrop />
         <div className="noise-overlay" aria-hidden="true" />
         <script
           type="application/ld+json"
@@ -148,7 +150,7 @@ export default function RootLayout({
         />
         <I18nProvider>
           <Header />
-          <main className="min-h-screen">{children}</main>
+          <main className="min-h-screen relative z-10">{children}</main>
           <InteractiveWidgets />
           <Footer />
         </I18nProvider>
