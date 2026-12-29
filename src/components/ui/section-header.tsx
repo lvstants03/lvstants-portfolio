@@ -64,7 +64,7 @@ export function SectionHeader({
             className="h-px w-8 bg-gradient-to-r from-accent/70 to-white/[0.14]"
             aria-hidden="true"
           />
-          <span className="text-[11px] text-ink-muted font-mono uppercase tracking-[0.2em]">
+          <span className="text-[11px] text-ink-muted font-sans font-medium uppercase tracking-[0.14em]">
             {badge}
           </span>
         </div>

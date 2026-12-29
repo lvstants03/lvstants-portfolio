@@ -207,7 +207,7 @@ export default function HomeView() {
       <div className="mx-auto max-w-6xl w-full px-6 lg:px-8 relative z-10 space-y-6 lg:space-y-8">
         {/* Top Observatory Eyebrow + Live "Today's Moon" Control */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-ink-muted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
             <span className="inline-flex items-center gap-1.5 text-ink-secondary">
               <MapPin className="w-3.5 h-3.5 text-accent" />
               <span>{t("home.location", { defaultValue: "Ho Chi Minh City, Vietnam" })}</span>
@@ -215,7 +215,7 @@ export default function HomeView() {
             <span className="text-white/20" aria-hidden="true">/</span>
             <span className="text-ink-primary font-medium">{homeData.name}</span>
             <span className="hidden md:inline text-white/20" aria-hidden="true">/</span>
-            <span className="hidden md:inline uppercase tracking-[0.14em]">
+            <span className="hidden md:inline font-medium uppercase tracking-[0.1em]">
               {t("home.status", { defaultValue: "Full-Stack Software Engineer" })}
             </span>
           </div>
@@ -227,7 +227,7 @@ export default function HomeView() {
               setActivePhase((prev) => (prev === "today" ? "crescent" : "today"))
             }
             aria-pressed={activePhase === "today"}
-            className={`self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[11px] font-mono uppercase tracking-[0.12em] transition-all cursor-pointer ${
+            className={`self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium transition-all cursor-pointer ${
               activePhase === "today"
                 ? "bg-accent text-canvas border-accent font-semibold shadow-[0_0_24px_rgba(229,184,92,0.35)]"
                 : "bg-surface-1/90 border-white/[0.1] text-ink-secondary hover:border-accent/50 hover:text-ink-primary"
@@ -237,7 +237,7 @@ export default function HomeView() {
             <span>{isVi ? "Pha Trăng Hôm Nay" : "Today's Moon"}</span>
             {todayLunar && (
               <span
-                className={`tabular ${
+                className={`font-mono tabular ${
                   activePhase === "today" ? "text-canvas/85" : "text-accent"
                 }`}
               >
@@ -267,7 +267,7 @@ export default function HomeView() {
             </svg>
 
             <div className="space-y-2.5 relative z-10">
-              <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-ink-muted pl-5 mb-3">
+              <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted pl-5 mb-3">
                 {isVi ? "Chu kỳ Mặt Trăng" : "Lunar Cycle"}
               </div>
               {HERO_LUNAR_PHASES.map((phase, idx) => {
@@ -304,9 +304,9 @@ export default function HomeView() {
             </div>
           </div>
 
-          {/* CENTERPIECE: 3D WEBGL MOON WITH REAL-TIME SUN ORBIT & TIDAL RESONANCE */}
+          {/* CENTERPIECE: 3D WEBGL MOON WITH REAL-TIME SUN ORBIT & RETICLE */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center relative">
-            <div className="relative w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[420px] aspect-square">
+            <div className="relative w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[430px] aspect-square">
               {/* Precision Astronomical Azimuth Reticle */}
               <div
                 className="pointer-events-none absolute inset-4 rounded-full border border-white/[0.06]"
@@ -318,18 +318,18 @@ export default function HomeView() {
               />
 
               {/* Top Floating Phase Illumination Telemetry */}
-              <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas/90 border border-white/[0.09] text-[10px] font-mono uppercase tracking-[0.14em] whitespace-nowrap">
+              <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-canvas/90 border border-white/[0.09] text-[11px] font-medium whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                 <span className="text-ink-primary">{activePhaseLabel}</span>
                 <span className="text-white/25">·</span>
-                <span className="text-accent tabular">{activeIlluminationPct}%</span>
+                <span className="font-mono text-accent tabular">{activeIlluminationPct}%</span>
               </div>
 
               {/* 3D Sculpted Moon Canvas */}
               <HeroLunarScene phaseAngleDeg={activeAngleDeg} />
 
               {/* Bottom Floating Shadow / Eclipse Readout + Prev/Next */}
-              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-canvas/92 border border-white/[0.09] text-[10px] font-mono text-ink-muted whitespace-nowrap">
+              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-canvas/92 border border-white/[0.09] text-[11px] text-ink-muted whitespace-nowrap">
                 <button
                   type="button"
                   onClick={() => stepPhase(-1)}
@@ -338,12 +338,14 @@ export default function HomeView() {
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
-                <span className="tabular">
+                <span>
                   {isVi ? "Che khuất" : "Shadow"}{" "}
-                  <strong className="text-ink-primary font-medium">{activeShadowPct}%</strong>
+                  <strong className="font-mono text-ink-primary font-medium tabular">
+                    {activeShadowPct}%
+                  </strong>
                 </span>
                 <span className="text-white/20">·</span>
-                <span className="tabular text-accent">
+                <span className="font-mono tabular text-accent">
                   {String(activeAngleDeg).padStart(3, "0")}°
                 </span>
                 <button
@@ -354,34 +356,6 @@ export default function HomeView() {
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
-              </div>
-            </div>
-
-            {/* Live Lunar-Ocean Tidal Resonance Strip (Responds dynamically to active Moon phase) */}
-            <div className="mt-5 w-full max-w-[360px] rounded-xl bg-surface-1/88 border border-white/[0.08] px-3.5 py-2.5 space-y-1.5">
-              <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.12em]">
-                <span className="inline-flex items-center gap-1.5 text-ink-secondary">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      activeTide.type === "spring"
-                        ? "bg-accent shadow-[0_0_8px_rgba(229,184,92,0.9)]"
-                        : activeTide.type === "neap"
-                          ? "bg-sky-400/80"
-                          : "bg-live"
-                    }`}
-                  />
-                  <span>{isVi ? activeTide.label.vi : activeTide.label.en}</span>
-                </span>
-                <span className="text-accent tabular">+{activeTide.rangeMeters.toFixed(1)}m</span>
-              </div>
-
-              <LunarTidalWave strength={activeTide.strength} className="w-full h-6" />
-
-              <div className="flex items-center justify-between text-[9.5px] font-mono text-ink-muted">
-                <span>{isVi ? "Lực hút Thủy triều · GTOS" : "Lunar Gravity · Port Tide"}</span>
-                <span className="text-ink-secondary truncate ml-2">
-                  {isVi ? activeTide.berthStatus.vi : activeTide.berthStatus.en}
-                </span>
               </div>
             </div>
 
@@ -736,7 +710,7 @@ export default function HomeView() {
         </div>
 
         {/* Always-Visible Primary Actions Bar (Recruiter Fast-Path) */}
-        <div className="pt-6 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-4 lg:pr-44">
+        <div className="pt-6 pb-16 sm:pb-20 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild size="lg" variant="default">
               <a
@@ -760,26 +734,52 @@ export default function HomeView() {
             </Button>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            {[
-              { href: homeData.github, label: "GitHub", icon: Github },
-              { href: homeData.linkedin, label: "LinkedIn", icon: Linkedin },
-              { href: homeData.facebook, label: "Facebook", icon: Facebook },
-              { href: `mailto:${homeData.email}`, label: "Email", icon: Mail },
-            ].map(({ href, label, icon: Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target={href.startsWith("mailto:") ? undefined : "_blank"}
-                rel={href.startsWith("mailto:") ? undefined : "noreferrer"}
-                aria-label={label}
-                className="w-10 h-10 rounded-xl border border-white/[0.08] bg-surface-1/90 hover:bg-white/[0.06] hover:border-accent/45 flex items-center justify-center text-ink-secondary hover:text-ink-primary transition-colors"
-              >
-                <Icon className="w-4 h-4" />
-              </a>
-            ))}
+          <div className="flex flex-wrap items-center gap-4">
+            {/* Borderless Ocean Tide Indicator synced with active Moon phase */}
+            <div className="inline-flex items-center gap-2 text-xs text-ink-secondary">
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  activeTide.type === "spring"
+                    ? "bg-accent shadow-[0_0_8px_rgba(229,184,92,0.9)]"
+                    : activeTide.type === "neap"
+                      ? "bg-sky-400/80"
+                      : "bg-live"
+                }`}
+              />
+              <span className="font-medium text-ink-primary">
+                {isVi ? activeTide.label.vi : activeTide.label.en}
+              </span>
+              <span className="font-mono text-accent tabular">
+                +{activeTide.rangeMeters.toFixed(1)}m
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {[
+                { href: homeData.github, label: "GitHub", icon: Github },
+                { href: homeData.linkedin, label: "LinkedIn", icon: Linkedin },
+                { href: homeData.facebook, label: "Facebook", icon: Facebook },
+                { href: `mailto:${homeData.email}`, label: "Email", icon: Mail },
+              ].map(({ href, label, icon: Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith("mailto:") ? undefined : "_blank"}
+                  rel={href.startsWith("mailto:") ? undefined : "noreferrer"}
+                  aria-label={label}
+                  className="w-10 h-10 rounded-xl border border-white/[0.08] bg-surface-1/90 hover:bg-white/[0.06] hover:border-accent/45 flex items-center justify-center text-ink-secondary hover:text-ink-primary transition-colors"
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
+      </div>
+
+      {/* Full-Bleed Ocean Tidal Waves across entire bottom edge of Hero */}
+      <div className="pointer-events-none absolute bottom-0 inset-x-0 z-0 w-full">
+        <LunarTidalWave strength={activeTide.strength} className="w-full h-24 sm:h-28" />
       </div>
     </div>
   );

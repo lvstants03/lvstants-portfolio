@@ -46,7 +46,7 @@ export function PageHeader({
       {backHref && backLabel ? (
         <Link
           href={backHref}
-          className="inline-flex items-center gap-2 text-xs font-mono text-ink-muted hover:text-accent transition-colors mb-8 group"
+          className="inline-flex items-center gap-2 text-xs font-medium text-ink-muted hover:text-accent transition-colors mb-8 group"
         >
           <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
           <span>{backLabel}</span>
@@ -55,14 +55,14 @@ export function PageHeader({
 
       <div className="flex flex-wrap items-center gap-2.5 mb-5">
         <LunarPhaseIcon phase={phase} className="text-accent" />
-        <span className="text-xs font-mono font-medium text-accent tracking-[0.16em] tabular">
+        <span className="text-xs font-mono font-medium text-accent tracking-[0.14em] tabular">
           {index}
         </span>
         <span
           className="h-px w-8 bg-gradient-to-r from-accent/70 to-white/[0.14]"
           aria-hidden="true"
         />
-        <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
+        <span className="text-[11px] font-sans font-medium uppercase tracking-[0.14em] text-ink-muted">
           {eyebrow.replace(/^\d+\s*\/\/\s*/, "")}
         </span>
         {meta ? <div className="ml-auto">{meta}</div> : null}

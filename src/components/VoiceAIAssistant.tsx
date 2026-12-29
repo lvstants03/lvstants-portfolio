@@ -448,7 +448,7 @@ export default function VoiceAIAssistant() {
                 <span className="text-ink-secondary leading-relaxed">{aiSpeech}</span>
               </div>
             ) : state === "THINKING" ? (
-              <div className="text-ink-muted italic text-[11px]">
+              <div className="text-ink-muted text-[11px]">
                 {isVi ? "Đang xử lý yêu cầu..." : "Processing..."}
               </div>
             ) : null}

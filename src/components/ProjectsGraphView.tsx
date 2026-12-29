@@ -20,6 +20,14 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { GitHubRepo } from "@/app/api/github/route";
+import {
+  createSunTextures,
+  createOceanPlanetTextures,
+  createGasGiantTextures,
+  createDesertPlanetTextures,
+  createObsidianPlanetTextures,
+  createCrateredMoonTextures,
+} from "@/utils/solar-system-textures";
 
 interface ProjectsGraphViewProps {
   repos: GitHubRepo[];
@@ -344,13 +352,13 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
     const radialDir = pos.clone().normalize();
     if (radialDir.lengthSq() < 0.001) radialDir.set(0, 0, 1);
 
-    const distance = node.type === "category" ? 16 : 13.5;
+    const distance = node.type === "category" ? 10.5 : 8.8;
     const desiredCam = pos
       .clone()
       .addScaledVector(radialDir, distance)
-      .add(new THREE.Vector3(0, 4.6, 0));
+      .add(new THREE.Vector3(0, 3.2, 0));
 
-    flyTargetLookRef.current = pos.clone().multiplyScalar(0.55);
+    flyTargetLookRef.current = pos.clone().multiplyScalar(0.72);
     flyTargetCamRef.current = desiredCam;
   }, []);
 
@@ -419,7 +427,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.12;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
@@ -433,10 +441,10 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
-    controls.minDistance = 11;
-    controls.maxDistance = 58;
+    controls.minDistance = 7;
+    controls.maxDistance = 56;
     controls.autoRotate = autoRotateRef.current;
-    controls.autoRotateSpeed = 0.45;
+    controls.autoRotateSpeed = 0.42;
     controls.target.copy(DEFAULT_TARGET);
     controlsRef.current = controls;
 
@@ -447,24 +455,29 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
     };
     controls.addEventListener("start", onControlStart);
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xd4d4d8, 0.55);
+    // Authentic Solar System Lighting: Sun PointLight at origin + subtle cosmic fill
+    const ambientLight = new THREE.AmbientLight(0xd4d4d8, 0.36);
     scene.add(ambientLight);
 
-    const coreLight = new THREE.PointLight(0xe5b85c, 4.2, 65, 1.5);
-    coreLight.position.set(0, 0, 0);
-    scene.add(coreLight);
+    const sunLight = new THREE.PointLight(0xfff1cc, 6.2, 85, 1.15);
+    sunLight.position.set(0, 0, 0);
+    scene.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.9);
-    rimLight.position.set(18, 24, 16);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+    rimLight.position.set(18, 22, 16);
     scene.add(rimLight);
 
-    const backLight = new THREE.DirectionalLight(0xe5b85c, 0.45);
+    const backLight = new THREE.DirectionalLight(0xe5b85c, 0.32);
     backLight.position.set(-20, -14, -18);
     scene.add(backLight);
 
-    // Texture cache for cleanup
+    // Texture tracking for clean WebGL disposal
     const textureCache = new Map<string, THREE.CanvasTexture>();
+    const disposableTextures: THREE.Texture[] = [];
+    const registerTex = (tex?: THREE.CanvasTexture) => {
+      if (tex) disposableTextures.push(tex);
+      return tex;
+    };
     const getGlow = (hex: string) => {
       if (!textureCache.has(hex)) {
         textureCache.set(hex, createGlowTexture(hex));
@@ -509,81 +522,76 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
     const starfield = new THREE.Points(starGeo, starMat);
     scene.add(starfield);
 
-    // 2. Core Star ("LVSTANTS") + Gyroscope Rings
+    // 2. Central Star — The Sun ("LVSTANTS") with Photosphere Plasma + Solar Corona
     const coreGroup = new THREE.Group();
     scene.add(coreGroup);
 
-    const coreSphereGeo = new THREE.SphereGeometry(1.65, 36, 36);
-    const coreSphereMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color("#E5B85C"),
-      emissive: new THREE.Color("#B98732"),
-      emissiveIntensity: 0.9,
-      metalness: 0.45,
-      roughness: 0.25,
+    const sunTex = createSunTextures();
+    registerTex(sunTex.map);
+
+    const coreSphereGeo = new THREE.SphereGeometry(1.92, 48, 48);
+    const coreSphereMat = new THREE.MeshBasicMaterial({
+      map: sunTex.map,
     });
     const coreMesh = new THREE.Mesh(coreSphereGeo, coreSphereMat);
     coreMesh.userData = { nodeId: "root" };
     coreGroup.add(coreMesh);
 
-    const coreWireGeo = new THREE.IcosahedronGeometry(2.15, 1);
-    const coreWireMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color("#F7DFA4"),
-      wireframe: true,
-      transparent: true,
-      opacity: 0.22,
-    });
-    const coreWire = new THREE.Mesh(coreWireGeo, coreWireMat);
-    coreGroup.add(coreWire);
-
-    const gyro1Geo = new THREE.TorusGeometry(2.95, 0.03, 12, 96);
-    const gyro1Mat = new THREE.MeshBasicMaterial({
+    // Delicate equatorial heliosphere guide ring
+    const helioRingGeo = new THREE.TorusGeometry(2.75, 0.015, 10, 96);
+    const helioRingMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color("#E5B85C"),
-      transparent: true,
-      opacity: 0.55,
-    });
-    const gyro1 = new THREE.Mesh(gyro1Geo, gyro1Mat);
-    gyro1.rotation.set(Math.PI / 3, 0.2, 0);
-    coreGroup.add(gyro1);
-
-    const gyro2Geo = new THREE.TorusGeometry(3.65, 0.02, 12, 96);
-    const gyro2Mat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color("#F7DFA4"),
       transparent: true,
       opacity: 0.28,
     });
-    const gyro2 = new THREE.Mesh(gyro2Geo, gyro2Mat);
-    gyro2.rotation.set(-Math.PI / 2.6, 0.5, 0.3);
-    coreGroup.add(gyro2);
+    const helioRing = new THREE.Mesh(helioRingGeo, helioRingMat);
+    helioRing.rotation.set(Math.PI / 2.25, 0.14, 0);
+    coreGroup.add(helioRing);
+
+    // Multi-layer Solar Corona Halo (hot inner core + warm outer bloom)
+    const innerCoronaMat = new THREE.SpriteMaterial({
+      map: getGlow("#FFF3C4"),
+      transparent: true,
+      opacity: 0.65,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const innerCorona = new THREE.Sprite(innerCoronaMat);
+    innerCorona.scale.set(7.6, 7.6, 1);
+    coreGroup.add(innerCorona);
 
     const coreGlowMat = new THREE.SpriteMaterial({
       map: getGlow("#E5B85C"),
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const coreGlow = new THREE.Sprite(coreGlowMat);
-    coreGlow.scale.set(11.5, 11.5, 1);
+    coreGlow.scale.set(13.5, 13.5, 1);
     coreGroup.add(coreGlow);
 
-    // 3. Inclined Orbital Rings (Main & Sub-orbits)
+    // 3. Inclined Orbital Paths (Main Planetary Orbits & Lunar Sub-Orbits)
     planetTilts.forEach((tInfo) => {
-      const mainOrbit = createOrbitRing(tInfo.radius, tInfo.color, 0.14);
+      const mainOrbit = createOrbitRing(tInfo.radius, tInfo.color, 0.16);
       mainOrbit.rotation.set(tInfo.tiltX, 0, tInfo.tiltZ);
       scene.add(mainOrbit);
 
-      const subOrbit = createOrbitRing(tInfo.subRadius, tInfo.color, 0.11, 72);
+      const subOrbit = createOrbitRing(tInfo.subRadius, tInfo.color, 0.12, 72);
       subOrbit.position.copy(tInfo.center);
       subOrbit.rotation.set(tInfo.subTiltX, 0, tInfo.subTiltZ);
       scene.add(subOrbit);
     });
 
-    // 4. Interactive Planet & Satellite Meshes
+    // 4. Interactive Textured Planets & Cratered Moons
     const interactiveMeshes: THREE.Object3D[] = [coreMesh];
+    const spinningBodies: Array<{ mesh: THREE.Object3D; speed: number }> = [
+      { mesh: coreMesh, speed: 0.12 },
+    ];
     const nodeMeshMap = new Map<
       string,
       {
-        mesh: THREE.Mesh;
+        mesh: THREE.Object3D;
         glow: THREE.Sprite;
         data: CelestialNodeData;
         baseScale: number;
@@ -596,74 +604,136 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
       baseScale: 1,
     });
 
-    const planetSphereGeo = new THREE.SphereGeometry(0.88, 28, 28);
-    const planetRingGeo = new THREE.TorusGeometry(1.38, 0.02, 8, 64);
-    const satSphereGeo = new THREE.SphereGeometry(0.42, 24, 24);
+    const satSphereGeo = new THREE.SphereGeometry(0.46, 28, 28);
 
-    nodes.forEach((node) => {
+    nodes.forEach((node, nIdx) => {
       if (node.type === "root") return;
 
       if (node.type === "category") {
-        const mat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color(node.color),
-          emissive: new THREE.Color(node.color),
-          emissiveIntensity: 0.45,
-          metalness: 0.35,
-          roughness: 0.3,
-        });
-        const mesh = new THREE.Mesh(planetSphereGeo, mat);
-        mesh.position.copy(node.position);
-        mesh.userData = { nodeId: node.id };
-        scene.add(mesh);
-        interactiveMeshes.push(mesh);
+        // Distinct planetary anatomy per programming language
+        const planetGroup = new THREE.Group();
+        planetGroup.position.copy(node.position);
+        scene.add(planetGroup);
 
-        const ringMat = new THREE.MeshBasicMaterial({
-          color: new THREE.Color(node.color),
-          transparent: true,
-          opacity: 0.42,
+        let texSet;
+        let radius = 1.05;
+        let axialTiltZ = 0.22;
+
+        if (node.name === "TypeScript") {
+          // Oceanic Earth-like planet with continents & drifting clouds
+          texSet = createOceanPlanetTextures();
+          radius = 1.12;
+          axialTiltZ = 0.38;
+        } else if (node.name === "Python") {
+          // Saturn-like Ringed Gas Giant with banded atmosphere & Cassini ring
+          texSet = createGasGiantTextures();
+          radius = 1.18;
+          axialTiltZ = 0.44;
+        } else if (node.name === "JavaScript") {
+          // Amber Mars-like Desert planet with canyons & craters
+          texSet = createDesertPlanetTextures();
+          radius = 1.04;
+          axialTiltZ = 0.28;
+        } else {
+          texSet = createObsidianPlanetTextures();
+          radius = 0.98;
+          axialTiltZ = 0.18;
+        }
+
+        registerTex(texSet.map);
+        registerTex(texSet.bumpMap);
+        registerTex(texSet.cloudMap);
+        registerTex(texSet.ringMap);
+
+        const pGeo = new THREE.SphereGeometry(radius, 40, 40);
+        const pMat = new THREE.MeshStandardMaterial({
+          map: texSet.map,
+          bumpMap: texSet.bumpMap,
+          bumpScale: 0.06,
+          roughness: node.name === "TypeScript" ? 0.62 : 0.82,
+          metalness: 0.08,
         });
-        const ring = new THREE.Mesh(planetRingGeo, ringMat);
-        ring.position.copy(node.position);
-        ring.rotation.set(Math.PI / 2.4, 0.3, 0.2);
-        scene.add(ring);
+        const planetMesh = new THREE.Mesh(pGeo, pMat);
+        planetMesh.rotation.z = axialTiltZ;
+        planetMesh.userData = { nodeId: node.id };
+        planetGroup.add(planetMesh);
+        interactiveMeshes.push(planetMesh);
+        spinningBodies.push({ mesh: planetMesh, speed: 0.24 + (nIdx % 3) * 0.06 });
+
+        // Independent Cloud Layer for Oceanic Earth-like planet (TypeScript)
+        if (texSet.cloudMap) {
+          const cloudGeo = new THREE.SphereGeometry(radius * 1.032, 36, 36);
+          const cloudMat = new THREE.MeshStandardMaterial({
+            map: texSet.cloudMap,
+            transparent: true,
+            opacity: 0.82,
+            depthWrite: false,
+            roughness: 0.95,
+          });
+          const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
+          cloudMesh.rotation.z = axialTiltZ;
+          planetGroup.add(cloudMesh);
+          spinningBodies.push({ mesh: cloudMesh, speed: 0.34 });
+        }
+
+        // Textured Planetary Ring with Cassini Division for Gas Giant (Python)
+        if (texSet.ringMap) {
+          const ringPlaneGeo = new THREE.PlaneGeometry(radius * 4.2, radius * 4.2);
+          const ringPlaneMat = new THREE.MeshBasicMaterial({
+            map: texSet.ringMap,
+            transparent: true,
+            opacity: 0.92,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          });
+          const ringDisc = new THREE.Mesh(ringPlaneGeo, ringPlaneMat);
+          ringDisc.rotation.set(Math.PI / 2 - 0.36, 0.16, 0.28);
+          planetGroup.add(ringDisc);
+        }
 
         const glowMat = new THREE.SpriteMaterial({
           map: getGlow(node.color),
           transparent: true,
-          opacity: 0.4,
+          opacity: 0.34,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
         const glow = new THREE.Sprite(glowMat);
         glow.position.copy(node.position);
-        glow.scale.set(5.2, 5.2, 1);
+        glow.scale.set(5.4, 5.4, 1);
         scene.add(glow);
 
-        nodeMeshMap.set(node.id, { mesh, glow, data: node, baseScale: 1 });
+        nodeMeshMap.set(node.id, { mesh: planetGroup, glow, data: node, baseScale: 1 });
       } else if (node.type === "project") {
+        // Cratered Lunar Satellite for each GitHub Repository
+        const moonTex = createCrateredMoonTextures(node.color, 900 + nIdx * 137);
+        registerTex(moonTex.map);
+        registerTex(moonTex.bumpMap);
+
         const mat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color(node.color),
-          emissive: new THREE.Color(node.color),
-          emissiveIntensity: 0.38,
-          metalness: 0.25,
-          roughness: 0.35,
+          map: moonTex.map,
+          bumpMap: moonTex.bumpMap,
+          bumpScale: 0.055,
+          roughness: 0.88,
+          metalness: 0.1,
         });
         const mesh = new THREE.Mesh(satSphereGeo, mat);
         mesh.position.copy(node.position);
         mesh.userData = { nodeId: node.id };
         scene.add(mesh);
         interactiveMeshes.push(mesh);
+        spinningBodies.push({ mesh, speed: 0.18 + (nIdx % 4) * 0.05 });
 
         const glowMat = new THREE.SpriteMaterial({
           map: getGlow(node.color),
           transparent: true,
-          opacity: 0.3,
+          opacity: 0.22,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
         const glow = new THREE.Sprite(glowMat);
         glow.position.copy(node.position);
-        glow.scale.set(2.4, 2.4, 1);
+        glow.scale.set(2.3, 2.3, 1);
         scene.add(glow);
 
         nodeMeshMap.set(node.id, { mesh, glow, data: node, baseScale: 1 });
@@ -803,12 +873,12 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      // Core gyroscope & starfield gentle motion
-      starfield.rotation.y += dt * 0.014;
-      coreWire.rotation.y -= dt * 0.16;
-      coreWire.rotation.x += dt * 0.08;
-      gyro1.rotation.z += dt * 0.25;
-      gyro2.rotation.x -= dt * 0.18;
+      // Gentle axial rotation for Sun, planets, clouds, and moons
+      starfield.rotation.y += dt * 0.012;
+      helioRing.rotation.z += dt * 0.08;
+      for (const body of spinningBodies) {
+        body.mesh.rotation.y += dt * body.speed;
+      }
 
       // Smooth Camera Fly-To
       if (flyTargetCamRef.current && flyTargetLookRef.current) {
@@ -980,6 +1050,7 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
         }
       });
       textureCache.forEach((tex) => tex.dispose());
+      disposableTextures.forEach((tex) => tex.dispose());
       renderer.dispose();
     };
   }, [nodes, edges, planetTilts, handleSelectNode]);
@@ -988,8 +1059,8 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
 
   return (
     <div className="surface-panel rounded-2xl overflow-hidden select-none flex flex-col lg:flex-row">
-      {/* Left: 3D WebGL Celestial Orbital Stage */}
-      <div className="relative flex-1 min-h-[480px] lg:h-[600px] bg-[#060608] overflow-hidden">
+      {/* Left: 3D WebGL Solar System Stage */}
+      <div className="relative flex-1 min-h-[480px] lg:h-[620px] bg-[#060608] overflow-hidden">
         {/* Subtle Cosmic Vignette */}
         <div
           className="pointer-events-none absolute inset-0 z-[1]"
@@ -1000,18 +1071,49 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
           aria-hidden="true"
         />
 
-        {/* Top-Left HUD Badge */}
-        <div className="hidden sm:flex absolute top-4 left-4 z-20 items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-1/85 border border-white/[0.08] text-[11px] font-mono text-ink-secondary backdrop-blur-md">
+        {/* Top-Left HUD Badge (Crisp Be Vietnam Pro — No AI mono Vietnamese) */}
+        <div className="hidden sm:flex absolute top-4 left-4 z-20 items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-1/90 border border-white/[0.08] text-xs font-medium text-ink-secondary">
           <Orbit className="w-3.5 h-3.5 text-accent shrink-0" />
           <span>
             {isVi
-              ? "Vũ trụ 3D · Kéo xoay 360° · Nhấp Node để bay tới"
-              : "3D Universe · Drag to orbit 360° · Click node to focus"}
+              ? "Hệ Mặt Trời 3D · Kéo xoay 360° · Nhấp thiên thể để bay tới"
+              : "3D Solar System · Drag to orbit 360° · Click any body to focus"}
+          </span>
+        </div>
+
+        {/* Bottom-Left Pure Geometric SVG Celestial Legend (ZERO emojis) */}
+        <div className="hidden sm:flex absolute bottom-4 left-4 z-20 items-center gap-4 px-3.5 py-2 rounded-lg bg-surface-1/90 border border-white/[0.08] text-[11px] font-medium text-ink-secondary">
+          <span className="inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="4.5" fill="#E5B85C" />
+              <circle cx="8" cy="8" r="6.8" stroke="#E5B85C" strokeWidth="0.9" strokeOpacity="0.45" />
+            </svg>
+            <span className="text-ink-primary">{isVi ? "Mặt Trời" : "Sun"}</span>
+            <span className="text-ink-muted">(LVSTANTS)</span>
+          </span>
+          <span className="w-px h-3 bg-white/[0.1]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 18 16" className="w-4 h-3.5 shrink-0" fill="none" aria-hidden="true">
+              <circle cx="9" cy="8" r="4" fill="#6EE7B7" fillOpacity="0.85" />
+              <ellipse cx="9" cy="8" rx="7.6" ry="2.4" transform="rotate(-18 9 8)" stroke="#E5B85C" strokeWidth="1" />
+            </svg>
+            <span className="text-ink-primary">{isVi ? "Hành tinh" : "Planets"}</span>
+            <span className="text-ink-muted">{isVi ? "(Ngôn ngữ)" : "(Languages)"}</span>
+          </span>
+          <span className="w-px h-3 bg-white/[0.1]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="4.2" fill="#7DD3FC" fillOpacity="0.8" />
+              <circle cx="6.7" cy="6.8" r="1.1" fill="#0A0A0B" fillOpacity="0.55" />
+              <circle cx="9.6" cy="9.2" r="0.8" fill="#0A0A0B" fillOpacity="0.5" />
+            </svg>
+            <span className="text-ink-primary">{isVi ? "Vệ tinh" : "Moons"}</span>
+            <span className="text-ink-muted">{isVi ? "(Kho mã nguồn)" : "(Repos)"}</span>
           </span>
         </div>
 
         {/* Top-Right Camera Controls */}
-        <div className="absolute top-4 right-4 z-20 flex items-center gap-1 p-1 rounded-lg bg-surface-1/85 border border-white/[0.08] backdrop-blur-md">
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-1 p-1 rounded-lg bg-surface-1/90 border border-white/[0.08]">
           <button
             type="button"
             onClick={() => setAutoRotate((prev) => !prev)}
@@ -1166,9 +1268,9 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
               {/* Header */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-ink-muted">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
                     <Layers className="w-3.5 h-3.5 text-accent" />
-                    <span>{isVi ? "Chi tiết Node" : "Inspector"}</span>
+                    <span>{isVi ? "Chi tiết Thiên thể" : "Celestial Inspector"}</span>
                   </span>
                   <span
                     className={`px-2.5 py-0.5 text-[11px] font-mono rounded-md border ${activePalette.badge}`}

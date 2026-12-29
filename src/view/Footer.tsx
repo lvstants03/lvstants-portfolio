@@ -24,7 +24,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative z-10 bg-canvas/95 border-t border-white/[0.08] pt-24 md:pt-28 pb-24 text-ink-primary overflow-hidden">
+    <footer className="relative z-10 bg-canvas/95 border-t border-white/[0.08] pt-24 md:pt-28 pb-32 sm:pb-36 text-ink-primary overflow-hidden">
       {/* Lunar Limb Horizon Arc SVG */}
       <svg
         aria-hidden="true"
@@ -57,24 +57,14 @@ export default function Footer() {
         />
       </svg>
 
-      {/* Subtle Ocean Tidal Wave resting along the bottom of the Lunar Horizon */}
-      <div className="pointer-events-none absolute top-24 sm:top-28 inset-x-0 opacity-45">
-        <div className="mx-auto max-w-6xl px-6 lg:px-8">
-          <LunarTidalWave
-            strength={todayLunar ? todayLunar.tide.strength : 0.45}
-            className="w-full h-5"
-          />
-        </div>
-      </div>
-
       <div className="mx-auto max-w-6xl px-6 lg:px-8 relative z-10">
         {/* Monumental Observatory CTA */}
         <div className="pb-16 md:pb-20 border-b border-white/[0.08] flex flex-col lg:flex-row lg:items-end justify-between gap-10">
           <div className="max-w-2xl space-y-5">
-            <div className="inline-flex flex-wrap items-center gap-3 text-xs font-mono text-ink-muted">
+            <div className="inline-flex flex-wrap items-center gap-3 text-xs font-medium text-ink-muted">
               <span className="w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(229,184,92,0.85)]" />
               <span className="h-px w-6 bg-accent/70" aria-hidden="true" />
-              <span className="uppercase tracking-[0.18em]">
+              <span className="uppercase tracking-[0.14em]">
                 {isVi ? "Đài Quan Sát · Hợp tác & Trao đổi" : "Observatory · Collaboration & Inquiries"}
               </span>
             </div>
@@ -137,25 +127,28 @@ export default function Footer() {
             </p>
 
             {/* Coordinates + Live Lunar Ephemeris & Ocean Tide Strip */}
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xs text-ink-muted font-mono">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-accent" />
                 <span>{t("home.location", { defaultValue: homeData.location })}</span>
               </span>
               <span className="text-white/20" aria-hidden="true">·</span>
-              <span className="text-accent tabular">10.82°N · 106.63°E</span>
+              <span className="font-mono text-accent tabular">10.82°N · 106.63°E</span>
               {todayLunar && (
                 <>
                   <span className="text-white/20" aria-hidden="true">·</span>
-                  <span className="text-ink-secondary tabular">
-                    {isVi ? todayLunar.name.vi : todayLunar.name.en} ({todayLunar.illuminationPct}%)
+                  <span className="text-ink-secondary">
+                    {isVi ? todayLunar.name.vi : todayLunar.name.en}{" "}
+                    <span className="font-mono tabular">({todayLunar.illuminationPct}%)</span>
                   </span>
                   <span className="text-white/20" aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1.5 text-sky-300/90 tabular">
+                  <span className="inline-flex items-center gap-1.5 text-sky-300/90">
                     <span className="w-1.5 h-1.5 rounded-full bg-sky-300/80" />
                     <span>
-                      {isVi ? todayLunar.tide.label.vi : todayLunar.tide.label.en} (+
-                      {todayLunar.tide.rangeMeters.toFixed(1)}m)
+                      {isVi ? todayLunar.tide.label.vi : todayLunar.tide.label.en}{" "}
+                      <span className="font-mono tabular">
+                        (+{todayLunar.tide.rangeMeters.toFixed(1)}m)
+                      </span>
                     </span>
                   </span>
                 </>
@@ -186,7 +179,7 @@ export default function Footer() {
           {/* Navigation Columns */}
           <div className="md:col-span-6 grid grid-cols-2 gap-8 sm:gap-12">
             <div>
-              <h3 className="text-[11px] font-mono uppercase tracking-[0.18em] text-ink-muted mb-5">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted mb-5">
                 {t(`${f}.sitemap`, { defaultValue: "Navigation" })}
               </h3>
               <ul className="space-y-3 text-sm">
@@ -218,7 +211,7 @@ export default function Footer() {
             </div>
 
             <div>
-              <h3 className="text-[11px] font-mono uppercase tracking-[0.18em] text-ink-muted mb-5">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted mb-5">
                 {t(`${f}.legal`, { defaultValue: "Legal & System" })}
               </h3>
               <ul className="space-y-3 text-sm">
@@ -251,25 +244,33 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Copyright Strip (padded right on desktop to clear fixed Sensory Controls dock) */}
-        <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-ink-muted lg:pr-56">
-          <p suppressHydrationWarning className="font-mono text-[11px] tracking-wide">
-            © {new Date().getFullYear()} {isVi ? "LÝ VĂN MỸ" : "LY VAN MY"}.{" "}
-            {t(`${f}.all_rights`, { defaultValue: "ALL RIGHTS RESERVED." })}
+        {/* Bottom Copyright Strip — Aligned flush with right container edge, safely above fixed Sensory Controls via pb-32 */}
+        <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-ink-muted">
+          <p suppressHydrationWarning className="text-xs tracking-wide">
+            © {new Date().getFullYear()} {isVi ? "Lý Văn Mỹ" : "Ly Van My"}.{" "}
+            {t(`${f}.all_rights`, { defaultValue: "All rights reserved." })}
           </p>
 
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-2 text-xs font-mono text-ink-secondary hover:text-accent transition-colors cursor-pointer group"
+            className="inline-flex items-center gap-2.5 text-xs font-medium text-ink-secondary hover:text-accent transition-colors cursor-pointer group"
             aria-label="Back to top"
           >
             <span>{isVi ? "Lên đầu trang" : "Back to top"}</span>
-            <span className="w-7 h-7 rounded-lg border border-white/[0.1] group-hover:border-accent/55 flex items-center justify-center transition-colors">
+            <span className="w-8 h-8 rounded-lg border border-white/[0.12] bg-surface-1/85 group-hover:border-accent/55 flex items-center justify-center transition-colors">
               <ArrowUp className="w-3.5 h-3.5 group-hover:-translate-y-0.5 transition-transform" />
             </span>
           </button>
         </div>
+      </div>
+
+      {/* Full-Bleed Ocean Tidal Waves along the very bottom edge of the Footer */}
+      <div className="pointer-events-none absolute bottom-0 inset-x-0 z-0 w-full opacity-90">
+        <LunarTidalWave
+          strength={todayLunar ? todayLunar.tide.strength : 0.45}
+          className="w-full h-24 sm:h-28"
+        />
       </div>
     </footer>
   );
