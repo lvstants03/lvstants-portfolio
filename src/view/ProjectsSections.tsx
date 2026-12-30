@@ -13,7 +13,7 @@ import { enterpriseCaseStudies } from "@/data/case-studies";
 const ProjectsGraphView = dynamic(() => import("@/components/ProjectsGraphView"), {
   ssr: false,
   loading: () => (
-    <div className="surface-panel rounded-2xl h-[480px] lg:h-[600px] flex items-center justify-center text-xs font-mono text-ink-muted">
+    <div className="surface-panel rounded-2xl h-[480px] lg:h-[600px] flex items-center justify-center text-xs font-sans text-ink-muted">
       Initializing 3D Celestial Universe...
     </div>
   ),
@@ -75,7 +75,7 @@ export default function ProjectSections() {
         <div>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div className="space-y-3">
-              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted block">
+              <span className="text-[11px] font-sans font-medium uppercase tracking-[0.16em] text-ink-muted block">
                 {isVi ? "Kho Mã Nguồn Mở · Đồng bộ GitHub" : "Open-Source Archive · Live GitHub"}
               </span>
 
@@ -95,14 +95,14 @@ export default function ProjectSections() {
                       key={filter}
                       type="button"
                       onClick={() => startTransition(() => setActiveFilter(filter))}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors duration-200 inline-flex items-center gap-2 cursor-pointer border ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-sans transition-colors duration-200 inline-flex items-center gap-2 cursor-pointer border ${
                         isActive
                           ? "bg-white/[0.1] border-white/[0.18] text-ink-primary font-medium"
                           : "bg-transparent border-white/[0.07] text-ink-muted hover:text-ink-primary hover:border-white/[0.14]"
                       }`}
                     >
                       <span>{label}</span>
-                      <span className="text-[10px] text-ink-muted tabular">{count}</span>
+                      <span className="text-[10px] font-mono text-ink-muted tabular">{count}</span>
                     </button>
                   );
                 })}
@@ -114,7 +114,7 @@ export default function ProjectSections() {
               <button
                 type="button"
                 onClick={() => setViewMode("graph")}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-mono transition-colors flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-sans transition-colors flex items-center gap-1.5 cursor-pointer ${
                   viewMode === "graph"
                     ? "bg-white/[0.1] text-ink-primary font-medium"
                     : "text-ink-muted hover:text-ink-primary"
@@ -126,7 +126,7 @@ export default function ProjectSections() {
               <button
                 type="button"
                 onClick={() => setViewMode("table")}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-mono transition-colors flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-sans transition-colors flex items-center gap-1.5 cursor-pointer ${
                   viewMode === "table"
                     ? "bg-white/[0.1] text-ink-primary font-medium"
                     : "text-ink-muted hover:text-ink-primary"

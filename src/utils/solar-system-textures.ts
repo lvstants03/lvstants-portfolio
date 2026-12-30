@@ -1,538 +1,883 @@
 import * as THREE from "three";
+import {
+  createNoisePermutation,
+  createSeededRandom,
+  fbm3,
+  latLonToUnitSphere,
+  ridgedFbm3,
+  vnoise3,
+  type MoonArchetypeId,
+  type PlanetArchetypeId,
+} from "./solar-system-kinematics";
 
 export interface PlanetaryTextureSet {
-  map: THREE.CanvasTexture;
-  bumpMap?: THREE.CanvasTexture;
-  cloudMap?: THREE.CanvasTexture;
-  ringMap?: THREE.CanvasTexture;
+  map: THREE.DataTexture;
+  normalMap?: THREE.DataTexture;
+  roughnessMap?: THREE.DataTexture;
+  emissiveMap?: THREE.DataTexture;
+  cloudMap?: THREE.DataTexture;
 }
 
-function makeSeededRand(initialSeed: number) {
-  let s = initialSeed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
+interface RawTextureBuffers {
+  width: number;
+  height: number;
+  albedo: Uint8Array;
+  normal?: Uint8Array;
+  roughness?: Uint8Array;
+  emissive?: Uint8Array;
+  cloud?: Uint8Array;
+  cloudWidth?: number;
+  cloudHeight?: number;
 }
 
-function finishTexture(canvas: HTMLCanvasElement, repeatS = true): THREE.CanvasTexture {
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = repeatS ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+// Module-level raw CPU buffer cache (100% WebGL-context-safe: each mount wraps buffers in fresh DataTextures)
+const RAW_BUFFER_CACHE = new Map<string, RawTextureBuffers>();
+
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
-function finishBumpTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
-  const tex = new THREE.CanvasTexture(canvas);
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function mixRgb(
+  out: [number, number, number],
+  a: readonly [number, number, number],
+  b: readonly [number, number, number],
+  t: number
+): void {
+  const f = clamp01(t);
+  out[0] = a[0] + (b[0] - a[0]) * f;
+  out[1] = a[1] + (b[1] - a[1]) * f;
+  out[2] = a[2] + (b[2] - a[2]) * f;
+}
+
+function wrapDataTexture(
+  data: Uint8Array,
+  width: number,
+  height: number,
+  isSRGB: boolean
+): THREE.DataTexture {
+  const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 4;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   tex.needsUpdate = true;
   return tex;
 }
 
-/**
- * 1. Central Star (The Sun — LVSTANTS): Boiling photosphere granulation & solar filaments.
- */
-export function createSunTextures(): PlanetaryTextureSet {
-  const w = 512;
-  const h = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
-
-  const base = ctx.createLinearGradient(0, 0, 0, h);
-  base.addColorStop(0, "#B45309");
-  base.addColorStop(0.25, "#E5A93B");
-  base.addColorStop(0.5, "#F7D98C");
-  base.addColorStop(0.75, "#E5A93B");
-  base.addColorStop(1, "#9A3412");
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, w, h);
-
-  const rand = makeSeededRand(10001);
-
-  // Solar convection plasma cells (warm glowing granules)
-  for (let i = 0; i < 240; i++) {
-    const x = rand() * w;
-    const y = rand() * h;
-    const r = 8 + rand() * 34;
-    const g = ctx.createRadialGradient(x, y, 1, x, y, r);
-    const isHot = rand() > 0.38;
-    if (isHot) {
-      g.addColorStop(0, "rgba(255, 250, 225, 0.72)");
-      g.addColorStop(0.45, "rgba(245, 198, 92, 0.35)");
-      g.addColorStop(1, "rgba(217, 119, 6, 0)");
-    } else {
-      g.addColorStop(0, "rgba(154, 52, 18, 0.55)");
-      g.addColorStop(0.55, "rgba(180, 83, 9, 0.22)");
-      g.addColorStop(1, "rgba(180, 83, 9, 0)");
-    }
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Subtle glowing prominence streaks along solar equator
-  ctx.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 28; i++) {
-    const y = 30 + rand() * (h - 60);
-    const x = rand() * w;
-    const len = 35 + rand() * 90;
-    const grad = ctx.createLinearGradient(x, y, x + len, y);
-    grad.addColorStop(0, "rgba(255,245,200,0)");
-    grad.addColorStop(0.5, "rgba(255,245,200,0.38)");
-    grad.addColorStop(1, "rgba(255,245,200,0)");
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 2 + rand() * 3;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + len * 0.5, y + (rand() - 0.5) * 18, x + len, y);
-    ctx.stroke();
-  }
-
-  return { map: finishTexture(canvas) };
-}
-
-/**
- * 2. TypeScript — Oceanic Earth-like Planet with continents, polar caps & drifting cloud layer.
- */
-export function createOceanPlanetTextures(): PlanetaryTextureSet {
-  const w = 512;
-  const h = 256;
-  const colorCanvas = document.createElement("canvas");
-  colorCanvas.width = w;
-  colorCanvas.height = h;
-  const ctx = colorCanvas.getContext("2d")!;
-
-  const bumpCanvas = document.createElement("canvas");
-  bumpCanvas.width = w;
-  bumpCanvas.height = h;
-  const bCtx = bumpCanvas.getContext("2d")!;
-
-  // Deep sapphire ocean
-  const ocean = ctx.createLinearGradient(0, 0, 0, h);
-  ocean.addColorStop(0, "#1E3A5F");
-  ocean.addColorStop(0.5, "#0C3B5E");
-  ocean.addColorStop(1, "#16304E");
-  ctx.fillStyle = ocean;
-  ctx.fillRect(0, 0, w, h);
-
-  bCtx.fillStyle = "#505050";
-  bCtx.fillRect(0, 0, w, h);
-
-  const rand = makeSeededRand(20261);
-
-  // Sculpted continental landmasses with warm coastal shelves
-  for (let c = 0; c < 11; c++) {
-    const cx = rand() * w;
-    const cy = 36 + rand() * (h - 72);
-    const blobs = 5 + Math.floor(rand() * 5);
-
-    for (let b = 0; b < blobs; b++) {
-      const bx = cx + (rand() - 0.5) * 78;
-      const by = cy + (rand() - 0.5) * 44;
-      const rx = 18 + rand() * 34;
-      const ry = 12 + rand() * 24;
-
-      // Shallow turquoise coastal shelf
-      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
-      ctx.beginPath();
-      ctx.ellipse(bx, by, rx + 5, ry + 4, rand() * Math.PI, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Continental terrain (deep jade-olive + subtle gold desert interior)
-      const landGrad = ctx.createRadialGradient(bx, by, 2, bx, by, Math.max(rx, ry));
-      landGrad.addColorStop(0, "#7C6F46");
-      landGrad.addColorStop(0.55, "#234E47");
-      landGrad.addColorStop(1, "#163B3D");
-      ctx.fillStyle = landGrad;
-      ctx.beginPath();
-      ctx.ellipse(bx, by, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Elevation bump
-      const bg = bCtx.createRadialGradient(bx, by, 1, bx, by, Math.max(rx, ry));
-      bg.addColorStop(0, "rgba(240, 240, 240, 0.85)");
-      bg.addColorStop(1, "rgba(80, 80, 80, 0)");
-      bCtx.fillStyle = bg;
-      bCtx.beginPath();
-      bCtx.ellipse(bx, by, rx, ry, 0, 0, Math.PI * 2);
-      bCtx.fill();
-    }
-  }
-
-  // Polar ice caps
-  const northCap = ctx.createLinearGradient(0, 0, 0, 26);
-  northCap.addColorStop(0, "rgba(224, 242, 254, 0.92)");
-  northCap.addColorStop(1, "rgba(224, 242, 254, 0)");
-  ctx.fillStyle = northCap;
-  ctx.fillRect(0, 0, w, 26);
-
-  const southCap = ctx.createLinearGradient(0, h - 26, 0, h);
-  southCap.addColorStop(0, "rgba(224, 242, 254, 0)");
-  southCap.addColorStop(1, "rgba(224, 242, 254, 0.92)");
-  ctx.fillStyle = southCap;
-  ctx.fillRect(0, h - 26, w, 26);
-
-  // Separate translucent atmospheric cloud layer
-  const cloudCanvas = document.createElement("canvas");
-  cloudCanvas.width = w;
-  cloudCanvas.height = h;
-  const clCtx = cloudCanvas.getContext("2d")!;
-  clCtx.clearRect(0, 0, w, h);
-
-  for (let i = 0; i < 65; i++) {
-    const x = rand() * w;
-    const y = 20 + rand() * (h - 40);
-    const rx = 20 + rand() * 58;
-    const ry = 4 + rand() * 11;
-    const g = clCtx.createRadialGradient(x, y, 2, x, y, rx);
-    g.addColorStop(0, "rgba(240, 249, 255, 0.52)");
-    g.addColorStop(0.6, "rgba(186, 230, 253, 0.18)");
-    g.addColorStop(1, "rgba(240, 249, 255, 0)");
-    clCtx.fillStyle = g;
-    clCtx.beginPath();
-    clCtx.ellipse(x, y, rx, ry, (rand() - 0.5) * 0.25, 0, Math.PI * 2);
-    clCtx.fill();
-  }
-
+function materializeTextureSet(buffers: RawTextureBuffers): PlanetaryTextureSet {
+  const { width, height } = buffers;
   return {
-    map: finishTexture(colorCanvas),
-    bumpMap: finishBumpTexture(bumpCanvas),
-    cloudMap: finishTexture(cloudCanvas),
+    map: wrapDataTexture(buffers.albedo, width, height, true),
+    normalMap: buffers.normal
+      ? wrapDataTexture(buffers.normal, width, height, false)
+      : undefined,
+    roughnessMap: buffers.roughness
+      ? wrapDataTexture(buffers.roughness, width, height, false)
+      : undefined,
+    emissiveMap: buffers.emissive
+      ? wrapDataTexture(buffers.emissive, width, height, true)
+      : undefined,
+    cloudMap: buffers.cloud
+      ? wrapDataTexture(
+          buffers.cloud,
+          buffers.cloudWidth ?? width,
+          buffers.cloudHeight ?? height,
+          true
+        )
+      : undefined,
   };
 }
 
 /**
- * 3. Python — Ringed Gas Giant (Saturn-inspired) with banded atmosphere, storm vortex & Cassini rings.
+ * Derive spherical tangent-space normal map from equirectangular heightfield
+ * with longitude wrapping and polar cos(lat) compensation (zero seam, zero polar pinching).
  */
-export function createGasGiantTextures(): PlanetaryTextureSet {
-  const w = 512;
-  const h = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
+function buildSphericalNormalMap(
+  heights: Float32Array,
+  width: number,
+  height: number,
+  strength: number
+): Uint8Array {
+  const normal = new Uint8Array(width * height * 4);
+  const halfPi = Math.PI * 0.5;
 
-  const bumpCanvas = document.createElement("canvas");
-  bumpCanvas.width = w;
-  bumpCanvas.height = h;
-  const bCtx = bumpCanvas.getContext("2d")!;
+  for (let y = 0; y < height; y++) {
+    const lat = ((y + 0.5) / height - 0.5) * Math.PI;
+    const cosLatSafe = Math.max(Math.abs(Math.cos(lat)), 0.2);
+    const yUp = Math.min(height - 1, y + 1);
+    const yDown = Math.max(0, y - 1);
+    const rowOff = y * width;
+    const rowUp = yUp * width;
+    const rowDown = yDown * width;
 
-  // Multi-tier atmospheric gas bands (jade, emerald mist, warm champagne, deep teal)
-  const bandColors = [
-    "#0D2E2A",
-    "#185249",
-    "#34A083",
-    "#6EE7B7",
-    "#C4B17A",
-    "#236B5E",
-    "#E5B85C",
-    "#1D564E",
-    "#4CC7A4",
-    "#153F3A",
-    "#9AD7BE",
-    "#10302D",
+    // Taper normal perturbation smoothly very close to poles
+    const poleFade = smoothstep(halfPi, halfPi - 0.14, Math.abs(lat));
+    const effStrength = strength * poleFade;
+
+    for (let x = 0; x < width; x++) {
+      const xRight = (x + 1) % width;
+      const xLeft = (x - 1 + width) % width;
+
+      // Sobel-weighted spherical gradient
+      const hL =
+        heights[rowDown + xLeft] +
+        2 * heights[rowOff + xLeft] +
+        heights[rowUp + xLeft];
+      const hR =
+        heights[rowDown + xRight] +
+        2 * heights[rowOff + xRight] +
+        heights[rowUp + xRight];
+      const hD =
+        heights[rowDown + xLeft] +
+        2 * heights[rowDown + x] +
+        heights[rowDown + xRight];
+      const hU =
+        heights[rowUp + xLeft] +
+        2 * heights[rowUp + x] +
+        heights[rowUp + xRight];
+
+      const dhdu = ((hR - hL) * 0.125) / cosLatSafe;
+      const dhdv = (hU - hD) * 0.125;
+
+      let nx = -dhdu * effStrength;
+      let ny = -dhdv * effStrength;
+      let nz = 1;
+      const invLen = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+      nx *= invLen;
+      ny *= invLen;
+      nz *= invLen;
+
+      const idx = (rowOff + x) * 4;
+      normal[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+      normal[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      normal[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      normal[idx + 3] = 255;
+    }
+  }
+
+  return normal;
+}
+
+interface SphericalCrater {
+  x: number;
+  y: number;
+  z: number;
+  radius: number;
+  depth: number;
+}
+
+function generateSphericalCraters(
+  count: number,
+  seed: number,
+  minRad: number,
+  maxRad: number
+): SphericalCrater[] {
+  const rand = createSeededRandom(seed);
+  const craters: SphericalCrater[] = [];
+  for (let i = 0; i < count; i++) {
+    // Uniform area distribution on the sphere
+    const z = rand() * 2 - 1;
+    const lon = rand() * Math.PI * 2;
+    const rXY = Math.sqrt(Math.max(0, 1 - z * z));
+    const radius = minRad + Math.pow(rand(), 2.2) * (maxRad - minRad);
+    craters.push({
+      x: rXY * Math.cos(lon),
+      y: z,
+      z: rXY * Math.sin(lon),
+      radius,
+      depth: 0.45 + rand() * 0.45,
+    });
+  }
+  return craters;
+}
+
+function evaluateCraters(
+  sx: number,
+  sy: number,
+  sz: number,
+  craters: readonly SphericalCrater[]
+): { deltaH: number; rimFactor: number; floorFactor: number } {
+  let deltaH = 0;
+  let rimFactor = 0;
+  let floorFactor = 0;
+
+  for (let i = 0; i < craters.length; i++) {
+    const c = craters[i];
+    const dot = sx * c.x + sy * c.y + sz * c.z;
+    // Fast chord-distance reject before acos
+    const maxChordSq = (c.radius * 1.45) * (c.radius * 1.45);
+    const chordSq = 2 - 2 * dot;
+    if (chordSq > maxChordSq) continue;
+
+    const angDist = Math.sqrt(Math.max(0, chordSq));
+    const t = angDist / c.radius;
+    if (t < 1.0) {
+      // Smooth bowl depression
+      const bowl = (t * t - 1) * c.depth * 0.32;
+      deltaH += bowl;
+      floorFactor = Math.max(floorFactor, (1 - t * t) * c.depth);
+    }
+    if (t >= 0.72 && t <= 1.38) {
+      // Raised impact rim
+      const rim = Math.exp(-Math.pow((t - 1.0) * 5.2, 2)) * c.depth;
+      deltaH += rim * 0.14;
+      rimFactor = Math.max(rimFactor, rim);
+    }
+  }
+
+  return { deltaH, rimFactor, floorFactor };
+}
+
+/**
+ * 1. TypeScript — Terrestrial Ocean/Continental Planet (512x256)
+ *    Sapphire specular oceans, lush continents, ridged mountains, jagged polar caps,
+ *    night-side Champagne Gold coastal city lights, and 3D-swirled cloud shell.
+ */
+function bakeOceanPlanetBuffers(): RawTextureBuffers {
+  const width = 512;
+  const height = 256;
+  const cloudWidth = 256;
+  const cloudHeight = 128;
+  const permLand = createNoisePermutation(20261);
+  const permDetail = createNoisePermutation(20903);
+  const permCloud = createNoisePermutation(21487);
+
+  const albedo = new Uint8Array(width * height * 4);
+  const roughness = new Uint8Array(width * height * 4);
+  const emissive = new Uint8Array(width * height * 4);
+  const cloud = new Uint8Array(cloudWidth * cloudHeight * 4);
+  const heights = new Float32Array(width * height);
+
+  const cDeepOcean: [number, number, number] = [10, 36, 68];
+  const cMidOcean: [number, number, number] = [16, 68, 108];
+  const cShelf: [number, number, number] = [44, 148, 182];
+  const cCoastForest: [number, number, number] = [30, 88, 74];
+  const cLushLand: [number, number, number] = [56, 118, 78];
+  const cOchrePlateau: [number, number, number] = [154, 134, 88];
+  const cRockPeak: [number, number, number] = [118, 112, 104];
+  const cSnowIce: [number, number, number] = [232, 242, 248];
+  const tmpCol: [number, number, number] = [0, 0, 0];
+
+  for (let y = 0; y < height; y++) {
+    const lat = ((y + 0.5) / height - 0.5) * Math.PI;
+    const absLat = Math.abs(lat);
+
+    for (let x = 0; x < width; x++) {
+      const lon = (x / width) * Math.PI * 2;
+      const { x: sx, y: sy, z: sz } = latLonToUnitSphere(lat, lon);
+
+      // Domain-warped continental plates (2-octave warp preserves coastline sharpness at ~33% lower CPU cost)
+      const warpX = fbm3(sx * 1.9 + 3.1, sy * 1.9, sz * 1.9, 2, 2.0, 0.5, permDetail) - 0.5;
+      const warpY = fbm3(sx * 1.9, sy * 1.9 + 5.7, sz * 1.9, 2, 2.0, 0.5, permDetail) - 0.5;
+      const warpZ = fbm3(sx * 1.9, sy * 1.9, sz * 1.9 + 2.3, 2, 2.0, 0.5, permDetail) - 0.5;
+
+      const continent = fbm3(
+        (sx + warpX * 0.45) * 2.35,
+        (sy + warpY * 0.45) * 2.35,
+        (sz + warpZ * 0.45) * 2.35,
+        5,
+        2.08,
+        0.52,
+        permLand
+      );
+      const ridges = ridgedFbm3(sx * 5.2, sy * 5.2, sz * 5.2, 4, 2.1, 0.5, permDetail);
+      const moisture = fbm3(sx * 3.4 + 9.1, sy * 3.4, sz * 3.4 - 4.2, 3, 2.0, 0.5, permDetail);
+
+      const seaLevel = 0.495;
+      const elev = continent - seaLevel;
+
+      // Jagged polar ice boundary modulated by 3D noise
+      const iceThreshold = 1.18 + (continent - 0.5) * 0.28 + (ridges - 0.5) * 0.14;
+      const polarIce = smoothstep(iceThreshold, iceThreshold + 0.14, absLat);
+
+      let roughVal = 0.86;
+      let hVal = 0;
+      let cityGlow = 0;
+
+      if (elev < 0) {
+        // Ocean biome (smooth low roughness 0.22 for crisp solar glint)
+        const depthT = smoothstep(-0.24, 0, elev);
+        const shelfT = smoothstep(-0.045, 0, elev);
+        mixRgb(tmpCol, cDeepOcean, cMidOcean, depthT);
+        mixRgb(tmpCol, tmpCol, cShelf, shelfT * 0.72);
+        roughVal = lerp(0.2, 0.26, shelfT);
+        hVal = 0;
+      } else {
+        // Continental landmass with mountain chains
+        const landT = clamp01(elev / 0.28);
+        const mountainMask = smoothstep(0.05, 0.22, elev) * smoothstep(0.42, 0.86, ridges);
+        mixRgb(tmpCol, cCoastForest, cLushLand, smoothstep(0.0, 0.35, landT) * moisture);
+        const aridMask = smoothstep(0.55, 0.25, moisture) * smoothstep(0.05, 0.24, elev) * (1 - smoothstep(0.55, 0.95, absLat));
+        mixRgb(tmpCol, tmpCol, cOchrePlateau, aridMask * 0.78);
+        mixRgb(tmpCol, tmpCol, cRockPeak, mountainMask * 0.68);
+        mixRgb(tmpCol, tmpCol, cSnowIce, smoothstep(0.58, 0.95, mountainMask) * 0.72);
+
+        hVal = clamp01(0.18 + elev * 1.55 + mountainMask * 0.55);
+        roughVal = lerp(0.84, 0.94, mountainMask);
+
+        // Coastal & temperate Champagne Gold city clusters for night hemisphere
+        if (elev > 0.005 && elev < 0.145 && absLat < 1.05 && polarIce < 0.2) {
+          const urbanCluster = fbm3(sx * 18, sy * 18, sz * 18, 2, 2.1, 0.5, permDetail);
+          const urbanSpark = vnoise3(sx * 46 + 7.2, sy * 46, sz * 46 - 3.1, permLand);
+          const coastAffinity = 1 - smoothstep(0.015, 0.135, elev);
+          const density = urbanCluster * 0.55 + urbanSpark * 0.45 + coastAffinity * 0.16;
+          cityGlow = smoothstep(0.71, 0.92, density);
+        }
+      }
+
+      // Blend polar ice caps
+      if (polarIce > 0.01) {
+        mixRgb(tmpCol, tmpCol, cSnowIce, polarIce);
+        roughVal = lerp(roughVal, 0.42, polarIce);
+        hVal = Math.max(hVal, polarIce * 0.28);
+      }
+
+      const idx = (y * width + x) * 4;
+      albedo[idx] = Math.round(tmpCol[0]);
+      albedo[idx + 1] = Math.round(tmpCol[1]);
+      albedo[idx + 2] = Math.round(tmpCol[2]);
+      albedo[idx + 3] = 255;
+
+      const rByte = Math.round(clamp01(roughVal) * 255);
+      roughness[idx] = rByte;
+      roughness[idx + 1] = rByte;
+      roughness[idx + 2] = rByte;
+      roughness[idx + 3] = 255;
+
+      // Champagne Gold (#F5C76A) night-side city lights
+      emissive[idx] = Math.round(245 * cityGlow);
+      emissive[idx + 1] = Math.round(199 * cityGlow);
+      emissive[idx + 2] = Math.round(106 * cityGlow);
+      emissive[idx + 3] = 255;
+
+      heights[y * width + x] = hVal;
+    }
+  }
+
+  // Dedicated 256x128 cloud pass (4x fewer pixels; soft atmospheric swirls stay silky via linear mipmaps + anisotropy=4)
+  for (let y = 0; y < cloudHeight; y++) {
+    const lat = ((y + 0.5) / cloudHeight - 0.5) * Math.PI;
+    const polarCloudFade = smoothstep(1.12, 1.38, Math.abs(lat));
+
+    for (let x = 0; x < cloudWidth; x++) {
+      const lon = (x / cloudWidth) * Math.PI * 2;
+      const { x: sx, y: sy, z: sz } = latLonToUnitSphere(lat, lon);
+
+      const cwX = fbm3(sx * 2.8 + 4.1, sy * 2.8, sz * 2.8, 2, 2.0, 0.5, permCloud) - 0.5;
+      const cwZ = fbm3(sx * 2.8, sy * 2.8 + 2.7, sz * 2.8 - 1.9, 2, 2.0, 0.5, permCloud) - 0.5;
+      const swirl = fbm3(
+        (sx + cwX * 0.72) * 3.6,
+        sy * 5.2,
+        (sz + cwZ * 0.72) * 3.6,
+        4,
+        2.15,
+        0.52,
+        permCloud
+      );
+      const cloudAlpha = smoothstep(0.51, 0.78, swirl) * (0.85 - polarCloudFade * 0.25);
+
+      const cIdx = (y * cloudWidth + x) * 4;
+      cloud[cIdx] = 242;
+      cloud[cIdx + 1] = 248;
+      cloud[cIdx + 2] = 255;
+      cloud[cIdx + 3] = Math.round(clamp01(cloudAlpha) * 235);
+    }
+  }
+
+  const normal = buildSphericalNormalMap(heights, width, height, 3.2);
+  return {
+    width,
+    height,
+    albedo,
+    normal,
+    roughness,
+    emissive,
+    cloud,
+    cloudWidth,
+    cloudHeight,
+  };
+}
+
+/**
+ * 2. Python — Ringed Saturnian Gas Giant (512x256)
+ *    Domain-warped emerald/jade/champagne zonal bands, Kelvin-Helmholtz swirls,
+ *    and an anticyclonic Great Oval Storm.
+ */
+function bakeGasGiantBuffers(): RawTextureBuffers {
+  const width = 512;
+  const height = 256;
+  const permFlow = createNoisePermutation(30337);
+  const permFine = createNoisePermutation(31153);
+
+  const albedo = new Uint8Array(width * height * 4);
+  const roughness = new Uint8Array(width * height * 4);
+  const heights = new Float32Array(width * height);
+
+  const bandStops: Array<[number, [number, number, number]]> = [
+    [0.0, [14, 42, 40]],
+    [0.14, [28, 78, 70]],
+    [0.26, [84, 158, 134]],
+    [0.37, [202, 184, 126]],
+    [0.47, [36, 98, 86]],
+    [0.56, [229, 184, 92]],
+    [0.65, [110, 206, 172]],
+    [0.75, [28, 76, 68]],
+    [0.86, [156, 210, 186]],
+    [1.0, [16, 46, 44]],
   ];
-  const bandGrad = ctx.createLinearGradient(0, 0, 0, h);
-  bandColors.forEach((col, i) => {
-    bandGrad.addColorStop(i / (bandColors.length - 1), col);
-  });
-  ctx.fillStyle = bandGrad;
-  ctx.fillRect(0, 0, w, h);
 
-  bCtx.fillStyle = "#808080";
-  bCtx.fillRect(0, 0, w, h);
+  // Great Oval Storm center on unit sphere (southern mid-latitude)
+  const stormLat = -0.34;
+  const stormLon = 1.42;
+  const stormCenter = latLonToUnitSphere(stormLat, stormLon);
+  const tmpCol: [number, number, number] = [0, 0, 0];
+  const stormCoreCol: [number, number, number] = [244, 214, 146];
+  const stormRimCol: [number, number, number] = [208, 148, 66];
+  const stormShadowCol: [number, number, number] = [18, 52, 48];
 
-  const rand = makeSeededRand(30337);
+  for (let y = 0; y < height; y++) {
+    const lat = ((y + 0.5) / height - 0.5) * Math.PI;
+    const baseBandPos = (lat / Math.PI) + 0.5;
 
-  // Turbulent zonal wind streaks
-  for (let i = 0; i < 85; i++) {
-    const y = rand() * h;
-    const thickness = 2 + rand() * 8;
-    ctx.fillStyle =
-      i % 3 === 0
-        ? "rgba(229, 184, 92, 0.16)"
-        : i % 2 === 0
-          ? "rgba(110, 231, 183, 0.16)"
-          : "rgba(6, 24, 22, 0.24)";
-    ctx.fillRect(0, y, w, thickness);
+    for (let x = 0; x < width; x++) {
+      const lon = (x / width) * Math.PI * 2;
+      const { x: sx, y: sy, z: sz } = latLonToUnitSphere(lat, lon);
 
-    bCtx.fillStyle = i % 2 === 0 ? "rgba(165,165,165,0.3)" : "rgba(90,90,90,0.3)";
-    bCtx.fillRect(0, y, w, thickness);
+      // Zonal Kelvin-Helmholtz turbulence warping band latitude
+      const eddy = fbm3(sx * 3.8, sy * 9.5, sz * 3.8, 4, 2.05, 0.52, permFlow) - 0.5;
+      const microJet = vnoise3(sx * 11.0 + eddy * 2.4, sy * 22.0, sz * 11.0, permFine) - 0.5;
+
+      const warpedPos = clamp01(baseBandPos + eddy * 0.085 + microJet * 0.022);
+
+      // Sample multi-stop gas band ramp
+      let seg = 0;
+      while (seg < bandStops.length - 2 && warpedPos > bandStops[seg + 1][0]) {
+        seg++;
+      }
+      const [t0, col0] = bandStops[seg];
+      const [t1, col1] = bandStops[seg + 1];
+      const frac = clamp01((warpedPos - t0) / Math.max(t1 - t0, 1e-4));
+      mixRgb(tmpCol, col0, col1, frac);
+
+      // Fine bright ammonia-ice & champagne filaments
+      const filament = smoothstep(0.54, 0.85, fbm3(sx * 6.5 + eddy * 3.0, sy * 16.0, sz * 6.5, 3, 2.0, 0.5, permFine));
+      tmpCol[0] = lerp(tmpCol[0], Math.min(255, tmpCol[0] + 34), filament * 0.5);
+      tmpCol[1] = lerp(tmpCol[1], Math.min(255, tmpCol[1] + 28), filament * 0.5);
+      tmpCol[2] = lerp(tmpCol[2], Math.min(255, tmpCol[2] + 18), filament * 0.5);
+
+      let hVal = 0.5 + eddy * 0.35 + filament * 0.22;
+      let roughVal = lerp(0.68, 0.84, 1 - filament * 0.5);
+
+      // Anticyclonic Great Oval Storm (evaluated in spherical lat/lon tangent frame)
+      const dotStorm = sx * stormCenter.x + sy * stormCenter.y + sz * stormCenter.z;
+      if (dotStorm > 0.86) {
+        let dLon = lon - stormLon;
+        if (dLon > Math.PI) dLon -= Math.PI * 2;
+        if (dLon < -Math.PI) dLon += Math.PI * 2;
+        const dLat = lat - stormLat;
+        const ex = (dLon * Math.cos(stormLat)) / 0.28;
+        const ey = dLat / 0.145;
+        const rEll = Math.sqrt(ex * ex + ey * ey);
+        if (rEll < 1.35) {
+          const theta = Math.atan2(ey, ex) + (1.35 - rEll) * 3.6;
+          const spiral = 0.5 + 0.5 * Math.sin(theta * 2.0 + rEll * 7.0);
+          const collar = smoothstep(1.32, 1.0, rEll) * (1 - smoothstep(0.95, 0.72, rEll));
+          const body = smoothstep(1.02, 0.28, rEll);
+          mixRgb(tmpCol, tmpCol, stormShadowCol, collar * 0.6);
+          mixRgb(tmpCol, tmpCol, spiral > 0.5 ? stormCoreCol : stormRimCol, body * 0.86);
+          hVal += body * 0.28 - collar * 0.14;
+          roughVal = lerp(roughVal, 0.62, body);
+        }
+      }
+
+      const idx = (y * width + x) * 4;
+      albedo[idx] = Math.round(tmpCol[0]);
+      albedo[idx + 1] = Math.round(tmpCol[1]);
+      albedo[idx + 2] = Math.round(tmpCol[2]);
+      albedo[idx + 3] = 255;
+
+      const rByte = Math.round(clamp01(roughVal) * 255);
+      roughness[idx] = rByte;
+      roughness[idx + 1] = rByte;
+      roughness[idx + 2] = rByte;
+      roughness[idx + 3] = 255;
+
+      heights[y * width + x] = hVal;
+    }
   }
 
-  // Signature Great Oval Storm Vortex
-  const sx = w * 0.64;
-  const sy = h * 0.58;
-  const stormGrad = ctx.createRadialGradient(sx, sy, 3, sx, sy, 28);
-  stormGrad.addColorStop(0, "rgba(247, 223, 164, 0.85)");
-  stormGrad.addColorStop(0.5, "rgba(229, 184, 92, 0.45)");
-  stormGrad.addColorStop(1, "rgba(16, 48, 45, 0)");
-  ctx.fillStyle = stormGrad;
-  ctx.beginPath();
-  ctx.ellipse(sx, sy, 30, 14, 0.08, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Concentric Planetary Ring Texture with crisp Cassini Division gap
-  const rSize = 512;
-  const ringCanvas = document.createElement("canvas");
-  ringCanvas.width = rSize;
-  ringCanvas.height = rSize;
-  const rCtx = ringCanvas.getContext("2d")!;
-  const rc = rSize / 2;
-  rCtx.clearRect(0, 0, rSize, rSize);
-
-  for (let rad = 112; rad < 248; rad += 1.5) {
-    // Crisp dark Cassini Division gap
-    if (rad > 176 && rad < 192) continue;
-    // Inner faint C-ring, bright B-ring, outer crisp A-ring
-    const normalized = (rad - 112) / (248 - 112);
-    const wave = 0.55 + 0.45 * Math.sin(rad * 0.42);
-    const alpha =
-      rad < 130
-        ? 0.18 * wave
-        : rad < 176
-          ? 0.58 * wave
-          : (0.42 - (normalized - 0.55) * 0.35) * wave;
-    const isGoldBand = Math.floor(rad / 7) % 2 === 0;
-    rCtx.strokeStyle = isGoldBand
-      ? `rgba(229, 184, 92, ${Math.max(0.05, alpha).toFixed(3)})`
-      : `rgba(110, 231, 183, ${Math.max(0.04, alpha * 0.85).toFixed(3)})`;
-    rCtx.lineWidth = 1.6;
-    rCtx.beginPath();
-    rCtx.arc(rc, rc, rad, 0, Math.PI * 2);
-    rCtx.stroke();
-  }
-
-  return {
-    map: finishTexture(canvas),
-    bumpMap: finishBumpTexture(bumpCanvas),
-    ringMap: finishTexture(ringCanvas, false),
-  };
+  const normal = buildSphericalNormalMap(heights, width, height, 1.25);
+  return { width, height, albedo, normal, roughness };
 }
 
 /**
- * 4. JavaScript — Terrestrial Amber Desert Planet (Mars-inspired) with canyons, craters & polar frost.
+ * 3. JavaScript — Amber Canyon / Desert World (512x256)
+ *    Champagne-Amber regolith, dark volcanic basalt plains, sinuous equatorial rift valley,
+ *    42 3D spherical impact craters, and subtle polar frost.
  */
+function bakeDesertPlanetBuffers(): RawTextureBuffers {
+  const width = 512;
+  const height = 256;
+  const permTerrain = createNoisePermutation(40499);
+  const permDetail = createNoisePermutation(41203);
+  const craters = generateSphericalCraters(42, 42117, 0.04, 0.2);
+
+  const albedo = new Uint8Array(width * height * 4);
+  const roughness = new Uint8Array(width * height * 4);
+  const heights = new Float32Array(width * height);
+
+  const cBasalt: [number, number, number] = [74, 46, 26];
+  const cOchre: [number, number, number] = [174, 118, 46];
+  const cChampagneSand: [number, number, number] = [229, 184, 92];
+  const cCanyonFloor: [number, number, number] = [44, 24, 12];
+  const cRimHighlight: [number, number, number] = [246, 218, 152];
+  const cPolarFrost: [number, number, number] = [242, 234, 212];
+  const tmpCol: [number, number, number] = [0, 0, 0];
+
+  for (let y = 0; y < height; y++) {
+    const lat = ((y + 0.5) / height - 0.5) * Math.PI;
+    const absLat = Math.abs(lat);
+
+    for (let x = 0; x < width; x++) {
+      const lon = (x / width) * Math.PI * 2;
+      const { x: sx, y: sy, z: sz } = latLonToUnitSphere(lat, lon);
+
+      const baseNoise = fbm3(sx * 2.8, sy * 2.8, sz * 2.8, 5, 2.08, 0.52, permTerrain);
+      const dunes = ridgedFbm3(sx * 7.4, sy * 7.4, sz * 7.4, 3, 2.1, 0.5, permDetail);
+      const mariaMask = smoothstep(0.46, 0.28, baseNoise);
+
+      mixRgb(tmpCol, cOchre, cChampagneSand, smoothstep(0.42, 0.78, baseNoise));
+      mixRgb(tmpCol, tmpCol, cBasalt, mariaMask * 0.78);
+
+      let hVal = baseNoise * 0.65 + dunes * 0.22;
+      let roughVal = lerp(0.92, 0.68, mariaMask);
+
+      // Sinuous equatorial rift canyon (Valles Marineris inspired)
+      const riftCenterLat = 0.08 * Math.sin(lon * 2.4 + 0.8) + (dunes - 0.5) * 0.05;
+      const inRiftLon = smoothstep(0.55, 0.9, lon) * (1 - smoothstep(2.65, 3.05, lon));
+      const riftDist = Math.abs(lat - riftCenterLat);
+      const riftMask = (1 - smoothstep(0.015, 0.058, riftDist)) * inRiftLon;
+      if (riftMask > 0.01) {
+        mixRgb(tmpCol, tmpCol, cCanyonFloor, riftMask * 0.82);
+        hVal -= riftMask * 0.42;
+      }
+
+      // 3D Spherical impact craters
+      const cr = evaluateCraters(sx, sy, sz, craters);
+      hVal += cr.deltaH;
+      if (cr.floorFactor > 0.02) {
+        mixRgb(tmpCol, tmpCol, cCanyonFloor, cr.floorFactor * 0.38);
+      }
+      if (cr.rimFactor > 0.02) {
+        mixRgb(tmpCol, tmpCol, cRimHighlight, cr.rimFactor * 0.42);
+      }
+
+      // Subtle polar frost
+      const frost = smoothstep(1.28 + (baseNoise - 0.5) * 0.16, 1.44, absLat);
+      if (frost > 0.01) {
+        mixRgb(tmpCol, tmpCol, cPolarFrost, frost * 0.78);
+        roughVal = lerp(roughVal, 0.46, frost);
+      }
+
+      const idx = (y * width + x) * 4;
+      albedo[idx] = Math.round(tmpCol[0]);
+      albedo[idx + 1] = Math.round(tmpCol[1]);
+      albedo[idx + 2] = Math.round(tmpCol[2]);
+      albedo[idx + 3] = 255;
+
+      const rByte = Math.round(clamp01(roughVal) * 255);
+      roughness[idx] = rByte;
+      roughness[idx + 1] = rByte;
+      roughness[idx + 2] = rByte;
+      roughness[idx + 3] = 255;
+
+      heights[y * width + x] = hVal;
+    }
+  }
+
+  const normal = buildSphericalNormalMap(heights, width, height, 3.6);
+  return { width, height, albedo, normal, roughness };
+}
+
+/**
+ * 4. Other (4th) — Obsidian Volcanic Tectonic Planet (512x256)
+ *    Obsidian glass & volcanic ash crust split by molten Champagne Gold tectonic veins.
+ */
+function bakeVolcanicPlanetBuffers(): RawTextureBuffers {
+  const width = 512;
+  const height = 256;
+  const permCrust = createNoisePermutation(50511);
+  const permVein = createNoisePermutation(51437);
+
+  const albedo = new Uint8Array(width * height * 4);
+  const roughness = new Uint8Array(width * height * 4);
+  const emissive = new Uint8Array(width * height * 4);
+  const heights = new Float32Array(width * height);
+
+  const cObsidian: [number, number, number] = [26, 27, 34];
+  const cAshSlate: [number, number, number] = [66, 67, 78];
+  const cEmberCrust: [number, number, number] = [138, 84, 34];
+  const tmpCol: [number, number, number] = [0, 0, 0];
+
+  for (let y = 0; y < height; y++) {
+    const lat = ((y + 0.5) / height - 0.5) * Math.PI;
+    for (let x = 0; x < width; x++) {
+      const lon = (x / width) * Math.PI * 2;
+      const { x: sx, y: sy, z: sz } = latLonToUnitSphere(lat, lon);
+
+      const crust = fbm3(sx * 3.5, sy * 3.5, sz * 3.5, 4, 2.08, 0.52, permCrust);
+      const rift = ridgedFbm3(sx * 4.4, sy * 4.4, sz * 4.4, 4, 2.15, 0.5, permVein);
+
+      // Sharp tectonic lava fissures where ridged noise peaks sharply
+      const lava = smoothstep(0.76, 0.91, rift);
+
+      mixRgb(tmpCol, cObsidian, cAshSlate, smoothstep(0.32, 0.72, crust));
+      mixRgb(tmpCol, tmpCol, cEmberCrust, lava * 0.75);
+
+      const roughVal = lerp(0.36, 0.9, smoothstep(0.28, 0.68, crust));
+      const hVal = crust * 0.6 + (1 - lava) * 0.35;
+
+      const idx = (y * width + x) * 4;
+      albedo[idx] = Math.round(tmpCol[0]);
+      albedo[idx + 1] = Math.round(tmpCol[1]);
+      albedo[idx + 2] = Math.round(tmpCol[2]);
+      albedo[idx + 3] = 255;
+
+      const rByte = Math.round(clamp01(roughVal) * 255);
+      roughness[idx] = rByte;
+      roughness[idx + 1] = rByte;
+      roughness[idx + 2] = rByte;
+      roughness[idx + 3] = 255;
+
+      // Glowing molten Champagne Gold (#E5B85C / #F59E0B) tectonic veins
+      emissive[idx] = Math.round(240 * lava);
+      emissive[idx + 1] = Math.round(176 * lava);
+      emissive[idx + 2] = Math.round(68 * lava);
+      emissive[idx + 3] = 255;
+
+      heights[y * width + x] = hVal;
+    }
+  }
+
+  const normal = buildSphericalNormalMap(heights, width, height, 3.4);
+  return { width, height, albedo, normal, roughness, emissive };
+}
+
+/**
+ * 5. Other (5th+) — Crystalline Ice World (512x256)
+ */
+function bakeIcePlanetBuffers(): RawTextureBuffers {
+  const width = 512;
+  const height = 256;
+  const permIce = createNoisePermutation(60611);
+  const permCrack = createNoisePermutation(61291);
+
+  const albedo = new Uint8Array(width * height * 4);
+  const roughness = new Uint8Array(width * height * 4);
+  const heights = new Float32Array(width * height);
+
+  const cGlacier: [number, number, number] = [196, 224, 238];
+  const cFrostPeak: [number, number, number] = [238, 248, 254];
+  const cCrevasse: [number, number, number] = [48, 86, 118];
+  const tmpCol: [number, number, number] = [0, 0, 0];
+
+  for (let y = 0; y < height; y++) {
+    const lat = ((y + 0.5) / height - 0.5) * Math.PI;
+    for (let x = 0; x < width; x++) {
+      const lon = (x / width) * Math.PI * 2;
+      const { x: sx, y: sy, z: sz } = latLonToUnitSphere(lat, lon);
+
+      const sheet = fbm3(sx * 3.1, sy * 3.1, sz * 3.1, 4, 2.05, 0.5, permIce);
+      const cracks = ridgedFbm3(sx * 5.2, sy * 5.2, sz * 5.2, 4, 2.1, 0.5, permCrack);
+      const fissure = smoothstep(0.72, 0.89, cracks);
+
+      mixRgb(tmpCol, cGlacier, cFrostPeak, smoothstep(0.35, 0.78, sheet));
+      mixRgb(tmpCol, tmpCol, cCrevasse, fissure * 0.85);
+
+      const roughVal = lerp(0.3, 0.58, fissure);
+      const hVal = sheet * 0.5 - fissure * 0.45;
+
+      const idx = (y * width + x) * 4;
+      albedo[idx] = Math.round(tmpCol[0]);
+      albedo[idx + 1] = Math.round(tmpCol[1]);
+      albedo[idx + 2] = Math.round(tmpCol[2]);
+      albedo[idx + 3] = 255;
+
+      const rByte = Math.round(clamp01(roughVal) * 255);
+      roughness[idx] = rByte;
+      roughness[idx + 1] = rByte;
+      roughness[idx + 2] = rByte;
+      roughness[idx + 3] = 255;
+
+      heights[y * width + x] = hVal;
+    }
+  }
+
+  const normal = buildSphericalNormalMap(heights, width, height, 3.0);
+  return { width, height, albedo, normal, roughness };
+}
+
+/**
+ * 6. Shared Geological Moon Archetypes (256x128, O(1) constant VRAM across all repos)
+ */
+function bakeMoonArchetypeBuffers(archetype: MoonArchetypeId): RawTextureBuffers {
+  const width = 256;
+  const height = 128;
+
+  const seedOffset =
+    archetype === "silicate"
+      ? 70101
+      : archetype === "icy"
+        ? 70207
+        : archetype === "volcanic"
+          ? 70309
+          : 70423;
+
+  const permA = createNoisePermutation(seedOffset);
+  const permB = createNoisePermutation(seedOffset + 977);
+  const craters = generateSphericalCraters(
+    archetype === "icy" ? 16 : 34,
+    seedOffset + 313,
+    0.055,
+    0.26
+  );
+
+  const albedo = new Uint8Array(width * height * 4);
+  const roughness = new Uint8Array(width * height * 4);
+  const heights = new Float32Array(width * height);
+  const tmpCol: [number, number, number] = [0, 0, 0];
+
+  for (let y = 0; y < height; y++) {
+    const lat = ((y + 0.5) / height - 0.5) * Math.PI;
+    for (let x = 0; x < width; x++) {
+      const lon = (x / width) * Math.PI * 2;
+      const { x: sx, y: sy, z: sz } = latLonToUnitSphere(lat, lon);
+
+      const base = fbm3(sx * 3.4, sy * 3.4, sz * 3.4, 4, 2.05, 0.52, permA);
+      const ridge = ridgedFbm3(sx * 5.8, sy * 5.8, sz * 5.8, 3, 2.1, 0.5, permB);
+      const cr = evaluateCraters(sx, sy, sz, craters);
+
+      let hVal = base * 0.55 + cr.deltaH;
+      let roughVal = 0.9;
+
+      if (archetype === "silicate") {
+        // Classic Lunar highland regolith + dark basalt maria
+        const maria = smoothstep(0.45, 0.28, base);
+        mixRgb(tmpCol, [132, 134, 142], [178, 178, 182], smoothstep(0.45, 0.8, base));
+        mixRgb(tmpCol, tmpCol, [64, 66, 74], maria * 0.72);
+        mixRgb(tmpCol, tmpCol, [52, 54, 60], cr.floorFactor * 0.35);
+        mixRgb(tmpCol, tmpCol, [214, 214, 218], cr.rimFactor * 0.38);
+        roughVal = lerp(0.88, 0.96, 1 - maria * 0.2);
+      } else if (archetype === "icy") {
+        // Europa-style pale ice shell with crisscrossing amber/slate lineae
+        const lineae = smoothstep(0.7, 0.88, ridge);
+        mixRgb(tmpCol, [188, 206, 218], [228, 238, 244], smoothstep(0.35, 0.78, base));
+        mixRgb(tmpCol, tmpCol, [134, 108, 86], lineae * 0.62);
+        hVal = base * 0.35 - lineae * 0.28 + cr.deltaH * 0.5;
+        roughVal = lerp(0.36, 0.66, lineae);
+      } else if (archetype === "volcanic") {
+        // Basalt-amber caldera world (Io-inspired, restrained obsidian palette)
+        const sulfur = smoothstep(0.58, 0.82, ridge);
+        mixRgb(tmpCol, [72, 70, 68], [122, 106, 84], smoothstep(0.32, 0.74, base));
+        mixRgb(tmpCol, tmpCol, [196, 152, 76], sulfur * 0.62);
+        mixRgb(tmpCol, tmpCol, [44, 42, 42], cr.floorFactor * 0.45);
+        roughVal = lerp(0.78, 0.94, 1 - sulfur * 0.3);
+      } else {
+        // Metallic iron-nickel Psyche asteroid moon
+        const facet = smoothstep(0.42, 0.82, ridge);
+        mixRgb(tmpCol, [92, 96, 106], [164, 168, 178], facet);
+        mixRgb(tmpCol, tmpCol, [58, 60, 68], cr.floorFactor * 0.4);
+        mixRgb(tmpCol, tmpCol, [212, 216, 224], cr.rimFactor * 0.35);
+        hVal += ridge * 0.25;
+        roughVal = lerp(0.46, 0.84, 1 - facet * 0.65);
+      }
+
+      const idx = (y * width + x) * 4;
+      albedo[idx] = Math.round(tmpCol[0]);
+      albedo[idx + 1] = Math.round(tmpCol[1]);
+      albedo[idx + 2] = Math.round(tmpCol[2]);
+      albedo[idx + 3] = 255;
+
+      const rByte = Math.round(clamp01(roughVal) * 255);
+      roughness[idx] = rByte;
+      roughness[idx + 1] = rByte;
+      roughness[idx + 2] = rByte;
+      roughness[idx + 3] = 255;
+
+      heights[y * width + x] = hVal;
+    }
+  }
+
+  const normal = buildSphericalNormalMap(heights, width, height, 3.1);
+  return { width, height, albedo, normal, roughness };
+}
+
+function getOrBakeBuffers(
+  cacheKey: string,
+  baker: () => RawTextureBuffers
+): RawTextureBuffers {
+  let cached = RAW_BUFFER_CACHE.get(cacheKey);
+  if (!cached) {
+    cached = baker();
+    RAW_BUFFER_CACHE.set(cacheKey, cached);
+  }
+  return cached;
+}
+
+export function createOceanPlanetTextures(): PlanetaryTextureSet {
+  return materializeTextureSet(getOrBakeBuffers("planet:ocean", bakeOceanPlanetBuffers));
+}
+
+export function createGasGiantTextures(): PlanetaryTextureSet {
+  return materializeTextureSet(getOrBakeBuffers("planet:gas-giant", bakeGasGiantBuffers));
+}
+
 export function createDesertPlanetTextures(): PlanetaryTextureSet {
-  const w = 512;
-  const h = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
-
-  const bumpCanvas = document.createElement("canvas");
-  bumpCanvas.width = w;
-  bumpCanvas.height = h;
-  const bCtx = bumpCanvas.getContext("2d")!;
-
-  const base = ctx.createLinearGradient(0, 0, 0, h);
-  base.addColorStop(0, "#6E4C24");
-  base.addColorStop(0.3, "#B57D32");
-  base.addColorStop(0.52, "#D49B45");
-  base.addColorStop(0.75, "#9A6326");
-  base.addColorStop(1, "#5C3D1B");
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, w, h);
-
-  bCtx.fillStyle = "#808080";
-  bCtx.fillRect(0, 0, w, h);
-
-  const rand = makeSeededRand(40499);
-
-  // Dark basalt plains
-  for (let i = 0; i < 16; i++) {
-    const x = rand() * w;
-    const y = 26 + rand() * (h - 52);
-    const rx = 24 + rand() * 52;
-    const ry = 14 + rand() * 28;
-    const g = ctx.createRadialGradient(x, y, 2, x, y, rx);
-    g.addColorStop(0, "rgba(56, 33, 14, 0.58)");
-    g.addColorStop(1, "rgba(56, 33, 14, 0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Equatorial rift canyon (Valles Marineris inspired)
-  ctx.strokeStyle = "rgba(44, 24, 10, 0.72)";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(w * 0.18, h * 0.52);
-  ctx.bezierCurveTo(w * 0.34, h * 0.44, w * 0.52, h * 0.58, w * 0.74, h * 0.49);
-  ctx.stroke();
-
-  bCtx.strokeStyle = "rgba(25, 25, 25, 0.85)";
-  bCtx.lineWidth = 5;
-  bCtx.beginPath();
-  bCtx.moveTo(w * 0.18, h * 0.52);
-  bCtx.bezierCurveTo(w * 0.34, h * 0.44, w * 0.52, h * 0.58, w * 0.74, h * 0.49);
-  bCtx.stroke();
-
-  // Impact craters & bright amber rims
-  for (let i = 0; i < 75; i++) {
-    const x = rand() * w;
-    const y = 18 + rand() * (h - 36);
-    const r = 2 + Math.pow(rand(), 2) * 14;
-    const cg = ctx.createRadialGradient(x, y, r * 0.2, x, y, r);
-    cg.addColorStop(0, "rgba(48, 28, 12, 0.5)");
-    cg.addColorStop(0.82, "rgba(247, 223, 164, 0.35)");
-    cg.addColorStop(1, "rgba(212, 155, 69, 0)");
-    ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-
-    const bg = bCtx.createRadialGradient(x, y, r * 0.1, x, y, r);
-    bg.addColorStop(0, "rgba(38, 38, 38, 0.75)");
-    bg.addColorStop(0.8, "rgba(210, 210, 210, 0.65)");
-    bg.addColorStop(1, "rgba(128, 128, 128, 0)");
-    bCtx.fillStyle = bg;
-    bCtx.beginPath();
-    bCtx.arc(x, y, r, 0, Math.PI * 2);
-    bCtx.fill();
-  }
-
-  // Subtle polar frost
-  const cap = ctx.createLinearGradient(0, 0, 0, 18);
-  cap.addColorStop(0, "rgba(254, 243, 199, 0.65)");
-  cap.addColorStop(1, "rgba(254, 243, 199, 0)");
-  ctx.fillStyle = cap;
-  ctx.fillRect(0, 0, w, 18);
-
-  return {
-    map: finishTexture(canvas),
-    bumpMap: finishBumpTexture(bumpCanvas),
-  };
+  return materializeTextureSet(getOrBakeBuffers("planet:desert", bakeDesertPlanetBuffers));
 }
 
-/**
- * 5. Other Languages — Silver-Obsidian Rocky Mineral Planet.
- */
 export function createObsidianPlanetTextures(): PlanetaryTextureSet {
-  const w = 512;
-  const h = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
-
-  const bumpCanvas = document.createElement("canvas");
-  bumpCanvas.width = w;
-  bumpCanvas.height = h;
-  const bCtx = bumpCanvas.getContext("2d")!;
-
-  ctx.fillStyle = "#3F3F46";
-  ctx.fillRect(0, 0, w, h);
-  bCtx.fillStyle = "#808080";
-  bCtx.fillRect(0, 0, w, h);
-
-  const rand = makeSeededRand(50511);
-  for (let i = 0; i < 90; i++) {
-    const x = rand() * w;
-    const y = 14 + rand() * (h - 28);
-    const r = 3 + rand() * 16;
-    const g = ctx.createRadialGradient(x, y, 1, x, y, r);
-    g.addColorStop(0, "rgba(24, 24, 27, 0.6)");
-    g.addColorStop(0.85, "rgba(228, 228, 231, 0.25)");
-    g.addColorStop(1, "rgba(63, 63, 70, 0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-
-    const bg = bCtx.createRadialGradient(x, y, 1, x, y, r);
-    bg.addColorStop(0, "rgba(45,45,45,0.7)");
-    bg.addColorStop(0.8, "rgba(200,200,200,0.6)");
-    bg.addColorStop(1, "rgba(128,128,128,0)");
-    bCtx.fillStyle = bg;
-    bCtx.beginPath();
-    bCtx.arc(x, y, r, 0, Math.PI * 2);
-    bCtx.fill();
-  }
-
-  return {
-    map: finishTexture(canvas),
-    bumpMap: finishBumpTexture(bumpCanvas),
-  };
+  return materializeTextureSet(getOrBakeBuffers("planet:volcanic", bakeVolcanicPlanetBuffers));
 }
 
-/**
- * 6. Repository Moons — Cratered lunar rock tinted subtly with the parent language's palette.
- */
-export function createCrateredMoonTextures(
-  tintHex: string,
-  seed = 777
+export function createIcePlanetTextures(): PlanetaryTextureSet {
+  return materializeTextureSet(getOrBakeBuffers("planet:ice", bakeIcePlanetBuffers));
+}
+
+export function createPlanetTexturesByArchetype(
+  archetype: PlanetArchetypeId
 ): PlanetaryTextureSet {
-  const w = 256;
-  const h = 128;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
-
-  const bumpCanvas = document.createElement("canvas");
-  bumpCanvas.width = w;
-  bumpCanvas.height = h;
-  const bCtx = bumpCanvas.getContext("2d")!;
-
-  const tint = new THREE.Color(tintHex);
-  const baseCol = new THREE.Color("#52525B").lerp(tint, 0.38);
-  ctx.fillStyle = `#${baseCol.getHexString()}`;
-  ctx.fillRect(0, 0, w, h);
-
-  bCtx.fillStyle = "#808080";
-  bCtx.fillRect(0, 0, w, h);
-
-  const rand = makeSeededRand(seed);
-
-  // Maria dark patches
-  for (let i = 0; i < 8; i++) {
-    const x = rand() * w;
-    const y = 14 + rand() * (h - 28);
-    const r = 10 + rand() * 20;
-    const g = ctx.createRadialGradient(x, y, 1, x, y, r);
-    g.addColorStop(0, "rgba(16, 16, 20, 0.45)");
-    g.addColorStop(1, "rgba(16, 16, 20, 0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+  switch (archetype) {
+    case "ocean":
+      return createOceanPlanetTextures();
+    case "gas-giant":
+      return createGasGiantTextures();
+    case "desert":
+      return createDesertPlanetTextures();
+    case "ice":
+      return createIcePlanetTextures();
+    case "volcanic":
+    default:
+      return createObsidianPlanetTextures();
   }
+}
 
-  // Micro-craters with sunlit rims
-  for (let i = 0; i < 55; i++) {
-    const x = rand() * w;
-    const y = 10 + rand() * (h - 20);
-    const r = 1.5 + Math.pow(rand(), 2) * 8;
-    const cg = ctx.createRadialGradient(x, y, r * 0.15, x, y, r);
-    cg.addColorStop(0, "rgba(18, 18, 22, 0.55)");
-    cg.addColorStop(0.84, "rgba(255, 255, 255, 0.28)");
-    cg.addColorStop(1, "rgba(82, 82, 91, 0)");
-    ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-
-    const bg = bCtx.createRadialGradient(x, y, r * 0.1, x, y, r);
-    bg.addColorStop(0, "rgba(40,40,40,0.75)");
-    bg.addColorStop(0.82, "rgba(210,210,210,0.65)");
-    bg.addColorStop(1, "rgba(128,128,128,0)");
-    bCtx.fillStyle = bg;
-    bCtx.beginPath();
-    bCtx.arc(x, y, r, 0, Math.PI * 2);
-    bCtx.fill();
-  }
-
-  return {
-    map: finishTexture(canvas),
-    bumpMap: finishBumpTexture(bumpCanvas),
-  };
+export function createMoonArchetypeTextures(
+  archetype: MoonArchetypeId
+): PlanetaryTextureSet {
+  return materializeTextureSet(
+    getOrBakeBuffers(`moon:${archetype}`, () => bakeMoonArchetypeBuffers(archetype))
+  );
 }
