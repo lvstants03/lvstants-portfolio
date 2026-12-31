@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | Lý Văn Mỹ",
   },
   description:
-    "Lý Văn Mỹ (LVSTANTS) — Full-Stack Software Engineer chuyên xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp với Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL và MSSQL.",
+    "Lý Văn Mỹ (LVSTANTS) — Full-Stack Software Engineer chuyên xây dựng hệ thống quản trị doanh nghiệp (ERP/Operations), ứng dụng web thời gian thực và tích hợp thanh toán/IoT với Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL và MSSQL.",
   generator: "lvstants.dev",
   keywords: [
     "Lý Văn Mỹ",
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Lý Văn Mỹ | Full-Stack Software Engineer",
     description:
-      "Khám phá các hệ thống GTOS, dự án doanh nghiệp và kỹ năng Full-Stack của Lý Văn Mỹ.",
+      "Khám phá các hệ thống doanh nghiệp (ERP/Operations), ứng dụng web thời gian thực và dự án Full-Stack của Lý Văn Mỹ.",
     url: "https://lvstants-portfolio.vercel.app",
     siteName: "Lý Văn Mỹ Portfolio",
     locale: "vi_VN",
@@ -114,7 +114,7 @@ const jsonLd = {
         "https://www.facebook.com/Myx2406/",
       ],
       description:
-        "Full-Stack Software Engineer với kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp với Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL và MSSQL.",
+        "Full-Stack Software Engineer với kinh nghiệm thực chiến xây dựng hệ thống quản trị doanh nghiệp (ERP/Operations), ứng dụng web thời gian thực và tích hợp thanh toán/IoT với Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL và MSSQL.",
     },
     {
       "@type": "WebSite",

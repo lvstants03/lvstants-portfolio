@@ -2,7 +2,7 @@
   "status": "Full-Stack Software Engineer",
   "headline_p1": "Full-Stack Engineer &",
   "headline_p2": "Enterprise Systems",
-  "bio_desc": "Full-Stack Software Engineer with over 1 year of production experience building Port Terminal Operating Systems (GTOS) and enterprise web applications with Next.js 15, React, TypeScript, Node.js, PostgreSQL, and MSSQL.",
+  "bio_desc": "Full-Stack Software Engineer with over 1 year of production experience building enterprise operations platforms (ERP/SaaS), real-time web applications, and payment/IoT integrations using Next.js 15, React, TypeScript, Node.js, PostgreSQL, and MSSQL.",
   "description": "I am <1>{{name}}</1> — {{bio}}",
   "btn_cv": "Download Official CV",
   "btn_projects": "Explore Projects",
@@ -12,5 +12,5 @@
   "motto": "Next.js 15 · Node.js · FastAPI",
   "core_tech_title": "Core Technologies",
   "stats_exp": "Year Production",
-  "stats_projects": "Live Port Systems"
+  "stats_projects": "Live Production Systems"
 }

@@ -4,7 +4,6 @@
     "roleKey": "backend",
     "duration": "01/2026 - 04/2026",
     "github": "https://github.com/WDP301-Bike-Trade-Platform/Backend",
-    "link": "https://your-demo-link.com",
     "image": "https://s.wordpress.com/mshots/v1/https://github.com/WDP301-Bike-Trade-Platform/Backend?w=800&h=600",
     "technologies": ["NestJS", "TypeScript", "Prisma", "PostgreSQL", "Docker"],
     "descriptionKey": "bike_trade_desc",

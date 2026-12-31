@@ -50,8 +50,8 @@ export default function AboutUsPage() {
           accent={isVi ? "Tư duy Hệ thống." : "Systems Thinking."}
           description={
             isVi
-              ? "Tôi là Lý Văn Mỹ (LVSTANTS), Kỹ sư Phần mềm Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp bằng Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL và MSSQL."
-              : "I am Ly Van My (LVSTANTS), a Full-Stack Software Engineer with over 1 year of production experience building Port Terminal Operating Systems (GTOS) and enterprise web applications with Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL, and MSSQL."
+              ? "Tôi là Lý Văn Mỹ (LVSTANTS), Kỹ sư Phần mềm Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng hệ thống quản trị doanh nghiệp (ERP/Operations), ứng dụng web thời gian thực và tích hợp thanh toán/IoT bằng Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL và MSSQL."
+              : "I am Ly Van My (LVSTANTS), a Full-Stack Software Engineer with over 1 year of production experience building enterprise operations platforms (ERP/SaaS), real-time web applications, and payment/IoT integrations with Next.js 15, TypeScript, Node.js, FastAPI, PostgreSQL, and MSSQL."
           }
           backHref="/"
           backLabel={isVi ? "Quay lại trang chủ" : "Back to Home"}

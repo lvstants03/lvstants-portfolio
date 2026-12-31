@@ -2,7 +2,7 @@
   "name": "Lý Văn Mỹ",
   "role": "Full-Stack Software Engineer",
   "specialization": "Full-Stack Software Engineer",
-  "description": "Kỹ sư Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp với Next.js 15, TypeScript, Node.js, PostgreSQL và MSSQL.",
+  "description": "Kỹ sư Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng hệ thống quản trị doanh nghiệp (ERP/Operations), ứng dụng web thời gian thực và tích hợp thanh toán/IoT với Next.js 15, TypeScript, Node.js, PostgreSQL và MSSQL.",
   "email": "lyvanmy357@gmail.com",
   "phone": "0915 461 265",
   "location": "TP. Hồ Chí Minh, Việt Nam",
@@ -15,8 +15,8 @@
   "cvLink": "/Lý_Văn_Mỹ_cv.pdf",
   "stats": {
     "yearsExp": "1+ Year",
-    "projects": "2 Live Ports",
+    "projects": "2 Live Systems",
     "expLabel": "Production Experience",
-    "projectLabel": "Live Port Systems"
+    "projectLabel": "Live Production Systems"
   }
 }

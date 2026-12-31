@@ -113,7 +113,7 @@ function formatFallbackData(): GitHubRepo[] {
     fullName: `lvstants03/${item.title}`,
     description: "",
     url: item.github,
-    homepage: item.link,
+    homepage: "link" in item && typeof item.link === "string" ? item.link : undefined,
     language: item.technologies?.[0] || "TypeScript",
     stars: 0,
     forks: 0,

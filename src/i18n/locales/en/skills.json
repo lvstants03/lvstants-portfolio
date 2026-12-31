@@ -2,7 +2,7 @@
   "badge": "TECHNICAL EXPERTISE",
   "title": "Skills &",
   "subtitle": "Tech Matrix",
-  "description": "Four core technical pillars forged across production Port Terminal Operating Systems (GTOS), enterprise web apps, and real-time systems.",
+  "description": "Four core technical pillars forged across enterprise operations platforms (ERP), fintech dashboards, and real-time systems.",
   "expertise_label": "Dedicated Fields",
   "certificates_title": "Related Certificates",
   "no_certificates": "Updating...",
@@ -16,7 +16,7 @@
       "capabilities": [
         "Hybrid Next.js 15 SSR + Express custom server organized into repository, service, hook, and store layers",
         "Type-safe state & data grids powered by TanStack Query & Table, Zustand, and Zod schema validation",
-        "Responsive, WCAG-compliant interfaces for banking dashboards and 2D port planning tools"
+        "Responsive, WCAG-compliant interfaces for banking dashboards and interactive 2D scheduling tools"
       ]
     },
     "backend": {
@@ -25,8 +25,8 @@
       "exp": "Real-Time",
       "capabilities": [
         "Node.js, Express.js, NestJS & Python (FastAPI) engineered for high-reliability enterprise workflows",
-        "Socket.IO, WebSockets & Redis Pub/Sub powering live 2D berth planning and real-time feeds",
-        "RBAC permissions, QR/payment idempotency checks, and cross-department OPS/PTC billing pipelines"
+        "Socket.IO, WebSockets & Redis Pub/Sub powering live multi-client state sync and real-time feeds",
+        "RBAC permissions, QR/payment idempotency checks, and multi-tier approval & pricing pipelines"
       ]
     },
     "database": {
@@ -34,7 +34,7 @@
       "desc": "Normalized relational schemas, high-throughput query tuning, and containerized deployments.",
       "exp": "Infrastructure",
       "capabilities": [
-        "PostgreSQL, Microsoft SQL Server (MSSQL), Knex.js & MongoDB for GTOS and OCR pipelines",
+        "PostgreSQL, Microsoft SQL Server (MSSQL), Knex.js & MongoDB for enterprise operations and automation",
         "Redis caching & low-latency state storage across distributed background workers",
         "Containerized services with Docker, Docker Compose, Nginx Gateway, and Git workflows"
       ]
@@ -44,9 +44,9 @@
       "desc": "Direct browser-to-hardware industrial bridges and production third-party system integrations.",
       "exp": "Integrations",
       "capabilities": [
-        "Web Serial API reading live weight data from VT-200 scale indicators alongside 3-camera live view",
-        "Production BKAV e-Invoice lifecycle (CmdType 303), automated line-item splitting & UTC+7 normalization",
-        "OCR camera gate automation for seaport containers and TCBS API integration for margin risk monitoring"
+        "Web Serial API streaming live industrial scale readings alongside multi-camera live verification",
+        "Production e-Invoice lifecycle management (BKAV), automated line-item splitting & UTC+7 normalization",
+        "OCR camera automation pipelines and financial API integrations for real-time risk monitoring"
       ]
     }
   }

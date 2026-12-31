@@ -2,7 +2,7 @@
   "status": "Kỹ sư Phần mềm Full-Stack",
   "headline_p1": "Kỹ sư Full-Stack &",
   "headline_p2": "Hệ thống Doanh nghiệp",
-  "bio_desc": "Kỹ sư Phần mềm Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp bằng Next.js 15, React, TypeScript, Node.js, PostgreSQL và MSSQL.",
+  "bio_desc": "Kỹ sư Phần mềm Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng hệ thống quản trị doanh nghiệp (ERP/Operations), ứng dụng web thời gian thực và tích hợp thanh toán/IoT bằng Next.js 15, React, TypeScript, Node.js, PostgreSQL và MSSQL.",
   "description": "Tôi là <1>{{name}}</1> — {{bio}}",
   "btn_cv": "Tải CV chính thức",
   "btn_projects": "Xem các dự án",
@@ -12,5 +12,5 @@
   "motto": "Next.js 15 · Node.js · FastAPI",
   "core_tech_title": "Công nghệ cốt lõi",
   "stats_exp": "Năm KN Production",
-  "stats_projects": "Hệ thống Cảng vận hành"
+  "stats_projects": "Hệ thống Production"
 }
