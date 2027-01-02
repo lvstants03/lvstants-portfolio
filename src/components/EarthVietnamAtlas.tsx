@@ -516,19 +516,6 @@ function EarthGlobeCanvas({
     const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
     globeGroup.add(atmoMesh);
 
-    // Subtle Outer Orbital Ring
-    const ringGeo = new THREE.RingGeometry(globeRadius * 1.18, globeRadius * 1.186, 128);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xe5b85c,
-      transparent: true,
-      opacity: 0.16,
-      side: THREE.DoubleSide,
-    });
-    const orbitalRing = new THREE.Mesh(ringGeo, ringMat);
-    orbitalRing.rotation.x = Math.PI / 2 - 0.32;
-    orbitalRing.rotation.y = 0.25;
-    scene.add(orbitalRing);
-
     // Interactive Station Markers + Hit Targets (refined smaller radius to keep Vietnam coastline clear)
     const markerGeo = new THREE.SphereGeometry(0.024, 14, 14);
     const hitGeo = new THREE.SphereGeometry(0.11, 10, 10);
@@ -877,8 +864,6 @@ function EarthGlobeCanvas({
       (vnLines.material as THREE.Material).dispose();
       atmoGeo.dispose();
       atmoMat.dispose();
-      ringGeo.dispose();
-      ringMat.dispose();
       markerGeo.dispose();
       hitGeo.dispose();
       hitMat.dispose();
@@ -1566,10 +1551,11 @@ function VietnamDetailedSvg({
             </g>
           ))}
 
-          {/* Observatory Latitude / Longitude Grid Lines */}
-          {[10, 14, 18, 22].map((lat) => {
-            const p1 = projectVietnamCoord(VIETNAM_MAP_BOUNDS.minLon, lat);
-            const p2 = projectVietnamCoord(VIETNAM_MAP_BOUNDS.maxLon, lat);
+          {/* Observatory Latitude / Longitude Grid Lines (extended across expanded regional bounds) */}
+          {[2, 6, 10, 14, 18, 22, 26, 30].map((lat) => {
+            const p1 = projectVietnamCoord(86, lat);
+            const p2 = projectVietnamCoord(128, lat);
+            const showLabel = lat >= 10 && lat <= 22;
             return (
               <g key={`lat-${lat}`} pointerEvents="none">
                 <line
@@ -1581,22 +1567,25 @@ function VietnamDetailedSvg({
                   strokeWidth={0.8 / zoom.scale}
                   strokeDasharray="3 6"
                 />
-                <text
-                  x={VIETNAM_MAP_BOUNDS.padX + 6}
-                  y={p1.y - 4}
-                  textAnchor="start"
-                  fill="rgba(161,161,170,0.42)"
-                  fontSize={8.5 / Math.sqrt(zoom.scale)}
-                  fontFamily="var(--font-mono)"
-                >
-                  {lat}°N
-                </text>
+                {showLabel && (
+                  <text
+                    x={VIETNAM_MAP_BOUNDS.padX + 6}
+                    y={p1.y - 4}
+                    textAnchor="start"
+                    fill="rgba(161,161,170,0.42)"
+                    fontSize={8.5 / Math.sqrt(zoom.scale)}
+                    fontFamily="var(--font-mono)"
+                  >
+                    {lat}°N
+                  </text>
+                )}
               </g>
             );
           })}
-          {[104, 108, 112].map((lon) => {
-            const p1 = projectVietnamCoord(lon, VIETNAM_MAP_BOUNDS.maxLat);
-            const p2 = projectVietnamCoord(lon, VIETNAM_MAP_BOUNDS.minLat);
+          {[92, 96, 100, 104, 108, 112, 116, 120, 124].map((lon) => {
+            const p1 = projectVietnamCoord(lon, 34);
+            const p2 = projectVietnamCoord(lon, -4);
+            const showLabel = lon === 104 || lon === 108 || lon === 112;
             const labelY = lon === 104 ? 742 : 104;
             return (
               <g key={`lon-${lon}`} pointerEvents="none">
@@ -1609,15 +1598,17 @@ function VietnamDetailedSvg({
                   strokeWidth={0.8 / zoom.scale}
                   strokeDasharray="3 6"
                 />
-                <text
-                  x={p1.x + 4}
-                  y={labelY}
-                  fill="rgba(161,161,170,0.42)"
-                  fontSize={8.5 / Math.sqrt(zoom.scale)}
-                  fontFamily="var(--font-mono)"
-                >
-                  {lon}°E
-                </text>
+                {showLabel && (
+                  <text
+                    x={p1.x + 4}
+                    y={labelY}
+                    fill="rgba(161,161,170,0.42)"
+                    fontSize={8.5 / Math.sqrt(zoom.scale)}
+                    fontFamily="var(--font-mono)"
+                  >
+                    {lon}°E
+                  </text>
+                )}
               </g>
             );
           })}
