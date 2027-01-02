@@ -57,9 +57,9 @@ export default function ComingSoon({ title, description, backUrl = "/" }: Coming
           </svg>
         </div>
 
-        <div className="inline-flex items-center gap-3 text-xs font-mono text-ink-muted">
+        <div className="inline-flex items-center gap-3 text-xs font-sans font-medium text-ink-muted">
           <span className="w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(229,184,92,0.85)]" />
-          <span className="uppercase tracking-[0.2em]">
+          <span className="uppercase tracking-[0.14em]">
             {isVi ? "Quỹ đạo Đang Thiết lập · Sắp ra mắt" : "Orbit In Preparation · Coming Soon"}
           </span>
         </div>

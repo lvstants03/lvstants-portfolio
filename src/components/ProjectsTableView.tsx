@@ -124,8 +124,8 @@ export default function ProjectsTableView({ repos }: ProjectsTableViewProps) {
       <div className="surface-panel rounded-2xl overflow-hidden">
         <div className="overflow-x-auto max-h-[560px] overflow-y-auto custom-scrollbar">
           <table className="w-full text-left border-collapse min-w-[760px]">
-            <thead className="sticky top-0 z-10 bg-surface-1/95 backdrop-blur-md border-b border-white/[0.08]">
-              <tr className="text-[11px] font-mono uppercase tracking-[0.14em] text-ink-muted">
+            <thead className="sticky top-0 z-10 bg-surface-1 border-b border-white/[0.08]">
+              <tr className="text-[11px] font-sans font-medium uppercase tracking-[0.12em] text-ink-muted">
                 <th className="py-3.5 px-5 w-[28%] font-medium">
                   <button
                     type="button"

@@ -196,11 +196,11 @@ HÀNH ĐỘNG HỆ THỐNG (FUNCTION CALLING):
     }
     // 7. Navigation
     else if (lower.includes("dự án") || lower.includes("project") || lower.includes("cảng mỹ thủy") || lower.includes("gtos")) {
-      response = "Đang chuyển đến phần Dự án. Mỹ phụ trách thiết kế bản đồ BA Map 2D và engine xếp dỡ hàng hóa Cảng Mỹ Thủy MTIP.";
+      response = "Đang chuyển đến phần Dự án. Mỹ đã triển khai các hệ thống vận hành doanh nghiệp quy mô lớn như GTOS Dung Quất, GTOS MTIP, nền tảng ngân hàng BIDV cùng các dự án FinTech và OSINT thời gian thực.";
       action = "NAVIGATE_SECTION";
       target = "projects";
     } else if (lower.includes("kinh nghiệm") || lower.includes("làm việc") || lower.includes("ceh") || lower.includes("experience")) {
-      response = "Đang chuyển đến phần Kinh nghiệm. Mỹ có thời gian thực chiến từ đầu năm 2025 đến nay tại CEH Platform về hệ thống Cảng biển và Ngân hàng BIDV.";
+      response = "Đang chuyển đến phần Kinh nghiệm. Mỹ có thời gian thực chiến từ đầu năm 2025 đến nay tại CEH Platform về các hệ thống vận hành doanh nghiệp, bản đồ 2D, tích hợp IoT và Ngân hàng BIDV.";
       action = "NAVIGATE_SECTION";
       target = "experience";
     } else if (lower.includes("kỹ năng") || lower.includes("công nghệ") || lower.includes("skill") || lower.includes("tech")) {

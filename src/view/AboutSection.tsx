@@ -1,11 +1,21 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import aboutData from "@/data/about.json";
 import { SectionHeader } from "@/components/ui/section-header";
+
+const EarthVietnamAtlas = dynamic(() => import("@/components/EarthVietnamAtlas"), {
+  ssr: false,
+  loading: () => (
+    <div className="surface-panel bg-surface-1/90 rounded-2xl border border-white/[0.08] h-[560px] flex items-center justify-center text-xs font-sans text-ink-muted">
+      Loading Planetary Atlas...
+    </div>
+  ),
+});
 
 export default function AboutSection() {
   const { t, i18n } = useTranslation();
@@ -49,7 +59,7 @@ export default function AboutSection() {
           action={
             <Link
               href="/about-us"
-              className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-[0.14em] text-ink-secondary hover:text-accent transition-colors group"
+              className="inline-flex items-center gap-1.5 text-xs font-sans font-medium tracking-[0.04em] text-ink-secondary hover:text-accent transition-colors group"
             >
               <span>{isVi ? "Xem hồ sơ chi tiết" : "Full Engineering Dossier"}</span>
               <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -77,8 +87,10 @@ export default function AboutSection() {
             {/* Two Engineering Principles */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-7 border-t border-white/[0.08]">
               <div className="space-y-1.5">
-                <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-accent">
-                  01 / {isVi ? "Kiến trúc" : "Architecture"}
+                <span className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-accent">
+                  <span className="font-mono tabular">01</span>
+                  <span className="text-accent/50">/</span>
+                  <span>{isVi ? "Kiến trúc" : "Architecture"}</span>
                 </span>
                 <h4 className="text-base font-semibold text-ink-primary">
                   {t("about.clean_code", { defaultValue: "Clean Code & Architecture" })}
@@ -91,8 +103,10 @@ export default function AboutSection() {
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-accent">
-                  02 / {isVi ? "Hiệu năng" : "Performance"}
+                <span className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-accent">
+                  <span className="font-mono tabular">02</span>
+                  <span className="text-accent/50">/</span>
+                  <span>{isVi ? "Hiệu năng" : "Performance"}</span>
                 </span>
                 <h4 className="text-base font-semibold text-ink-primary">
                   {t("about.perf_ui", { defaultValue: "Performance-First UI" })}
@@ -146,12 +160,12 @@ export default function AboutSection() {
               <circle cx="120" cy="42" r="2" fill="currentColor" />
             </svg>
 
-            <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted pb-4 mb-5 border-b border-white/[0.07]">
-              <span className="inline-flex items-center gap-2">
+            <div className="relative z-10 flex items-center justify-between text-[11px] font-sans font-medium text-ink-muted pb-4 mb-5 border-b border-white/[0.07]">
+              <span className="inline-flex items-center gap-2 uppercase tracking-[0.12em]">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                 <span>{isVi ? "Hồ sơ Quan sát" : "Observatory Profile"}</span>
               </span>
-              <span className="text-accent tabular">10.82°N · 106.63°E</span>
+              <span className="text-accent font-mono tabular">10.82°N · 106.63°E</span>
             </div>
 
             <div className="relative z-10 pb-5 border-b border-white/[0.08] space-y-4">
@@ -171,7 +185,7 @@ export default function AboutSection() {
                       defaultValue: "Bachelor of Software Engineering",
                     })}
                   </div>
-                  <div className="text-xs font-mono text-ink-muted mt-0.5">
+                  <div className="text-xs font-sans text-ink-muted mt-0.5">
                     {t("about.education.university", { defaultValue: "FPT University" })}
                   </div>
                 </div>
@@ -179,10 +193,12 @@ export default function AboutSection() {
 
               {/* Orbital Education Trajectory Track */}
               <div className="pt-1">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-ink-muted mb-2">
-                  <span className="tabular">11/2021</span>
-                  <span className="text-accent">{isVi ? "Quỹ đạo Đào tạo" : "Academic Orbit"}</span>
-                  <span className="tabular text-ink-primary">05/2026</span>
+                <div className="flex items-center justify-between text-[11px] font-sans font-medium text-ink-muted mb-2">
+                  <span className="font-mono tabular">11/2021</span>
+                  <span className="text-accent tracking-[0.06em]">
+                    {isVi ? "Quỹ đạo Đào tạo" : "Academic Orbit"}
+                  </span>
+                  <span className="font-mono tabular text-ink-primary">05/2026</span>
                 </div>
                 <div className="relative h-1.5 w-full rounded-full bg-white/[0.06] overflow-visible flex items-center">
                   <div className="h-full w-full rounded-full bg-gradient-to-r from-accent/35 via-accent/75 to-accent" />
@@ -204,11 +220,13 @@ export default function AboutSection() {
                   key={spec.label}
                   className="py-3.5 flex items-baseline justify-between gap-4 text-sm"
                 >
-                  <dt className="text-xs font-mono text-ink-muted shrink-0">{spec.label}</dt>
+                  <dt className="text-xs font-sans font-medium text-ink-muted shrink-0">
+                    {spec.label}
+                  </dt>
                   <dd
                     className={`text-right font-medium leading-snug ${
                       spec.accent
-                        ? "text-accent font-mono text-xs"
+                        ? "text-accent font-sans text-xs"
                         : "text-ink-primary text-xs sm:text-[13px]"
                     }`}
                   >
@@ -218,6 +236,30 @@ export default function AboutSection() {
               ))}
             </dl>
           </div>
+        </div>
+
+        {/* Interactive Planetary Atlas: 3D Earth Globe -> Expanded 63-Province Vietnam Map */}
+        <div className="mt-16 pt-12 border-t border-white/[0.08] space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs font-sans font-medium uppercase tracking-[0.12em] text-accent">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                <span>{isVi ? "Bản đồ Địa lý & Dấu ấn Thực tế" : "Planetary & Geographic Footprint"}</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-semibold text-ink-primary tracking-[-0.02em] mt-1.5">
+                {isVi
+                  ? "Từ Sa Đéc, Đồng Tháp đến các hệ thống vận hành khắp Việt Nam"
+                  : "From Sa Dec, Dong Thap to live production systems across Vietnam"}
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm font-sans text-ink-secondary max-w-md">
+              {isVi
+                ? "Xoay Hành tinh Trái Đất 3D hoặc bấm vào Việt Nam để mở rộng bản đồ chi tiết 63 tỉnh/thành cùng toàn bộ dự án gắn theo địa danh."
+                : "Orbit the 3D Earth globe or click Vietnam to expand the detailed 63-province vector atlas with every location-bound milestone."}
+            </p>
+          </div>
+
+          <EarthVietnamAtlas />
         </div>
 
         {/* 3 Core Disciplines — Connected Constellation Nodes */}

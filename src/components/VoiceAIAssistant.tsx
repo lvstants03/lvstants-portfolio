@@ -417,10 +417,10 @@ export default function VoiceAIAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed bottom-20 right-4 sm:right-6 z-[93] pointer-events-auto max-w-xs sm:max-w-sm w-auto px-4 py-3 rounded-2xl bg-surface-1/95 border border-white/[0.12] shadow-2xl backdrop-blur-2xl text-xs space-y-2"
+            className="fixed bottom-20 right-4 sm:right-6 z-[93] pointer-events-auto max-w-xs sm:max-w-sm w-auto px-4 py-3 rounded-2xl bg-surface-1/96 border border-white/[0.12] shadow-2xl text-xs space-y-2"
           >
             <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-1.5">
-              <div className="flex items-center gap-1.5 text-ink-primary font-mono text-[10px] uppercase tracking-[0.14em]">
+              <div className="flex items-center gap-1.5 text-ink-primary font-sans font-medium text-[11px] uppercase tracking-[0.08em]">
                 <Radio className={`w-3 h-3 ${isLiveActive ? "text-live" : "text-ink-muted"}`} />
                 <span>
                   {isMuted
@@ -430,12 +430,12 @@ export default function VoiceAIAssistant() {
                     : isVi ? "Tạm dừng" : "Paused"}
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-ink-muted">4s</span>
+              <span className="text-[10px] font-mono text-ink-muted tabular">4s</span>
             </div>
 
             {userSpeech && (
               <div className="flex items-start gap-2 text-ink-secondary">
-                <span className="font-mono text-ink-muted text-[10px] shrink-0 uppercase">
+                <span className="font-sans font-medium text-ink-muted text-[11px] shrink-0">
                   {isVi ? "Bạn" : "You"}:
                 </span>
                 <span className="font-medium text-ink-primary">{userSpeech}</span>

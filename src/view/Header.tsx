@@ -81,7 +81,7 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
     <header
       className={`fixed top-0 inset-x-0 z-[100] transition-all duration-300 ${
         scrolled
-          ? "bg-canvas/85 backdrop-blur-xl border-b border-white/[0.08]"
+          ? "bg-canvas/90 backdrop-blur-md border-b border-white/[0.08]"
           : "bg-transparent border-b border-transparent"
       }`}
     >
@@ -216,7 +216,7 @@ export default function Header({ activeSection, onNavigate }: HeaderProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="lg:hidden border-b border-white/[0.08] bg-canvas/98 backdrop-blur-2xl px-6 py-6 shadow-2xl"
+            className="lg:hidden border-b border-white/[0.08] bg-canvas/98 px-6 py-6 shadow-2xl"
           >
             <div className="flex flex-col divide-y divide-white/[0.06]">
               {navigationItems.map((item, idx) => {

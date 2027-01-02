@@ -405,12 +405,12 @@ export default function HandGestureScroll() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className={`fixed bottom-20 right-6 z-[92] pointer-events-auto p-3 rounded-2xl border shadow-2xl backdrop-blur-2xl space-y-2 text-ink-primary w-[204px] transition-colors ${
+            className={`fixed bottom-20 right-6 z-[92] pointer-events-auto p-3 rounded-2xl border shadow-2xl space-y-2 text-ink-primary w-[204px] transition-colors ${
               gesture === "FIST_BRAKE"
-                ? "bg-surface-1/95 border-danger/60"
+                ? "bg-surface-1/96 border-danger/60"
                 : gesture === "ONE_FINGER_UP" || gesture === "TWO_FINGERS_DOWN"
-                ? "bg-surface-1/95 border-accent/60"
-                : "bg-surface-1/95 border-white/[0.12]"
+                ? "bg-surface-1/96 border-accent/60"
+                : "bg-surface-1/96 border-white/[0.12]"
             }`}
           >
             <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/[0.08]">
@@ -438,7 +438,7 @@ export default function HandGestureScroll() {
               />
 
               {!isLoaded && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-canvas/90 text-[10px] font-mono text-ink-secondary gap-2">
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-canvas/90 text-[11px] font-sans text-ink-secondary gap-2">
                   <div className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                   <span>{isVi ? "Đang khởi động..." : "Initializing..."}</span>
                 </div>
@@ -446,7 +446,7 @@ export default function HandGestureScroll() {
             </div>
 
             <div className="pt-0.5 text-center space-y-1">
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono font-medium">
+              <div className="flex items-center justify-center gap-1.5 text-[11px] font-sans font-medium">
                 {gesture === "FIST_BRAKE" ? (
                   <span className="text-danger flex items-center gap-1">
                     <OctagonAlert className="w-3.5 h-3.5" />

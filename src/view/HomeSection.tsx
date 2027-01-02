@@ -171,11 +171,13 @@ export default function HomeView() {
   const metrics = [
     {
       value: "1+",
-      label: isVi ? "Năm KN Production" : "Year Production",
+      label: t("home.stats_exp", { defaultValue: isVi ? "Năm KN Production" : "Year Production" }),
     },
     {
       value: "2",
-      label: isVi ? "Hệ thống Cảng GTOS" : "Production Port Systems",
+      label: t("home.stats_projects", {
+        defaultValue: isVi ? "Hệ thống Production" : "Live Production Systems",
+      }),
     },
     {
       value: "5",
@@ -453,24 +455,24 @@ export default function HomeView() {
                         </div>
                       </div>
 
-                      <dl className="divide-y divide-white/[0.07] text-xs font-mono">
+                      <dl className="divide-y divide-white/[0.07] text-xs font-sans">
                         <div className="py-2.5 flex justify-between gap-3">
-                          <dt className="text-ink-muted">{isVi ? "Tọa độ" : "Coordinates"}</dt>
-                          <dd className="text-ink-primary tabular">10.82°N · 106.63°E</dd>
+                          <dt className="text-ink-muted font-medium">{isVi ? "Tọa độ" : "Coordinates"}</dt>
+                          <dd className="text-ink-primary font-mono tabular">10.82°N · 106.63°E</dd>
                         </div>
                         <div className="py-2.5 flex justify-between gap-3">
-                          <dt className="text-ink-muted">{isVi ? "Đào tạo" : "Education"}</dt>
-                          <dd className="text-ink-primary">
+                          <dt className="text-ink-muted font-medium">{isVi ? "Đào tạo" : "Education"}</dt>
+                          <dd className="text-ink-primary font-medium">
                             {t("home.university", { defaultValue: "FPT University" })}
                           </dd>
                         </div>
                         <div className="py-2.5 flex justify-between gap-3">
-                          <dt className="text-ink-muted">{isVi ? "Niên khóa" : "Academic Orbit"}</dt>
-                          <dd className="text-accent tabular">11/2021 – 05/2026</dd>
+                          <dt className="text-ink-muted font-medium">{isVi ? "Niên khóa" : "Academic Orbit"}</dt>
+                          <dd className="text-accent font-mono tabular">11/2021 – 05/2026</dd>
                         </div>
                         <div className="py-2.5 flex justify-between gap-3">
-                          <dt className="text-ink-muted">{isVi ? "Trọng tâm" : "Specialty"}</dt>
-                          <dd className="text-ink-primary">GTOS · Enterprise Web</dd>
+                          <dt className="text-ink-muted font-medium">{isVi ? "Trọng tâm" : "Specialty"}</dt>
+                          <dd className="text-ink-primary font-medium">ERP/Operations · Enterprise Web</dd>
                         </div>
                       </dl>
                     </div>
@@ -499,7 +501,7 @@ export default function HomeView() {
                             name: homeData.name,
                             bio: t("home.bio_desc", {
                               defaultValue:
-                                "Kỹ sư Phần mềm Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng Hệ thống Điều hành Cảng biển (GTOS) và ứng dụng web doanh nghiệp.",
+                                "Kỹ sư Phần mềm Full-Stack với hơn 1 năm kinh nghiệm thực chiến xây dựng hệ thống quản trị doanh nghiệp (ERP/Operations), ứng dụng web thời gian thực và tích hợp thanh toán/IoT.",
                             }),
                           }}
                         >
@@ -514,11 +516,11 @@ export default function HomeView() {
                   {activePhase === "quarter" && (
                     <div className="space-y-4">
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em]">
+                        <div className="flex items-center justify-between text-[11px] font-sans font-medium uppercase tracking-[0.1em]">
                           <span className="text-accent">
                             {isVi ? "Bán cầu Sáng · Frontend" : "Lit Hemisphere · Frontend"}
                           </span>
-                          <span className="text-ink-muted">04</span>
+                          <span className="text-ink-muted font-mono tabular">04</span>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {frontendStack.map((tech) => {
@@ -537,11 +539,11 @@ export default function HomeView() {
                       </div>
 
                       <div className="pt-3 border-t border-white/[0.07] space-y-2">
-                        <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em]">
+                        <div className="flex items-center justify-between text-[11px] font-sans font-medium uppercase tracking-[0.1em]">
                           <span className="text-ink-secondary">
                             {isVi ? "Bán cầu Tối · Backend & Data" : "Shadow Hemisphere · Backend"}
                           </span>
-                          <span className="text-ink-muted">08</span>
+                          <span className="text-ink-muted font-mono tabular">08</span>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {backendStack.map((tech) => {
@@ -575,10 +577,10 @@ export default function HomeView() {
                             key={metric.label}
                             className="flex items-baseline justify-between gap-4 px-4 py-3 rounded-xl bg-canvas/70 border border-white/[0.07]"
                           >
-                            <span className="text-xs font-mono text-ink-secondary">
+                            <span className="text-xs font-sans font-medium text-ink-secondary">
                               {metric.label}
                             </span>
-                            <span className="text-2xl font-bold text-accent tabular">
+                            <span className="text-2xl font-bold font-mono text-accent tabular">
                               {metric.value}
                             </span>
                           </div>
@@ -613,7 +615,7 @@ export default function HomeView() {
                             href={href}
                             target={href.startsWith("mailto:") ? undefined : "_blank"}
                             rel={href.startsWith("mailto:") ? undefined : "noreferrer"}
-                            className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-canvas/75 border border-white/[0.09] hover:border-accent/55 text-xs font-mono text-ink-secondary hover:text-ink-primary transition-colors"
+                            className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-canvas/75 border border-white/[0.09] hover:border-accent/55 text-xs font-sans font-medium text-ink-secondary hover:text-ink-primary transition-colors"
                           >
                             <span className="inline-flex items-center gap-2">
                               <Icon className="w-3.5 h-3.5 text-accent" />
@@ -630,8 +632,11 @@ export default function HomeView() {
                   {activePhase === "today" && todayLunar && (
                     <div className="space-y-4">
                       <div>
-                        <div className="text-[11px] font-mono text-ink-muted tabular">
-                          {isVi ? `Bầu trời Việt Nam · ${todayLunar.dateLabelVi}` : `Vietnam Sky · ${todayLunar.dateLabelEn}`}
+                        <div className="text-xs font-sans text-ink-muted">
+                          <span>{isVi ? "Bầu trời Việt Nam · " : "Vietnam Sky · "}</span>
+                          <span className="font-mono tabular">
+                            {isVi ? todayLunar.dateLabelVi : todayLunar.dateLabelEn}
+                          </span>
                         </div>
                         <h2 className="text-xl font-bold text-ink-primary tracking-tight mt-1">
                           {isVi ? todayLunar.name.vi : todayLunar.name.en}
@@ -640,12 +645,14 @@ export default function HomeView() {
 
                       {/* Real-time Illumination Progress Bar */}
                       <div className="space-y-1.5">
-                        <div className="flex justify-between text-[11px] font-mono tabular">
-                          <span className="text-accent">
-                            {isVi ? "Độ sáng" : "Illuminated"} {todayLunar.illuminationPct}%
+                        <div className="flex justify-between text-xs font-sans">
+                          <span className="text-accent font-medium">
+                            {isVi ? "Độ sáng" : "Illuminated"}{" "}
+                            <span className="font-mono tabular">{todayLunar.illuminationPct}%</span>
                           </span>
                           <span className="text-ink-muted">
-                            {isVi ? "Che khuất" : "Shadow"} {todayLunar.shadowPct}%
+                            {isVi ? "Che khuất" : "Shadow"}{" "}
+                            <span className="font-mono tabular">{todayLunar.shadowPct}%</span>
                           </span>
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
@@ -656,16 +663,17 @@ export default function HomeView() {
                         </div>
                       </div>
 
-                      <dl className="divide-y divide-white/[0.07] text-xs font-mono">
+                      <dl className="divide-y divide-white/[0.07] text-xs font-sans">
                         <div className="py-2 flex justify-between gap-3">
-                          <dt className="text-ink-muted">{isVi ? "Tuổi trăng" : "Lunar Age"}</dt>
-                          <dd className="text-ink-primary tabular">
-                            {todayLunar.ageDays} / 29.5 {isVi ? "ngày" : "days"}
+                          <dt className="text-ink-muted font-medium">{isVi ? "Tuổi trăng" : "Lunar Age"}</dt>
+                          <dd className="text-ink-primary">
+                            <span className="font-mono tabular">{todayLunar.ageDays} / 29.5</span>{" "}
+                            {isVi ? "ngày" : "days"}
                           </dd>
                         </div>
                         <div className="py-2 flex justify-between gap-3">
-                          <dt className="text-ink-muted">{isVi ? "Xu hướng" : "Trend"}</dt>
-                          <dd className="text-accent">
+                          <dt className="text-ink-muted font-medium">{isVi ? "Xu hướng" : "Trend"}</dt>
+                          <dd className="text-accent font-medium">
                             {todayLunar.isWaxing
                               ? isVi
                                 ? "Đang tròn dần (Waxing)"
@@ -676,16 +684,18 @@ export default function HomeView() {
                           </dd>
                         </div>
                         <div className="py-2 flex justify-between gap-3">
-                          <dt className="text-ink-muted">{isVi ? "Góc pha" : "Phase Angle"}</dt>
-                          <dd className="text-ink-primary tabular">{todayLunar.angleDeg}°</dd>
+                          <dt className="text-ink-muted font-medium">{isVi ? "Góc pha" : "Phase Angle"}</dt>
+                          <dd className="text-ink-primary font-mono tabular">{todayLunar.angleDeg}°</dd>
                         </div>
                         <div className="py-2 flex justify-between gap-3">
-                          <dt className="text-ink-muted">
+                          <dt className="text-ink-muted font-medium">
                             {isVi ? "Thủy triều biển" : "Ocean Tide"}
                           </dt>
-                          <dd className="text-accent tabular">
-                            {isVi ? todayLunar.tide.label.vi : todayLunar.tide.label.en} (+
-                            {todayLunar.tide.rangeMeters.toFixed(1)}m)
+                          <dd className="text-accent font-medium">
+                            {isVi ? todayLunar.tide.label.vi : todayLunar.tide.label.en}{" "}
+                            <span className="font-mono tabular">
+                              (+{todayLunar.tide.rangeMeters.toFixed(1)}m)
+                            </span>
                           </dd>
                         </div>
                       </dl>
@@ -695,13 +705,13 @@ export default function HomeView() {
               </AnimatePresence>
 
               {/* HUD Footer Phase Indicator */}
-              <div className="pt-4 mt-4 border-t border-white/[0.07] flex items-center justify-between text-[10px] font-mono text-ink-muted">
+              <div className="pt-4 mt-4 border-t border-white/[0.07] flex items-center justify-between text-[11px] font-sans text-ink-muted">
                 <span>
                   {isVi
                     ? "Bấm từng pha trăng để xoay ánh sáng 3D"
                     : "Select any phase to orbit 3D sunlight"}
                 </span>
-                <span className="text-accent tabular">
+                <span className="text-accent font-mono tabular">
                   {activePhase === "today" ? "LIVE" : `${currentPreset.index}/05`}
                 </span>
               </div>

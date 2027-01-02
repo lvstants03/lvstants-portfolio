@@ -259,14 +259,14 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
     <div className="mb-20">
       {/* Top Control Header: Sector Telemetry + View Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
+        <div className="flex items-center gap-3 text-xs font-sans font-medium uppercase tracking-[0.12em] text-ink-muted">
           <span className="w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(229,184,92,0.85)]" />
           <span>
             {isVi
               ? "Vòng Quỹ Đạo Dự Án Tiêu Biểu"
               : "Flagship Missions · 3D Orbital Deck"}
           </span>
-          <span className="hidden sm:inline text-accent tabular">
+          <span className="hidden sm:inline text-accent font-mono tabular">
             M-0{activeIndex + 1} / M-0{total}
           </span>
         </div>
@@ -281,7 +281,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
             type="button"
             onClick={() => setDeckMode("orbit")}
             aria-pressed={deckMode === "orbit"}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-sans font-medium transition-colors cursor-pointer ${
               deckMode === "orbit"
                 ? "bg-accent text-canvas font-semibold"
                 : "text-ink-muted hover:text-ink-primary"
@@ -294,7 +294,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
             type="button"
             onClick={() => setDeckMode("grid")}
             aria-pressed={deckMode === "grid"}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-sans font-medium transition-colors cursor-pointer ${
               deckMode === "grid"
                 ? "bg-accent text-canvas font-semibold"
                 : "text-ink-muted hover:text-ink-primary"
@@ -350,7 +350,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
             </svg>
 
             {/* Top Stage Telemetry HUD */}
-            <div className="pointer-events-none absolute top-4 inset-x-6 z-40 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted">
+            <div className="pointer-events-none absolute top-4 inset-x-6 z-40 flex items-center justify-between text-[11px] font-sans font-medium uppercase tracking-[0.12em] text-ink-muted">
               <span>
                 {activeStudy.scope === "personal"
                   ? isVi
@@ -360,7 +360,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
                     ? "PHÂN KHU A · HỆ THỐNG DOANH NGHIỆP"
                     : "SECTOR A · ENTERPRISE MISSION"}
               </span>
-              <span className="hidden sm:inline text-ink-muted/80">
+              <span className="hidden sm:inline normal-case tracking-normal text-ink-muted/85">
                 {isVi ? "Kéo ngang hoặc bấm thẻ 2 bên để xoay" : "Drag or click flanking stations to orbit"}
               </span>
             </div>
@@ -426,12 +426,12 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
 
                     {/* Bottom Mission Briefing Content */}
                     <div className="p-5 sm:p-6 space-y-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                        <span className="text-accent uppercase tracking-[0.14em]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-sans">
+                        <span className="text-accent font-medium uppercase tracking-[0.08em]">
                           {isVi ? study.domain.vi : study.domain.en}
                         </span>
                         {study.period ? (
-                          <span className="text-ink-muted tabular">
+                          <span className="text-ink-muted font-mono text-[11px] tabular">
                             {isVi ? study.period.vi : study.period.en}
                           </span>
                         ) : (
@@ -447,7 +447,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
 
                       <p
                         className={`text-xs sm:text-sm text-ink-secondary leading-[1.68] ${
-                          isCenter ? "line-clamp-4" : "line-clamp-2"
+                          isCenter ? "" : "line-clamp-2"
                         }`}
                       >
                         {isVi ? study.summary.vi : study.summary.en}
@@ -467,7 +467,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
 
                       {/* Footer Action Bar */}
                       <div className="pt-3.5 border-t border-white/[0.07] flex items-center justify-between gap-3">
-                        <span className="text-[11px] font-mono text-ink-muted truncate">
+                        <span className="text-xs font-sans text-ink-muted truncate">
                           {isVi ? study.metric.label.vi : study.metric.label.en}
                         </span>
 
@@ -477,14 +477,14 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
                             target="_blank"
                             rel="noopener noreferrer"
                             tabIndex={isCenter ? 0 : -1}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-accent/45 bg-accent/[0.12] hover:bg-accent text-accent hover:text-canvas text-xs font-mono font-semibold transition-all duration-200 shrink-0"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-accent/45 bg-accent/[0.12] hover:bg-accent text-accent hover:text-canvas text-xs font-sans font-semibold transition-all duration-200 shrink-0"
                           >
                             <span className="w-1.5 h-1.5 rounded-full bg-live group-hover:bg-current" />
                             <span>{isVi ? "Đường dẫn sản phẩm" : "Product Link"}</span>
                             <ArrowUpRight className="w-3.5 h-3.5" />
                           </a>
                         ) : (
-                          <span className="text-[11px] font-mono text-ink-muted px-2.5 py-1 rounded-md border border-white/[0.08] shrink-0">
+                          <span className="text-xs font-sans text-ink-muted px-2.5 py-1 rounded-md border border-white/[0.08] shrink-0">
                             {study.scope === "personal"
                               ? isVi
                                 ? "Dự án Cá nhân"
@@ -526,7 +526,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
               type="button"
               onClick={goPrev}
               aria-label={isVi ? "Dự án trước" : "Previous mission"}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-1/90 border border-white/[0.1] text-xs font-mono text-ink-primary active:border-accent"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-1/90 border border-white/[0.1] text-xs font-sans font-medium text-ink-primary active:border-accent"
             >
               <ChevronLeft className="w-4 h-4 text-accent" />
               <span>{isVi ? "Trước" : "Prev"}</span>
@@ -538,7 +538,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
               type="button"
               onClick={goNext}
               aria-label={isVi ? "Dự án tiếp theo" : "Next mission"}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-1/90 border border-white/[0.1] text-xs font-mono text-ink-primary active:border-accent"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-1/90 border border-white/[0.1] text-xs font-sans font-medium text-ink-primary active:border-accent"
             >
               <span>{isVi ? "Tiếp" : "Next"}</span>
               <ChevronRight className="w-4 h-4 text-accent" />
@@ -602,12 +602,12 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
                 </div>
 
                 <div className="p-6 space-y-3">
-                  <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-accent uppercase tracking-[0.14em]">
+                  <div className="flex items-center justify-between text-xs font-sans">
+                    <span className="text-accent font-medium uppercase tracking-[0.08em]">
                       {isVi ? study.domain.vi : study.domain.en}
                     </span>
                     {study.period && (
-                      <span className="text-ink-muted tabular">
+                      <span className="text-ink-muted font-mono text-[11px] tabular">
                         {isVi ? study.period.vi : study.period.en}
                       </span>
                     )}
@@ -628,7 +628,7 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
                   ))}
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[11px] font-mono text-ink-muted">
+                  <span className="text-xs font-sans text-ink-muted">
                     {isVi ? study.metric.label.vi : study.metric.label.en}
                   </span>
                   {study.liveUrl ? (
@@ -636,14 +636,14 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
                       href={study.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] hover:bg-accent hover:border-accent text-ink-primary hover:text-canvas text-xs font-mono font-medium transition-all"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] hover:bg-accent hover:border-accent text-ink-primary hover:text-canvas text-xs font-sans font-medium transition-all"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-live" />
                       <span>{isVi ? "Đường dẫn sản phẩm" : "Product Link"}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   ) : (
-                    <span className="text-[11px] font-mono text-ink-muted px-2.5 py-1 rounded border border-white/[0.08]">
+                    <span className="text-xs font-sans text-ink-muted px-2.5 py-1 rounded border border-white/[0.08]">
                       {study.scope === "personal"
                         ? isVi
                           ? "Dự án Cá nhân"

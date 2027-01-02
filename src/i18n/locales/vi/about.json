@@ -3,7 +3,7 @@
   "focus_title": "Nền tảng & Định hướng Kỹ thuật",
   "philosophy_badge": "Triết lý & Phương pháp",
   "philosophy_title": "Hiện đại hóa kiến trúc web và hệ thống điều hành doanh nghiệp",
-  "philosophy_desc": "Hơn 1 năm kinh nghiệm thực chiến xây dựng các hệ thống quản trị vận hành quy mô lớn (ERP/Logistics) và ứng dụng web doanh nghiệp. Tập trung vào chuyển đổi hệ thống cũ sang kiến trúc phân lớp hiện đại, lập lịch 2D thời gian thực, luồng phê duyệt/tính cước tài chính và tích hợp phần cứng.",
+  "philosophy_desc": "Hơn 1 năm thực chiến xây dựng hệ thống quản trị doanh nghiệp (ERP/Operations) và web thời gian thực — chuyên sâu chuyển đổi kiến trúc phân lớp, lập lịch 2D, quy trình tài chính và tích hợp phần cứng.",
   "clean_code": "Kiến trúc Phân lớp & Chuẩn hóa",
   "clean_code_desc": "Repository – Service – Hook – Store, xác thực Zod & an toàn kiểu dữ liệu",
   "perf_ui": "Thời gian thực & Tích hợp Hệ thống",
@@ -32,7 +32,7 @@
     },
     "uiux": {
       "title": "Phần cứng, Tích hợp & UX",
-      "desc": "Web Serial API (đầu cân VT-200), Multi-Camera Live View, OCR Gate Automation, Hóa đơn điện tử BKAV (CmdType 303) và thiết kế UI/UX.",
+      "desc": "Web Serial API (cân điện tử), Multi-Camera Live View, OCR Gate Automation, Hóa đơn điện tử BKAV và thiết kế UI/UX.",
       "experience": "Production"
     }
   }

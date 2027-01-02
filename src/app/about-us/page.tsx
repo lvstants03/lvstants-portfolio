@@ -89,7 +89,7 @@ export default function AboutUsPage() {
         {/* Philosophy + Interactive Terminal */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-6 space-y-6">
-            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted block">
+            <span className="text-xs font-sans font-medium uppercase tracking-[0.14em] text-ink-muted block">
               {isVi ? "Triết lý Kỹ thuật" : "Engineering Philosophy"}
             </span>
             <h2 className="text-2xl sm:text-3xl font-semibold text-ink-primary tracking-[-0.025em] leading-[1.25]">
@@ -133,12 +133,12 @@ export default function AboutUsPage() {
         {/* Enterprise & Personal Milestones */}
         <section className="space-y-6 pt-4 border-t border-white/[0.08]">
           <div className="flex items-center justify-between pt-8">
-            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
+            <span className="text-xs font-sans font-medium uppercase tracking-[0.14em] text-ink-muted">
               {isVi ? "Dự án Thực chiến & Cá nhân" : "Production & Personal Systems"}
             </span>
             <Link
               href="/projects"
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-secondary hover:text-accent transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-ink-secondary hover:text-accent transition-colors"
             >
               <span>{isVi ? "Tất cả dự án" : "All Projects"}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -153,7 +153,7 @@ export default function AboutUsPage() {
               >
                 <div className="lg:col-span-3 space-y-1">
                   <span className="text-xs font-mono text-accent tabular">{study.index}</span>
-                  <div className="text-xs font-mono text-ink-muted">
+                  <div className="text-xs font-sans font-medium text-ink-muted">
                     {isVi ? study.domain.vi : study.domain.en}
                   </div>
                 </div>
@@ -176,13 +176,13 @@ export default function AboutUsPage() {
                       href={study.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-mono text-live hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-live hover:underline"
                     >
                       <span>{isVi ? "Đường dẫn sản phẩm" : "Product Link"}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   ) : (
-                    <span className="text-xs font-mono text-ink-muted">
+                    <span className="text-xs font-sans text-ink-muted">
                       {study.scope === "personal" ? (isVi ? "Cá nhân" : "Personal") : "Internal"}
                     </span>
                   )}
@@ -213,12 +213,12 @@ export default function AboutUsPage() {
               <line x1="10" y1="120" x2="230" y2="120" stroke="currentColor" strokeWidth="0.6" />
             </svg>
 
-            <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted pb-4 mb-5 border-b border-white/[0.07]">
-              <span className="inline-flex items-center gap-2">
+            <div className="relative z-10 flex items-center justify-between text-[11px] font-sans font-medium text-ink-muted pb-4 mb-5 border-b border-white/[0.07]">
+              <span className="inline-flex items-center gap-2 uppercase tracking-[0.12em]">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                 <span>{isVi ? "Đào tạo Chính quy" : "Formal Education"}</span>
               </span>
-              <span className="text-accent tabular">10.82°N · 106.63°E</span>
+              <span className="text-accent font-mono tabular">10.82°N · 106.63°E</span>
             </div>
 
             <div className="relative z-10 pb-5 border-b border-white/[0.08] space-y-4">
@@ -236,17 +236,19 @@ export default function AboutUsPage() {
                   <h3 className="text-sm font-semibold text-ink-primary">
                     {isVi ? "Cử nhân Kỹ thuật Phần mềm" : "Bachelor of Software Engineering"}
                   </h3>
-                  <p className="text-xs font-mono text-ink-muted mt-0.5">
+                  <p className="text-xs font-sans text-ink-muted mt-0.5">
                     {aboutData.education.university}
                   </p>
                 </div>
               </div>
 
               <div className="pt-1">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-ink-muted mb-2">
-                  <span className="tabular">11/2021</span>
-                  <span className="text-accent">{isVi ? "Quỹ đạo Đào tạo" : "Academic Orbit"}</span>
-                  <span className="tabular text-ink-primary">05/2026</span>
+                <div className="flex items-center justify-between text-[11px] font-sans font-medium text-ink-muted mb-2">
+                  <span className="font-mono tabular">11/2021</span>
+                  <span className="text-accent tracking-[0.06em]">
+                    {isVi ? "Quỹ đạo Đào tạo" : "Academic Orbit"}
+                  </span>
+                  <span className="font-mono tabular text-ink-primary">05/2026</span>
                 </div>
                 <div className="relative h-1.5 w-full rounded-full bg-white/[0.06] flex items-center">
                   <div className="h-full w-full rounded-full bg-gradient-to-r from-accent/35 via-accent/75 to-accent" />
@@ -258,18 +260,18 @@ export default function AboutUsPage() {
 
             <dl className="relative z-10 divide-y divide-white/[0.07] text-sm">
               <div className="py-3.5 flex items-baseline justify-between gap-4">
-                <dt className="text-xs font-mono text-ink-muted">
+                <dt className="text-xs font-sans font-medium text-ink-muted">
                   {isVi ? "Tiếng Việt" : "Vietnamese"}
                 </dt>
-                <dd className="text-xs font-mono text-ink-primary">
+                <dd className="text-xs font-sans font-medium text-ink-primary">
                   {isVi ? "Bản ngữ / Thành thạo" : "Native / Fluent"}
                 </dd>
               </div>
               <div className="py-3.5 flex items-baseline justify-between gap-4">
-                <dt className="text-xs font-mono text-ink-muted">
+                <dt className="text-xs font-sans font-medium text-ink-muted">
                   {isVi ? "Tiếng Anh" : "English"}
                 </dt>
-                <dd className="text-xs font-mono text-accent">
+                <dd className="text-xs font-sans font-medium text-accent">
                   {isVi ? "Trung cấp (Đọc hiểu tài liệu kỹ thuật)" : "Intermediate (Technical Docs)"}
                 </dd>
               </div>

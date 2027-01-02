@@ -45,10 +45,10 @@ export default function NotFound() {
           </svg>
         </div>
 
-        <div className="inline-flex items-center gap-3 text-xs font-mono text-ink-muted">
-          <span className="text-accent">000° · NEW MOON</span>
+        <div className="inline-flex items-center gap-3 text-xs text-ink-muted">
+          <span className="text-accent font-mono tabular">000° · NEW MOON</span>
           <span className="h-px w-6 bg-white/[0.14]" />
-          <span className="uppercase tracking-[0.2em]">
+          <span className="font-sans font-medium uppercase tracking-[0.14em]">
             {isVi ? "Mất tín hiệu Quỹ đạo" : "Orbital Signal Lost"}
           </span>
         </div>

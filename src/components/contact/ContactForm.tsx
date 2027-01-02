@@ -26,7 +26,8 @@ const inputOk = "border-white/[0.1] hover:border-white/[0.2] focus:border-accent
 const inputErr = "border-danger/70 focus:border-danger";
 
 export default function ContactForm() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isVi = i18n.language === "vi";
   const [values, setValues] = useState<ContactPayload>(INITIAL);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -117,7 +118,21 @@ export default function ContactForm() {
   };
 
   return (
-    <div className="surface-panel rounded-2xl p-6 sm:p-8">
+    <div className="relative surface-panel bg-surface-1/94 rounded-2xl p-6 sm:p-8 overflow-hidden">
+      {/* Architectural Observatory Corner Brackets */}
+      <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 w-2.5 h-2.5 border-t border-l border-accent/45" />
+      <span aria-hidden="true" className="pointer-events-none absolute top-3 right-3 w-2.5 h-2.5 border-t border-r border-accent/45" />
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 w-2.5 h-2.5 border-b border-l border-accent/45" />
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 w-2.5 h-2.5 border-b border-r border-accent/45" />
+
+      <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-white/[0.07] text-[11px] font-sans font-medium text-ink-muted">
+        <span className="inline-flex items-center gap-2 uppercase tracking-[0.12em]">
+          <span className="w-1.5 h-1.5 rounded-full bg-live shadow-[0_0_8px_rgba(52,211,153,0.75)]" />
+          <span>{isVi ? "Trạm Truyền Tin · Phản hồi trong 24h" : "Transmission Console · Reply within 24h"}</span>
+        </span>
+        <span className="font-mono text-accent tabular hidden sm:inline">UTC+7</span>
+      </div>
+
       <AnimatePresence mode="wait">
         {status === "success" ? (
           <motion.div
@@ -177,7 +192,7 @@ export default function ContactForm() {
               <div>
                 <label
                   htmlFor="name"
-                  className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-secondary mb-2"
+                  className="block text-xs font-sans font-medium text-ink-secondary mb-2"
                 >
                   {t(`${f}.name`)}
                 </label>
@@ -201,7 +216,7 @@ export default function ContactForm() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-secondary mb-2"
+                  className="block text-xs font-sans font-medium text-ink-secondary mb-2"
                 >
                   {t(`${f}.email`)}
                 </label>
@@ -226,7 +241,7 @@ export default function ContactForm() {
             <div>
               <label
                 htmlFor="subject"
-                className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-secondary mb-2"
+                className="block text-xs font-sans font-medium text-ink-secondary mb-2"
               >
                 {t(`${f}.subject`)}
               </label>
@@ -258,7 +273,7 @@ export default function ContactForm() {
               <div className="flex items-center justify-between mb-2">
                 <label
                   htmlFor="message"
-                  className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-secondary"
+                  className="block text-xs font-sans font-medium text-ink-secondary"
                 >
                   {t(`${f}.message`)}
                 </label>

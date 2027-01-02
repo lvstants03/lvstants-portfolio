@@ -8,17 +8,16 @@
       "role": "Software Engineer",
       "period": "05/2026 - Hiện tại",
       "location": "TP. Hồ Chí Minh",
-      "summary": "Phát triển và vận hành Production các Hệ thống Điều hành Cảng biển (GTOS) cho Cảng Quốc tế Gemadept Dung Quất và Cảng Quốc tế Mỹ Thủy (MTIP): hiện đại hóa Hybrid Next.js 15 SSR, tích hợp phần cứng cân điện tử Web Serial VT-200, bản đồ cầu bến 2D (BA Map), quy trình hợp đồng OPS/PTC và hóa đơn điện tử BKAV.",
+      "summary": "Thiết kế và vận hành Production hai hệ thống điều hành doanh nghiệp quy mô lớn (GTOS Dung Quất & GTOS MTIP), từ kiến trúc Hybrid Next.js 15 đến tích hợp IoT, bản đồ 2D và hóa đơn điện tử.",
       "projects": [
         {
           "name": "GTOS - Gemadept Dung Quat International Port",
           "url": "https://gtos-dungquat.cehcloud.net/",
           "techStack": ["Next.js 15", "React 19", "TypeScript", "TanStack Query/Table", "Zustand", "Zod", "Web Serial API", "Node.js", "Express", "PostgreSQL", "Socket.IO"],
           "responsibilities": [
-            "Chuyển đổi giao diện Express/EJS legacy sang kiến trúc Hybrid Next.js 15 SSR + Express Custom Server (:8888), tổ chức theo mô hình Layered Architecture (Repository – Service – Hook – Store) với xác thực lược đồ Zod.",
-            "Tích hợp Web Serial API đọc trực tiếp dữ liệu cân điện tử từ đầu cân VT-200 theo thời gian thực cùng bảng đối soát 3-camera live view và tự động in phiếu cân.",
-            "Phát triển các phân hệ điều độ cảng và cổng cốt lõi gồm Bản đồ điều độ cầu bến 2D thời gian thực (Socket.IO), thiết kế block bãi, đặt lệnh hàng rời, cấu hình tuyến đường và theo dõi cổng (Gate Tracking).",
-            "Triển khai quy trình hợp đồng & tính cước OPS/PTC, tích hợp hóa đơn điện tử BKAV và báo cáo sản lượng hàng hóa / Tally."
+            "Chuyển đổi Express/EJS legacy sang Hybrid Next.js 15 SSR + Express (:8888) theo Layered Architecture với xác thực Zod.",
+            "Tích hợp Web Serial API đọc đầu cân VT-200 thời gian thực kèm 3-camera live view và tự động in phiếu cân.",
+            "Phát triển bản đồ cầu bến 2D (Socket.IO), thiết kế block bãi, Gate Tracking, quy trình OPS/PTC và BKAV e-Invoice."
           ]
         },
         {
@@ -26,15 +25,14 @@
           "url": "https://gtos-mtip.hethongdulieu.com",
           "techStack": ["Node.js", "Express.js", "EJS", "MSSQL", "Knex.js", "Redis", "Socket.IO", "BKAV e-Invoice"],
           "responsibilities": [
-            "Xây dựng bản đồ điều độ cầu bến 2D không gian – thời gian (BA Map) hỗ trợ kéo-thả tàu theo mét thập phân, kiểm tra va chạm cầu bến, ràng buộc booking/milestone, xuất PDF và theo dõi đa cẩu.",
-            "Thiết kế quy trình phê duyệt liên phòng ban OPS → PTC và hoàn tác Cancel PTC đồng bộ giữa schema Prod/Test, hỗ trợ biểu cước đa tầng (GT, HP, MT, TEU), giá gồm VAT và làm tròn tiền tệ VND/USD.",
-            "Vận hành phân hệ Hóa đơn điện tử BKAV trên Production với tự động tách dòng, thu hồi hóa đơn chưa phát hành (CmdType 303) có cơ chế chống xung đột dải số và chuẩn hóa ngày giờ UTC+7.",
-            "Triển khai kiểm tra Idempotency cho thanh toán/QR, phân quyền RBAC cùng các tính năng quản lý cổng và theo dõi phương tiện."
+            "Xây dựng bản đồ cầu bến 2D không gian–thời gian (BA Map): kéo-thả mét thập phân, kiểm tra va chạm, xuất PDF và theo dõi đa cẩu.",
+            "Thiết kế phê duyệt liên phòng ban OPS → PTC, hoàn tác Cancel PTC (Prod/Test) và biểu cước đa tầng VND/USD kèm VAT.",
+            "Vận hành BKAV e-Invoice (tách dòng, thu hồi CmdType 303, UTC+7), kiểm tra Idempotency QR và phân quyền RBAC."
           ]
         }
       ],
       "keyTakeaways": [
-        "Port Terminal Operating Systems (GTOS)",
+        "Enterprise Operations Systems (GTOS)",
         "Hybrid Next.js 15 SSR & Layered Architecture",
         "Web Serial API (VT-200) & 3-Camera Live View",
         "2D BA Map, OPS/PTC Billing & BKAV e-Invoice"

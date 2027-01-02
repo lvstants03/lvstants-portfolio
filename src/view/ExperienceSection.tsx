@@ -48,7 +48,7 @@ export default function ExperienceSection() {
             <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 w-2.5 h-2.5 border-b border-r border-accent/45" />
 
             {/* Telemetry Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-2 border-b border-white/[0.07] text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-2 border-b border-white/[0.07] text-[11px] font-sans font-medium uppercase tracking-[0.12em] text-ink-muted">
               <span className="inline-flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(229,184,92,0.85)]" />
                 <span>
@@ -57,8 +57,10 @@ export default function ExperienceSection() {
                     : "Trans-Lunar Injection Flight Path"}
                 </span>
               </span>
-              <span className="text-accent tabular">
-                1+ {isVi ? "NĂM PRODUCTION" : "YR PRODUCTION"} · 0{totalSystems}{" "}
+              <span className="text-accent">
+                <span className="font-mono tabular">1+</span>{" "}
+                {isVi ? "NĂM PRODUCTION" : "YR PRODUCTION"} ·{" "}
+                <span className="font-mono tabular">0{totalSystems}</span>{" "}
                 {isVi ? "HỆ THỐNG LÕI" : "CORE SYSTEMS"}
               </span>
             </div>
@@ -319,8 +321,9 @@ export default function ExperienceSection() {
                       >
                         {roleName}
                       </div>
-                      <span className="text-[11px] font-mono text-ink-muted shrink-0">
-                        0{exp.projects.length} {isVi ? "hệ thống" : "systems"}
+                      <span className="text-xs font-sans text-ink-muted shrink-0">
+                        <span className="font-mono tabular">0{exp.projects.length}</span>{" "}
+                        {isVi ? "hệ thống" : "systems"}
                       </span>
                     </div>
                     <div className="text-xs text-ink-muted mt-1 truncate">{companyShort}</div>
@@ -350,8 +353,8 @@ export default function ExperienceSection() {
                 {/* Mission Header */}
                 <div className="pb-6 border-b border-white/[0.08] space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono">
-                      <span className="inline-flex items-center gap-1.5 text-accent uppercase tracking-[0.14em] font-medium">
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs font-sans">
+                      <span className="inline-flex items-center gap-1.5 text-accent uppercase tracking-[0.12em] font-semibold">
                         <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                         <span>
                           {t(`${expPrefix}.items.${currentExp.id}.role`, {
@@ -360,7 +363,7 @@ export default function ExperienceSection() {
                         </span>
                       </span>
                       <span className="text-white/20">/</span>
-                      <span className="text-ink-secondary tabular">
+                      <span className="text-ink-secondary font-mono tabular">
                         {t(`${expPrefix}.items.${currentExp.id}.period`, {
                           defaultValue: currentExp.period,
                         })}
@@ -372,7 +375,7 @@ export default function ExperienceSection() {
                         href={currentExp.website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-secondary hover:text-accent transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-ink-secondary hover:text-accent transition-colors"
                       >
                         <span>
                           {t(`${expPrefix}.company_website`, { defaultValue: "Company Website" })}
@@ -389,7 +392,7 @@ export default function ExperienceSection() {
                           defaultValue: currentExp.company,
                         })}
                       </h3>
-                      <div className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted mt-1.5">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-sans text-ink-muted mt-1.5">
                         <MapPin className="w-3.5 h-3.5 text-accent/80" />
                         <span>
                           {t(`${expPrefix}.items.${currentExp.id}.location`, {
@@ -409,14 +412,15 @@ export default function ExperienceSection() {
 
                 {/* 2-Column Parallel Mission Deliverables (Eliminates vertical wall-of-text) */}
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">
+                  <div className="flex items-center justify-between text-[11px] font-sans font-medium uppercase tracking-[0.14em] text-ink-muted">
                     <span>
                       {t(`${expPrefix}.deliverables`, {
                         defaultValue: "Key Projects & Deliverables",
                       })}
                     </span>
-                    <span className="tabular text-accent">
-                      0{currentExp.projects.length} {isVi ? "HỆ THỐNG" : "SYSTEMS"}
+                    <span className="text-accent">
+                      <span className="font-mono tabular">0{currentExp.projects.length}</span>{" "}
+                      {isVi ? "HỆ THỐNG" : "SYSTEMS"}
                     </span>
                   </div>
 
@@ -450,7 +454,7 @@ export default function ExperienceSection() {
                                   href={projUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 text-xs font-mono text-live hover:underline"
+                                  className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-live hover:underline"
                                 >
                                   <span className="w-1.5 h-1.5 rounded-full bg-live" />
                                   <span>

@@ -3,7 +3,7 @@
   "focus_title": "Background & Engineering Focus",
   "philosophy_badge": "Philosophy & Approach",
   "philosophy_title": "Modernizing web architecture and mission-critical enterprise systems",
-  "philosophy_desc": "Over 1 year of production experience delivering large-scale enterprise operations platforms (ERP/Logistics) and real-time web applications. Focused on legacy-to-modern architecture migration, interactive 2D scheduling, multi-tier billing workflows, and third-party/hardware integrations.",
+  "philosophy_desc": "Over 1 year delivering enterprise operations platforms (ERP/Logistics) and real-time web apps—focused on layered architecture migration, 2D scheduling, multi-tier billing workflows, and hardware integrations.",
   "clean_code": "Layered Architecture & Type Safety",
   "clean_code_desc": "Repository – Service – Hook – Store layers with Zod schema validation",
   "perf_ui": "Real-Time & System Integration",
@@ -32,7 +32,7 @@
     },
     "uiux": {
       "title": "Hardware, Integrations & UX",
-      "desc": "Web Serial API (VT-200 Scale), Multi-Camera Live View, OCR Gate Automation, BKAV e-Invoice (CmdType 303), and UX research/design.",
+      "desc": "Web Serial API (industrial scales), Multi-Camera Live View, OCR Gate Automation, BKAV e-Invoice, and UX research/design.",
       "experience": "Production"
     }
   }

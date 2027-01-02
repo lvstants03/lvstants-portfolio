@@ -173,9 +173,11 @@ export default function SkillsSection() {
               <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 w-2.5 h-2.5 border-b border-l border-accent/40" />
               <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 w-2.5 h-2.5 border-b border-r border-accent/40" />
 
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted pb-3 border-b border-white/[0.07]">
-                <span>{isVi ? "Bản đồ Quỹ đạo Kỹ năng" : "Orbital Telemetry Radar"}</span>
-                <span className="text-accent tabular">0{activeIndex + 1} / 04</span>
+              <div className="flex items-center justify-between text-[11px] font-sans font-medium text-ink-muted pb-3 border-b border-white/[0.07]">
+                <span className="uppercase tracking-[0.12em]">
+                  {isVi ? "Bản đồ Quỹ đạo Kỹ năng" : "Orbital Telemetry Radar"}
+                </span>
+                <span className="text-accent font-mono tabular">0{activeIndex + 1} / 04</span>
               </div>
 
               {/* Pure-SVG Interactive Concentric Radar */}
@@ -394,7 +396,7 @@ export default function SkillsSection() {
 
                     {/* Capabilities */}
                     <div className="space-y-2.5 pt-2">
-                      <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted">
+                      <div className="text-[11px] font-sans font-medium uppercase tracking-[0.12em] text-ink-muted">
                         {isVi ? "Năng lực triển khai" : "Core Capabilities"}
                       </div>
                       <ul className="space-y-2.5">
@@ -416,10 +418,12 @@ export default function SkillsSection() {
 
                   {/* Active Orbit Technologies */}
                   <div className="pt-6 border-t border-white/[0.07] space-y-3">
-                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-ink-muted">
+                    <div className="flex items-center justify-between text-[11px] font-sans font-medium uppercase tracking-[0.12em] text-ink-muted">
                       <span>{isVi ? "Công nghệ trên quỹ đạo" : "Orbit Modules"}</span>
-                      <span className="text-accent tabular">
-                        {String(activePillar.technologies.length).padStart(2, "0")}{" "}
+                      <span className="text-accent">
+                        <span className="font-mono tabular">
+                          {String(activePillar.technologies.length).padStart(2, "0")}
+                        </span>{" "}
                         {isVi ? "CÔNG NGHỆ" : "MODULES"}
                       </span>
                     </div>

@@ -14,15 +14,16 @@ export default function InteractiveTerminal() {
   "role": "Full-Stack Software Engineer",
   "company": "CEH Technology Platform JSC",
   "education": "FPT University (11/2021 - 05/2026)",
-  "languages": ["Vietnamese (Native)", "English (Intermediate)"],
-  "location": "Ho Chi Minh City, Vietnam"
+  "hometown": "Sa Dec, Dong Thap, Vietnam",
+  "location": "Ho Chi Minh City, Vietnam",
+  "languages": ["Vietnamese (Native)", "English (Intermediate)"]
 }`,
     tech: `// Core Technical Matrix (CV)
 const TechStack = {
   frontend: ["Next.js 15", "React 19", "TypeScript", "TanStack Query", "Zustand", "Zod"],
   backend: ["Node.js", "Express.js", "NestJS", "Python (FastAPI)", "Socket.IO", "Redis Pub/Sub"],
   databases: ["PostgreSQL", "MSSQL", "Knex.js", "MongoDB", "Docker Compose", "Nginx"],
-  integrations: ["Web Serial (VT-200)", "3-Cam Live", "OCR Gate", "BKAV e-Invoice", "TCBS API"]
+  integrations: ["Web Serial API", "Multi-Cam Live", "OCR Automation", "BKAV e-Invoice", "TCBS API"]
 };`,
     contact: `curl -X POST https://lvstants-portfolio.vercel.app/api/contact \\
   -H "Content-Type: application/json" \\
@@ -48,7 +49,7 @@ const TechStack = {
           <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
           <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
           <span className="text-[11px] text-ink-muted ml-1.5 select-none hidden sm:inline">
-            lvstants@studio:~
+            lvstants@observatory:~
           </span>
         </div>
 
