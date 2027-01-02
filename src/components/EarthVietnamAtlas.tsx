@@ -54,42 +54,39 @@ import {
 } from "@/data/sea-context-paths";
 import { VIETNAM_RIVERS } from "@/data/vietnam-rivers";
 import { getRealTimeLunarPhase } from "@/utils/lunar-phase";
+import {
+  clampVietnamMapPan,
+  clientDeltaToSvgDelta,
+  clientPointToSvgPoint,
+  computeRegionPresetView,
+  DEFAULT_MAP_ZOOM,
+  matchActiveRegionPreset,
+  MAX_MAP_ZOOM,
+  MIN_MAP_ZOOM,
+  VietnamMapViewport,
+  VietnamMapZoomState,
+  VietnamRegionPresetKey,
+  ZOOM_STEP,
+  zoomAroundSvgPoint,
+} from "@/utils/vietnam-map-viewport";
 
 type AtlasViewMode = "earth" | "vietnam";
 type FilterKey = "all" | "hometown" | "production" | "hub" | "credential";
 
-interface ZoomTarget {
-  scale: number;
-  tx: number;
-  ty: number;
-}
+const REGION_PRESET_KEYS: VietnamRegionPresetKey[] = [
+  "all",
+  "south",
+  "central",
+  "north",
+  "islands",
+];
 
-const DEFAULT_ZOOM: ZoomTarget = { scale: 1, tx: 0, ty: 0 };
-
-const REGION_PRESETS: Record<
-  "all" | "south" | "central" | "north" | "islands",
-  { label: { vi: string; en: string }; view: ZoomTarget }
-> = {
-  all: {
-    label: { vi: "Toàn quốc", en: "All Vietnam" },
-    view: { scale: 1, tx: 0, ty: 0 },
-  },
-  south: {
-    label: { vi: "Miền Nam", en: "South" },
-    view: { scale: 2.15, tx: 95, ty: -235 },
-  },
-  central: {
-    label: { vi: "Miền Trung", en: "Central" },
-    view: { scale: 1.95, tx: 28, ty: -10 },
-  },
-  north: {
-    label: { vi: "Miền Bắc", en: "North" },
-    view: { scale: 2.05, tx: 90, ty: 205 },
-  },
-  islands: {
-    label: { vi: "Hoàng Sa · Trường Sa", en: "Hoang Sa & Truong Sa" },
-    view: { scale: 1.42, tx: -145, ty: -185 },
-  },
+const REGION_PRESET_LABELS: Record<VietnamRegionPresetKey, { vi: string; en: string }> = {
+  all: { vi: "Toàn quốc", en: "All Vietnam" },
+  south: { vi: "Miền Nam", en: "South" },
+  central: { vi: "Miền Trung", en: "Central" },
+  north: { vi: "Miền Bắc", en: "North" },
+  islands: { vi: "Hoàng Sa · Trường Sa", en: "Hoang Sa & Truong Sa" },
 };
 
 function getCategoryColor(cat: AtlasCategory): string {
@@ -984,7 +981,13 @@ function VietnamDetailedSvg({
   onToggleFullscreen,
   isVi,
 }: VietnamDetailedSvgProps) {
-  const [zoom, setZoom] = useState<ZoomTarget>(DEFAULT_ZOOM);
+  const [zoom, setZoom] = useState<VietnamMapZoomState>(DEFAULT_MAP_ZOOM);
+  const [viewport, setViewport] = useState<VietnamMapViewport>({
+    width: VIETNAM_MAP_BOUNDS.width,
+    height: VIETNAM_MAP_BOUNDS.height,
+  });
+  const [isInteracting, setIsInteracting] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [hoveredProvince, setHoveredProvince] = useState<VietnamProvincePath | null>(null);
   const [hoveredArchipelago, setHoveredArchipelago] = useState<SovereigntyArchipelago | null>(null);
   const [hoveredIsland, setHoveredIsland] = useState<OffshoreIsland | null>(null);
@@ -994,24 +997,231 @@ function VietnamDetailedSvg({
     | null
   >(null);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const viewportRef = useRef<VietnamMapViewport>(viewport);
+  const wheelTimerRef = useRef<number | null>(null);
+  const isDraggingRef = useRef(false);
+
   const dragRef = useRef<{
     active: boolean;
-    x: number;
-    y: number;
-    tx: number;
-    ty: number;
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    prevX: number;
+    prevY: number;
     movedDistance: number;
   }>({
     active: false,
-    x: 0,
-    y: 0,
-    tx: 0,
-    ty: 0,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    prevX: 0,
+    prevY: 0,
     movedDistance: 0,
   });
   const lastMovedRef = useRef(0);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
-  const pinchRef = useRef<{ dist: number; startScale: number } | null>(null);
+  const pinchRef = useRef<{ dist: number; midX: number; midY: number } | null>(null);
+
+  useEffect(() => {
+    viewportRef.current = viewport;
+  }, [viewport]);
+
+  // Measure real untransformed viewport container size & re-clamp pan on resize or fullscreen toggle
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const syncViewport = () => {
+      const nextViewport: VietnamMapViewport = {
+        width: el.clientWidth || VIETNAM_MAP_BOUNDS.width,
+        height: el.clientHeight || VIETNAM_MAP_BOUNDS.height,
+      };
+      viewportRef.current = nextViewport;
+      setViewport((prev) =>
+        prev.width === nextViewport.width && prev.height === nextViewport.height
+          ? prev
+          : nextViewport
+      );
+      setZoom((prev) =>
+        clampVietnamMapPan(prev.tx, prev.ty, prev.scale, nextViewport, VIETNAM_MAP_BOUNDS)
+      );
+    };
+
+    syncViewport();
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(syncViewport);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    return undefined;
+  }, [isFullscreen]);
+
+  // Non-passive wheel zoom anchored around cursor position with deltaMode normalization
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const vp = viewportRef.current;
+      const deltaPx =
+        e.deltaMode === 1
+          ? e.deltaY * 16
+          : e.deltaMode === 2
+            ? e.deltaY * vp.height
+            : e.deltaY;
+      if (!Number.isFinite(deltaPx) || deltaPx === 0) return;
+
+      const factor = Math.exp(-deltaPx * 0.0018);
+      const rect = svg.getBoundingClientRect();
+      const focusSvg = clientPointToSvgPoint(
+        e.clientX,
+        e.clientY,
+        rect,
+        vp,
+        VIETNAM_MAP_BOUNDS
+      );
+
+      setIsInteracting(true);
+      if (wheelTimerRef.current !== null) {
+        window.clearTimeout(wheelTimerRef.current);
+      }
+      wheelTimerRef.current = window.setTimeout(() => {
+        wheelTimerRef.current = null;
+        if (!dragRef.current.active && pointersRef.current.size < 2) {
+          setIsInteracting(false);
+        }
+      }, 140);
+
+      setZoom((prev) =>
+        zoomAroundSvgPoint(prev, prev.scale * factor, focusSvg, vp, VIETNAM_MAP_BOUNDS)
+      );
+    };
+
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      svg.removeEventListener("wheel", onWheel);
+      if (wheelTimerRef.current !== null) {
+        window.clearTimeout(wheelTimerRef.current);
+        wheelTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  // Global window pointer listeners keep 1-finger drag and 2-finger pinch smooth across HUD edges
+  useEffect(() => {
+    const onWindowPointerMove = (e: PointerEvent) => {
+      if (pointersRef.current.has(e.pointerId)) {
+        pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      if (pointersRef.current.size === 2 && pinchRef.current) {
+        const pts = Array.from(pointersRef.current.values());
+        const dist = Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+        const dMidX = midX - pinchRef.current.midX;
+        const dMidY = midY - pinchRef.current.midY;
+        const ratio = dist / pinchRef.current.dist;
+        pinchRef.current = { dist, midX, midY };
+
+        const vp = viewportRef.current;
+        const panDelta = clientDeltaToSvgDelta(dMidX, dMidY, vp, VIETNAM_MAP_BOUNDS);
+        const svgEl = svgRef.current;
+        const focusSvg = svgEl
+          ? clientPointToSvgPoint(midX, midY, svgEl.getBoundingClientRect(), vp, VIETNAM_MAP_BOUNDS)
+          : { x: VIETNAM_MAP_BOUNDS.width / 2, y: VIETNAM_MAP_BOUNDS.height / 2 };
+
+        lastMovedRef.current = Math.max(lastMovedRef.current, 10);
+        setIsInteracting(true);
+        setZoom((prev) => {
+          const panned = clampVietnamMapPan(
+            prev.tx + panDelta.dx,
+            prev.ty + panDelta.dy,
+            prev.scale,
+            vp,
+            VIETNAM_MAP_BOUNDS
+          );
+          return zoomAroundSvgPoint(
+            panned,
+            panned.scale * ratio,
+            focusSvg,
+            vp,
+            VIETNAM_MAP_BOUNDS
+          );
+        });
+        return;
+      }
+
+      if (!dragRef.current.active || e.pointerId !== dragRef.current.pointerId) return;
+
+      const stepDx = e.clientX - dragRef.current.prevX;
+      const stepDy = e.clientY - dragRef.current.prevY;
+      dragRef.current.prevX = e.clientX;
+      dragRef.current.prevY = e.clientY;
+
+      const totalMoved = Math.hypot(
+        e.clientX - dragRef.current.startX,
+        e.clientY - dragRef.current.startY
+      );
+      dragRef.current.movedDistance = Math.max(dragRef.current.movedDistance, totalMoved);
+      lastMovedRef.current = dragRef.current.movedDistance;
+
+      if (dragRef.current.movedDistance >= 4 && !isDraggingRef.current) {
+        isDraggingRef.current = true;
+        setIsDragging(true);
+        setIsInteracting(true);
+      }
+
+      if (stepDx === 0 && stepDy === 0) return;
+
+      const vp = viewportRef.current;
+      const delta = clientDeltaToSvgDelta(stepDx, stepDy, vp, VIETNAM_MAP_BOUNDS);
+      setZoom((prev) =>
+        clampVietnamMapPan(
+          prev.tx + delta.dx,
+          prev.ty + delta.dy,
+          prev.scale,
+          vp,
+          VIETNAM_MAP_BOUNDS
+        )
+      );
+    };
+
+    const onWindowPointerEnd = (e: PointerEvent) => {
+      pointersRef.current.delete(e.pointerId);
+      if (pointersRef.current.size < 2) {
+        pinchRef.current = null;
+      }
+
+      if (dragRef.current.active && e.pointerId === dragRef.current.pointerId) {
+        lastMovedRef.current = dragRef.current.movedDistance;
+        dragRef.current.active = false;
+        dragRef.current.pointerId = null;
+        isDraggingRef.current = false;
+        setIsDragging(false);
+        if (wheelTimerRef.current === null) {
+          setIsInteracting(false);
+        }
+      } else if (pointersRef.current.size === 0 && wheelTimerRef.current === null) {
+        isDraggingRef.current = false;
+        setIsDragging(false);
+        setIsInteracting(false);
+      }
+    };
+
+    window.addEventListener("pointermove", onWindowPointerMove);
+    window.addEventListener("pointerup", onWindowPointerEnd);
+    window.addEventListener("pointercancel", onWindowPointerEnd);
+    return () => {
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onWindowPointerEnd);
+      window.removeEventListener("pointercancel", onWindowPointerEnd);
+    };
+  }, []);
 
   const provinceStationMap = useMemo(() => {
     const m = new Map<string, AtlasStation>();
@@ -1032,6 +1242,11 @@ function VietnamDetailedSvg({
 
   const hcmPos = useMemo(() => projectVietnamCoord(106.6297, 10.8231), []);
 
+  const activePreset = useMemo(
+    () => matchActiveRegionPreset(zoom, viewport, VIETNAM_MAP_BOUNDS),
+    [zoom, viewport]
+  );
+
   // Scale bar calibration at 16°N (1 deg lon = 111.32 * cos(16°) km)
   const scaleBarMetrics = useMemo(() => {
     const pA = projectVietnamCoord(106, 16);
@@ -1042,76 +1257,57 @@ function VietnamDetailedSvg({
     const targetKm = Math.max(25, Math.round(200 / zoom.scale / 25) * 25);
     const barSvgPx = (targetKm / kmPerSvgPx) * zoom.scale;
     const nm = Math.round(targetKm / 1.852);
-    return { km: targetKm, nm, widthPx: Math.max(40, Math.min(92, Math.round(barSvgPx * 0.72))) };
+    return { km: targetKm, nm, widthPx: Math.max(36, Math.min(76, Math.round(barSvgPx * 0.56))) };
   }, [zoom.scale]);
 
   const handleZoomBy = (delta: number) => {
-    setZoom((prev) => {
-      const nextScale = Math.max(1, Math.min(3.2, Number((prev.scale + delta).toFixed(2))));
-      if (nextScale === 1) return DEFAULT_ZOOM;
-      return { ...prev, scale: nextScale };
-    });
+    setIsInteracting(false);
+    const centerSvg = {
+      x: VIETNAM_MAP_BOUNDS.width / 2,
+      y: VIETNAM_MAP_BOUNDS.height / 2,
+    };
+    setZoom((prev) =>
+      zoomAroundSvgPoint(prev, prev.scale + delta, centerSvg, viewportRef.current, VIETNAM_MAP_BOUNDS)
+    );
+  };
+
+  const handleResetView = () => {
+    setIsInteracting(false);
+    setZoom(computeRegionPresetView("all", viewportRef.current, VIETNAM_MAP_BOUNDS));
+  };
+
+  const handleSelectPreset = (key: VietnamRegionPresetKey) => {
+    setIsInteracting(false);
+    setZoom(computeRegionPresetView(key, viewportRef.current, VIETNAM_MAP_BOUNDS));
   };
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointersRef.current.size === 2) {
       const pts = Array.from(pointersRef.current.values());
-      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      pinchRef.current = { dist: Math.max(1, dist), startScale: zoom.scale };
+      const dist = Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      pinchRef.current = { dist, midX, midY };
       dragRef.current.active = false;
+      dragRef.current.pointerId = null;
+      isDraggingRef.current = false;
+      setIsDragging(false);
       return;
     }
 
     lastMovedRef.current = 0;
     dragRef.current = {
-      active: zoom.scale > 1,
-      x: e.clientX,
-      y: e.clientY,
-      tx: zoom.tx,
-      ty: zoom.ty,
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      prevX: e.clientX,
+      prevY: e.clientY,
       movedDistance: 0,
     };
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (pointersRef.current.has(e.pointerId)) {
-      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    }
-
-    if (pointersRef.current.size === 2 && pinchRef.current) {
-      const pts = Array.from(pointersRef.current.values());
-      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      const ratio = dist / pinchRef.current.dist;
-      const nextScale = Math.max(1, Math.min(3.2, Number((pinchRef.current.startScale * ratio).toFixed(2))));
-      setZoom((prev) => (nextScale <= 1.02 ? DEFAULT_ZOOM : { ...prev, scale: nextScale }));
-      return;
-    }
-
-    if (!dragRef.current.active) return;
-    const dx = e.clientX - dragRef.current.x;
-    const dy = e.clientY - dragRef.current.y;
-    dragRef.current.movedDistance = Math.hypot(dx, dy);
-    lastMovedRef.current = dragRef.current.movedDistance;
-    const limit = 260 * zoom.scale;
-    setZoom((prev) => ({
-      ...prev,
-      tx: Math.max(-limit, Math.min(limit, dragRef.current.tx + dx)),
-      ty: Math.max(-limit, Math.min(limit, dragRef.current.ty + dy)),
-    }));
-  };
-
-  const handlePointerUp = (e?: React.PointerEvent<SVGSVGElement>) => {
-    if (e) {
-      pointersRef.current.delete(e.pointerId);
-    } else {
-      pointersRef.current.clear();
-    }
-    if (pointersRef.current.size < 2) {
-      pinchRef.current = null;
-    }
-    lastMovedRef.current = dragRef.current.movedDistance;
-    dragRef.current.active = false;
   };
 
   // Non-overlapping label offsets for the 6 Vietnamese stations
@@ -1135,70 +1331,92 @@ function VietnamDetailedSvg({
   };
 
   return (
-    <div className="relative w-full h-full bg-[#070A10] overflow-hidden select-none">
-      {/* Top-Left Region Quick Focus Pills (single horizontal scroll row on mobile) */}
-      <div className="absolute top-9 left-3.5 right-3.5 sm:right-auto z-20 flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        {(Object.keys(REGION_PRESETS) as Array<keyof typeof REGION_PRESETS>).map((key) => {
-          const preset = REGION_PRESETS[key];
-          const active =
-            Math.abs(zoom.scale - preset.view.scale) < 0.05 &&
-            Math.abs(zoom.tx - preset.view.tx) < 10;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setZoom(preset.view)}
-              className={`px-2.5 py-1 rounded-lg border text-[11px] font-sans font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                active
-                  ? "bg-accent/20 border-accent/60 text-accent"
-                  : "bg-canvas/90 border-white/[0.09] text-ink-muted hover:text-ink-primary hover:border-white/[0.2]"
-              }`}
-            >
-              {isVi ? preset.label.vi : preset.label.en}
-            </button>
-          );
-        })}
-      </div>
+    <div ref={containerRef} className="relative w-full h-full bg-[#070A10] overflow-hidden select-none">
+      {/* Unified 2D Top HUD Zone: Row 1 Telemetry + Row 2 Presets & Right Zoom Column */}
+      <div className="pointer-events-none absolute top-0 inset-x-0 z-20 bg-gradient-to-b from-[#070A10]/94 via-[#070A10]/72 to-transparent px-3 sm:px-4 pt-2.5 pb-4 space-y-2">
+        <div className="flex items-center justify-between gap-2 text-[11px] font-sans text-ink-muted">
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <Compass className="w-3.5 h-3.5 text-accent shrink-0" />
+            <span className="truncate">
+              {isVi
+                ? "Kéo 4 hướng · Cuộn thu phóng · Chạm địa danh"
+                : "Drag 4 ways · Scroll zoom · Tap location"}
+            </span>
+          </span>
+          <span className="font-mono text-accent tabular hidden sm:inline shrink-0 ml-2">
+            {formatGeoCoords(selectedStation.lat, selectedStation.lng)}
+          </span>
+        </div>
 
-      {/* Top-Right Zoom & Fullscreen Controls (offset cleanly below preset bar on mobile) */}
-      <div className="absolute top-[78px] sm:top-10 right-3 sm:right-4 z-20 flex flex-col gap-1.5">
-        <button
-          type="button"
-          onClick={() => handleZoomBy(0.45)}
-          aria-label={isVi ? "Phóng to" : "Zoom in"}
-          className="w-8 h-8 rounded-lg bg-canvas/92 border border-white/[0.12] hover:border-accent text-ink-primary hover:text-accent flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <Plus className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => handleZoomBy(-0.45)}
-          aria-label={isVi ? "Thu nhỏ" : "Zoom out"}
-          className="w-8 h-8 rounded-lg bg-canvas/92 border border-white/[0.12] hover:border-accent text-ink-primary hover:text-accent flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <Minus className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setZoom(DEFAULT_ZOOM)}
-          aria-label={isVi ? "Đặt lại góc nhìn" : "Reset view"}
-          className="w-8 h-8 rounded-lg bg-canvas/92 border border-white/[0.12] hover:border-accent text-ink-primary hover:text-accent flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={onToggleFullscreen}
-          aria-label={isFullscreen ? (isVi ? "Thu gọn" : "Exit fullscreen") : (isVi ? "Mở rộng toàn màn hình" : "Fullscreen map")}
-          className="w-8 h-8 rounded-lg bg-canvas/92 border border-accent/40 hover:bg-accent text-accent hover:text-canvas flex items-center justify-center transition-colors cursor-pointer"
-        >
-          {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-        </button>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 overflow-x-auto no-scrollbar pointer-events-none pb-0.5">
+            <div className="inline-flex items-center gap-1.5 pointer-events-auto">
+              {REGION_PRESET_KEYS.map((key) => {
+                const label = REGION_PRESET_LABELS[key];
+                const active = activePreset === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleSelectPreset(key)}
+                    className={`px-2.5 py-1 rounded-lg border text-[11px] font-sans font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      active
+                        ? "bg-accent/20 border-accent/60 text-accent"
+                        : "bg-canvas/90 border-white/[0.09] text-ink-muted hover:text-ink-primary hover:border-white/[0.2]"
+                    }`}
+                  >
+                    {isVi ? label.vi : label.en}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="w-8 shrink-0 flex flex-col items-center gap-1.5 pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => handleZoomBy(ZOOM_STEP)}
+              disabled={zoom.scale >= MAX_MAP_ZOOM}
+              aria-label={isVi ? "Phóng to" : "Zoom in"}
+              className="w-8 h-8 rounded-lg bg-canvas/92 border border-white/[0.12] hover:border-accent text-ink-primary hover:text-accent flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleZoomBy(-ZOOM_STEP)}
+              disabled={zoom.scale <= MIN_MAP_ZOOM}
+              aria-label={isVi ? "Thu nhỏ" : "Zoom out"}
+              className="w-8 h-8 rounded-lg bg-canvas/92 border border-white/[0.12] hover:border-accent text-ink-primary hover:text-accent flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleResetView}
+              aria-label={isVi ? "Đặt lại góc nhìn" : "Reset view"}
+              className="w-8 h-8 rounded-lg bg-canvas/92 border border-white/[0.12] hover:border-accent text-ink-primary hover:text-accent flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              aria-label={isFullscreen ? (isVi ? "Thu gọn" : "Exit fullscreen") : (isVi ? "Mở rộng toàn màn hình" : "Fullscreen map")}
+              className="w-8 h-8 rounded-lg bg-canvas/92 border border-accent/40 hover:bg-accent text-accent hover:text-canvas flex items-center justify-center transition-colors cursor-pointer"
+            >
+              {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            </button>
+            <div className="w-8 py-0.5 rounded-md bg-canvas/90 border border-white/[0.08] text-[9.5px] font-mono text-accent tabular text-center">
+              {zoom.scale.toFixed(1)}x
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Hovered or Tapped Province / Archipelago / Offshore Island Floating Bottom Card */}
       {(hoveredArchipelago || hoveredIsland || hoveredProvince || tappedInfo) && (
-        <div className="absolute bottom-16 left-3.5 sm:left-4 z-20 px-3.5 py-2.5 rounded-xl bg-canvas/96 border border-accent/35 shadow-xl max-w-[270px] flex items-start justify-between gap-2.5">
+        <div className="absolute bottom-14 left-3 sm:left-4 z-20 px-3.5 py-2.5 rounded-xl bg-canvas/96 border border-accent/35 shadow-xl max-w-[250px] flex items-start justify-between gap-2.5">
           <div className="min-w-0">
             {hoveredArchipelago ? (
               <>
@@ -1271,19 +1489,16 @@ function VietnamDetailedSvg({
 
       {/* High-Precision 63-Province Vietnam SVG + Regional Context */}
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${VIETNAM_MAP_BOUNDS.width} ${VIETNAM_MAP_BOUNDS.height}`}
-        style={{ touchAction: zoom.scale > 1 ? "none" : "pan-y" }}
+        style={{ touchAction: "none" }}
         onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
         onPointerLeave={() => {
-          handlePointerUp();
           setHoveredProvince(null);
           setHoveredArchipelago(null);
           setHoveredIsland(null);
         }}
-        className={`w-full h-full ${zoom.scale > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-default"}`}
+        className={`w-full h-full ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
         role="img"
         aria-label={
           isVi
@@ -1311,7 +1526,7 @@ function VietnamDetailedSvg({
           style={{
             transform: `translate(${zoom.tx}px, ${zoom.ty}px) scale(${zoom.scale})`,
             transformOrigin: `${VIETNAM_MAP_BOUNDS.width / 2}px ${VIETNAM_MAP_BOUNDS.height / 2}px`,
-            transition: dragRef.current.active ? "none" : "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)",
+            transition: isInteracting ? "none" : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
           {/* Regional Static Bathymetry (-200m continental shelf) */}
@@ -1367,9 +1582,9 @@ function VietnamDetailedSvg({
                   strokeDasharray="3 6"
                 />
                 <text
-                  x={VIETNAM_MAP_BOUNDS.width - 14}
+                  x={VIETNAM_MAP_BOUNDS.padX + 6}
                   y={p1.y - 4}
-                  textAnchor="end"
+                  textAnchor="start"
                   fill="rgba(161,161,170,0.42)"
                   fontSize={8.5 / Math.sqrt(zoom.scale)}
                   fontFamily="var(--font-mono)"
@@ -1382,10 +1597,7 @@ function VietnamDetailedSvg({
           {[104, 108, 112].map((lon) => {
             const p1 = projectVietnamCoord(lon, VIETNAM_MAP_BOUNDS.maxLat);
             const p2 = projectVietnamCoord(lon, VIETNAM_MAP_BOUNDS.minLat);
-            const labelPos =
-              lon === 104
-                ? projectVietnamCoord(lon, VIETNAM_MAP_BOUNDS.minLat + 1.1)
-                : projectVietnamCoord(lon, VIETNAM_MAP_BOUNDS.maxLat - 0.8);
+            const labelY = lon === 104 ? 742 : 104;
             return (
               <g key={`lon-${lon}`} pointerEvents="none">
                 <line
@@ -1398,8 +1610,8 @@ function VietnamDetailedSvg({
                   strokeDasharray="3 6"
                 />
                 <text
-                  x={labelPos.x + 4}
-                  y={labelPos.y}
+                  x={p1.x + 4}
+                  y={labelY}
                   fill="rgba(161,161,170,0.42)"
                   fontSize={8.5 / Math.sqrt(zoom.scale)}
                   fontFamily="var(--font-mono)"
@@ -1471,7 +1683,7 @@ function VietnamDetailedSvg({
                   setHoveredProvince(prov);
                 }}
                 onClick={() => {
-                  if (lastMovedRef.current >= 6) return;
+                  if (lastMovedRef.current >= 4) return;
                   if (station) {
                     setTappedInfo(null);
                     onSelectStation(station);
@@ -1542,7 +1754,7 @@ function VietnamDetailedSvg({
             const inv = 1 / Math.sqrt(zoom.scale);
             const labelY =
               arch.envelope.labelPosition === "top"
-                ? center.y - arch.envelope.ry - 18
+                ? center.y - arch.envelope.ry - 24
                 : center.y + arch.envelope.ry + 16;
 
             return (
@@ -1555,8 +1767,8 @@ function VietnamDetailedSvg({
                 }}
                 onMouseLeave={() => setHoveredArchipelago(null)}
                 onClick={() => {
-                  if (lastMovedRef.current >= 6) return;
-                  setZoom(REGION_PRESETS.islands.view);
+                  if (lastMovedRef.current >= 4) return;
+                  handleSelectPreset("islands");
                 }}
                 className="cursor-pointer"
               >
@@ -1615,7 +1827,8 @@ function VietnamDetailedSvg({
                             : viName === "Đảo Linh Côn" || viName === "Đảo Sinh Tồn"
                               ? 8
                               : 3;
-                        const isWestSide = viName === "Đảo Trường Sa Lớn";
+                        const isWestSide =
+                          viName === "Đảo Trường Sa Lớn" || viName === "Đảo Hoàng Sa";
                         return (
                           <text
                             x={pt.x + (isWestSide ? -6 : 6) * inv}
@@ -1691,7 +1904,7 @@ function VietnamDetailedSvg({
                 }}
                 onMouseLeave={() => setHoveredIsland(null)}
                 onClick={() => {
-                  if (lastMovedRef.current >= 6) return;
+                  if (lastMovedRef.current >= 4) return;
                   setTappedInfo({ kind: "island", data: isl });
                 }}
                 className="cursor-pointer"
@@ -1762,7 +1975,7 @@ function VietnamDetailedSvg({
               <g
                 key={station.id}
                 onClick={() => {
-                  if (lastMovedRef.current >= 6) return;
+                  if (lastMovedRef.current >= 4) return;
                   onSelectStation(station);
                 }}
                 className="cursor-pointer"
@@ -1794,71 +2007,76 @@ function VietnamDetailedSvg({
                   strokeWidth={1 * inv}
                 />
 
-                {/* Label (hide west-edge label when zoomed far east onto islands) */}
-                {!(zoom.tx < -100 && station.id === "vn-dong-thap") && (
-                  <text
-                    x={x + off.dx * inv}
-                    y={y + off.dy * inv}
-                    textAnchor={off.anchor}
-                    fill={isSelected ? "#FFF3D1" : "#E4E4E7"}
-                    fontSize={(isSelected ? 11 : 9.8) * inv}
-                    fontWeight={isSelected ? "700" : "600"}
-                    fontFamily="var(--font-sans)"
-                    style={{ paintOrder: "stroke", stroke: "#070A10", strokeWidth: `${3.2 * inv}px` }}
-                  >
-                    {isVi ? station.name.vi : station.name.en}
-                  </text>
-                )}
+                {/* Label */}
+                <text
+                  x={x + off.dx * inv}
+                  y={y + off.dy * inv}
+                  textAnchor={off.anchor}
+                  fill={isSelected ? "#FFF3D1" : "#E4E4E7"}
+                  fontSize={(isSelected ? 11 : 9.8) * inv}
+                  fontWeight={isSelected ? "700" : "600"}
+                  fontFamily="var(--font-sans)"
+                  style={{ paintOrder: "stroke", stroke: "#070A10", strokeWidth: `${3.2 * inv}px` }}
+                >
+                  {isVi ? station.name.vi : station.name.en}
+                </text>
               </g>
             );
           })}
         </g>
       </svg>
 
-      {/* Compass Rose + Dynamic Scale Bar (km / nm) */}
-      <div className="pointer-events-none absolute bottom-16 right-3.5 sm:right-4 z-20 flex flex-col items-end gap-2">
-        <div
-          className="w-9 h-9 rounded-full bg-canvas/85 border border-white/[0.08] flex items-center justify-center"
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 36 36" className="w-7 h-7">
-            <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="0.7" />
-            <polygon points="18,4 20.5,16 18,14.2 15.5,16" fill="#E5B85C" />
-            <polygon points="18,32 20.5,20 18,21.8 15.5,20" fill="rgba(161,161,170,0.45)" />
-            <line x1="8" y1="18" x2="28" y2="18" stroke="rgba(161,161,170,0.3)" strokeWidth="0.7" />
-            <text x="18" y="3.5" textAnchor="middle" fill="#E5B85C" fontSize="5" fontWeight="700" fontFamily="var(--font-mono)">
-              N
-            </text>
-          </svg>
-        </div>
+      {/* Bottom Zone: Back to 3D Earth + Compact Compass/Scalebar + Sovereignty Note (single row on mobile & desktop) */}
+      <div className="absolute bottom-3 inset-x-2.5 sm:inset-x-4 z-20 flex flex-nowrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
+        <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 min-w-0 pointer-events-auto">
+          <button
+            type="button"
+            onClick={onBackToEarth}
+            aria-label={isVi ? "Thu về Trái Đất 3D" : "Back to 3D Earth"}
+            className="inline-flex items-center gap-1 sm:gap-1.5 h-8 px-2.5 sm:px-3 rounded-xl bg-canvas/94 hover:bg-surface-2 border border-white/[0.14] hover:border-accent text-[11px] sm:text-xs font-sans font-medium text-ink-primary transition-colors cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-accent shrink-0" />
+            <span className="sm:hidden">3D</span>
+            <span className="hidden sm:inline">
+              {isVi ? "Thu về Trái Đất 3D" : "Back to 3D Earth"}
+            </span>
+          </button>
 
-        <div className="px-2.5 py-1 rounded-lg bg-canvas/88 border border-white/[0.08] flex flex-col items-end gap-0.5">
-          <div className="flex items-center gap-1.5 text-[9px] font-mono text-ink-muted tabular">
-            <span className="text-ink-secondary">{scaleBarMetrics.km} km</span>
-            <span>·</span>
-            <span>{scaleBarMetrics.nm} nm</span>
-          </div>
           <div
-            className="h-1.5 border-b border-l border-r border-accent/70"
-            style={{ width: `${scaleBarMetrics.widthPx}px` }}
-          />
+            className="h-8 px-2 sm:px-2.5 rounded-xl bg-canvas/90 border border-white/[0.08] flex items-center gap-1.5 sm:gap-2 shrink-0"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 shrink-0">
+              <circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="0.7" />
+              <polygon points="12,3.5 14,11.5 12,10 10,11.5" fill="#E5B85C" />
+              <polygon points="12,20.5 14,12.5 12,14 10,12.5" fill="rgba(161,161,170,0.45)" />
+              <line x1="5" y1="12" x2="19" y2="12" stroke="rgba(161,161,170,0.3)" strokeWidth="0.65" />
+              <text x="12" y="3" textAnchor="middle" fill="#E5B85C" fontSize="3.8" fontWeight="700" fontFamily="var(--font-mono)">
+                N
+              </text>
+            </svg>
+            <div className="flex flex-col items-start gap-0.5">
+              <div className="flex items-center gap-1 text-[8.5px] sm:text-[9px] leading-none font-mono text-ink-muted tabular whitespace-nowrap">
+                <span className="text-ink-secondary">{scaleBarMetrics.km} km</span>
+                <span>·</span>
+                <span>{scaleBarMetrics.nm} nm</span>
+              </div>
+              <div
+                className="h-1 border-b border-l border-r border-accent/70"
+                style={{ width: `${scaleBarMetrics.widthPx}px` }}
+              />
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Bottom Controls: Back to 3D Earth + Sovereignty Note */}
-      <div className="absolute bottom-3.5 inset-x-3.5 sm:inset-x-4 z-20 flex flex-wrap items-center justify-between gap-2.5 pointer-events-none">
-        <button
-          type="button"
-          onClick={onBackToEarth}
-          className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-canvas/94 hover:bg-surface-2 border border-white/[0.14] hover:border-accent text-xs font-sans font-medium text-ink-primary transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 text-accent" />
-          <span>{isVi ? "Thu về Trái Đất 3D" : "Back to 3D Earth"}</span>
-        </button>
-
-        <div className="px-3 py-1.5 rounded-lg bg-canvas/90 border border-white/[0.08] text-[11px] font-sans text-ink-muted">
-          <span className="font-mono text-accent tabular">63</span>{" "}
-          {isVi ? "tỉnh/thành · Hoàng Sa & Trường Sa" : "provinces · Hoang Sa & Truong Sa"}
+        <div className="pointer-events-auto h-8 inline-flex items-center px-2 sm:px-2.5 rounded-xl bg-canvas/90 border border-white/[0.08] text-[10.5px] sm:text-[11px] font-sans text-ink-muted shrink-0 whitespace-nowrap">
+          <span className="font-mono text-accent tabular mr-1">63</span>
+          <span className="hidden xl:inline">
+            {isVi ? "tỉnh/thành · Hoàng Sa & Trường Sa" : "provinces · Hoang Sa & Truong Sa"}
+          </span>
+          <span className="xl:hidden">
+            {isVi ? "tỉnh · HS & TS" : "prov · HS & TS"}
+          </span>
         </div>
       </div>
     </div>
@@ -2018,24 +2236,22 @@ export default function EarthVietnamAtlas() {
             isFullscreen ? "h-[52vh] lg:h-full" : "h-[500px] sm:h-[610px]"
           }`}
         >
-          {/* Floating Telemetry Strip with Safe Gradient Backdrop */}
-          <div className="pointer-events-none absolute top-0 inset-x-0 z-20 bg-gradient-to-b from-[#070A10]/92 via-[#070A10]/68 to-transparent pt-2.5 pb-6 px-3.5 sm:px-4 flex items-center justify-between text-[11px] font-sans text-ink-muted">
-            <span className="inline-flex items-center gap-1.5 truncate">
-              <Compass className="w-3.5 h-3.5 text-accent shrink-0" />
-              <span className="truncate">
-                {viewMode === "earth"
-                  ? isVi
+          {/* Floating Telemetry Strip with Safe Gradient Backdrop (3D Earth view only; 2D view renders unified Top HUD) */}
+          {viewMode === "earth" && (
+            <div className="pointer-events-none absolute top-0 inset-x-0 z-20 bg-gradient-to-b from-[#070A10]/92 via-[#070A10]/68 to-transparent pt-2.5 pb-6 px-3.5 sm:px-4 flex items-center justify-between text-[11px] font-sans text-ink-muted">
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <Compass className="w-3.5 h-3.5 text-accent shrink-0" />
+                <span className="truncate">
+                  {isVi
                     ? "Kéo xoay 360° · Bấm Việt Nam để phóng lớn"
-                    : "Drag 360° · Click Vietnam to zoom in"
-                  : isVi
-                    ? "Bản đồ 63 tỉnh/thành · Chạm hoặc di chuột xem địa danh"
-                    : "63-province map · Hover or tap any province"}
+                    : "Drag 360° · Click Vietnam to zoom in"}
+                </span>
               </span>
-            </span>
-            <span className="font-mono text-accent tabular hidden sm:inline shrink-0 ml-2">
-              {formatGeoCoords(selectedStation.lat, selectedStation.lng)}
-            </span>
-          </div>
+              <span className="font-mono text-accent tabular hidden sm:inline shrink-0 ml-2">
+                {formatGeoCoords(selectedStation.lat, selectedStation.lng)}
+              </span>
+            </div>
+          )}
 
           <AnimatePresence mode="wait">
             {viewMode === "earth" ? (
