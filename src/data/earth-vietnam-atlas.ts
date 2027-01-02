@@ -19,7 +19,11 @@ export interface AtlasEntryItem {
   period?: { vi: string; en: string };
   role?: { vi: string; en: string };
   summary: { vi: string; en: string };
-  techStack?: string[];
+  jumpTarget?: {
+    sectionId: "projects" | "experience" | "certificates";
+    studyId?: string;
+    label: { vi: string; en: string };
+  };
   url?: string;
   urlLabel?: { vi: string; en: string };
 }
@@ -249,10 +253,13 @@ export const ATLAS_STATIONS: AtlasStation[] = [
         period: { vi: "02/2025 – Hiện tại", en: "02/2025 – Present" },
         role: { vi: "Full-Stack Developer → Software Engineer", en: "Full-Stack Developer → Software Engineer" },
         summary: {
-          vi: "Trung tâm phát triển các hệ thống vận hành doanh nghiệp (ERP/Operations), kiến trúc Hybrid Next.js 15, bản đồ 2D thời gian thực, tích hợp IoT và tài chính ngân hàng.",
-          en: "Engineering hub delivering enterprise operations systems (ERP/Operations), Hybrid Next.js 15 architectures, real-time 2D maps, hardware IoT, and banking interfaces.",
+          vi: "Trụ sở làm việc chính tại TP. Hồ Chí Minh — trực tiếp thiết kế & vận hành các hệ thống doanh nghiệp triển khai toàn quốc.",
+          en: "Primary engineering base in Ho Chi Minh City—architecting and operating nationwide enterprise systems.",
         },
-        techStack: ["Next.js 15", "TypeScript", "Node.js", "PostgreSQL", "MSSQL", "Socket.IO"],
+        jumpTarget: {
+          sectionId: "experience",
+          label: { vi: "Xem lộ trình tại Kinh nghiệm", en: "View Career Timeline" },
+        },
         url: "https://cehsoft.com/",
         urlLabel: { vi: "Trang công ty", en: "Company Website" },
       },
@@ -263,34 +270,25 @@ export const ATLAS_STATIONS: AtlasStation[] = [
         period: { vi: "11/2021 – 05/2026", en: "11/2021 – 05/2026" },
         role: { vi: "Cử nhân Kỹ thuật Phần mềm", en: "Bachelor of Software Engineering" },
         summary: {
-          vi: "Đào tạo chính quy Kỹ thuật Phần mềm; thực hiện các đồ án thực tế gồm Bike Trade Platform (NestJS/Prisma) và PRM-APP-Electric-Vehicle (.NET 9 / MongoDB).",
-          en: "Formal Software Engineering degree; built production-grade capstone backends including Bike Trade Platform (NestJS/Prisma) and PRM-APP-Electric-Vehicle (.NET 9 / MongoDB).",
+          vi: "Nền tảng học thuật chính quy cùng các đồ án thực tế (Bike Trade Platform & PRM Electric Vehicle).",
+          en: "Formal Software Engineering degree and backend capstone systems (Bike Trade Platform & PRM Electric Vehicle).",
         },
-        techStack: ["NestJS", "Prisma", ".NET 9.0", "MongoDB", "Docker"],
       },
       {
-        id: "hcm-domious",
+        id: "hcm-labs",
         category: "personal",
-        title: { vi: "Domious Investor VN", en: "Domious Investor VN" },
-        period: { vi: "06/2026 – Hiện tại", en: "06/2026 – Present" },
-        role: { vi: "Dự án Cá nhân · Quant Trading", en: "Personal · Quant Trading" },
+        title: { vi: "Phòng Lab R&D Cá nhân", en: "Personal R&D Labs" },
+        period: { vi: "2025 – 2026", en: "2025 – 2026" },
+        role: { vi: "Domious Investor VN · Global OSINT Core", en: "Domious Investor VN · Global OSINT Core" },
         summary: {
-          vi: "Hệ thống giao dịch định lượng cho thị trường chứng khoán Việt Nam tích hợp TCBS API giám sát rủi ro margin thời gian thực và phân tích dòng tiền thông minh (BSA).",
-          en: "Quantitative trading engine for Vietnam equities integrated with TCBS API for live margin risk tracking and Big Smart Money (BSA) institutional block-trade detection.",
+          vi: "Nghiên cứu và tự triển khai 2 nền tảng thời gian thực về định lượng tài chính & tổng hợp tin tức OSINT Việt Nam.",
+          en: "Independent R&D lab behind two real-time Python/FastAPI platforms for Vietnam equities and OSINT feeds.",
         },
-        techStack: ["Python (FastAPI)", "TCBS API", "PostgreSQL", "Redis", "Docker"],
-      },
-      {
-        id: "hcm-osint",
-        category: "personal",
-        title: { vi: "Global OSINT Core", en: "Global OSINT Core" },
-        period: { vi: "05/2026 – Hiện tại", en: "05/2026 – Present" },
-        role: { vi: "Dự án Cá nhân · Real-Time OSINT", en: "Personal · Real-Time OSINT" },
-        summary: {
-          vi: "Nền tảng tổng hợp tin tức OSINT thời gian thực thu thập các nguồn RSS lớn tại Việt Nam theo chu kỳ 60 giây qua PostgreSQL, Redis Pub/Sub và WebSocket.",
-          en: "Real-time OSINT news aggregator crawling major Vietnamese RSS feeds every 60 seconds with PostgreSQL search, Redis Pub/Sub, and WebSocket broadcasting.",
+        jumpTarget: {
+          sectionId: "projects",
+          studyId: "domious-investor",
+          label: { vi: "Xem kiến trúc M-04 & M-05", en: "Inspect M-04 & M-05" },
         },
-        techStack: ["Python (FastAPI)", "WebSockets", "PostgreSQL", "Redis Pub/Sub", "Nginx"],
       },
     ],
   },
@@ -315,12 +313,16 @@ export const ATLAS_STATIONS: AtlasStation[] = [
           en: "GTOS · Gemadept Dung Quat International Port",
         },
         period: { vi: "05/2026 – Hiện tại", en: "05/2026 – Present" },
-        role: { vi: "Software Engineer · Hybrid SSR & IoT", en: "Software Engineer · Hybrid SSR & IoT" },
+        role: { vi: "Hệ thống vận hành trực tiếp tại Quảng Ngãi", en: "Live deployment in Quang Ngai" },
         summary: {
-          vi: "Hiện đại hóa sang Hybrid Next.js 15 SSR + Layered Architecture (Zod); tích hợp Web Serial API đọc đầu cân VT-200 & 3-camera live view, bản đồ cầu bến 2D (Socket.IO) và BKAV e-Invoice.",
-          en: "Migrated to Hybrid Next.js 15 SSR with Layered Architecture & Zod; integrated Web Serial VT-200 scales with 3-camera live view, real-time 2D Berth Map, and BKAV e-Invoice.",
+          vi: "Triển khai thực tế tại khu kinh tế Dung Quất, kết nối trực tiếp trạm cân điện tử, camera cổng và điều độ cầu bến ngoài hiện trường.",
+          en: "Live port deployment at Dung Quat Economic Zone connecting on-site weighbridges, gate cameras, and berth scheduling.",
         },
-        techStack: ["Next.js 15", "React 19", "TypeScript", "Zod", "Web Serial API", "PostgreSQL", "Socket.IO"],
+        jumpTarget: {
+          sectionId: "projects",
+          studyId: "gtos-dungquat",
+          label: { vi: "Xem kiến trúc M-01", en: "View M-01 Architecture" },
+        },
         url: "https://gtos-dungquat.cehcloud.net/",
         urlLabel: { vi: "Đường dẫn sản phẩm", en: "Product Link" },
       },
@@ -347,12 +349,16 @@ export const ATLAS_STATIONS: AtlasStation[] = [
           en: "GTOS · My Thuy International Port (MTIP)",
         },
         period: { vi: "05/2026 – Hiện tại", en: "05/2026 – Present" },
-        role: { vi: "Software Engineer · 2D Map & Billing", en: "Software Engineer · 2D Map & Billing" },
+        role: { vi: "Hệ thống điều độ & tài chính tại Quảng Trị", en: "Live operations & billing in Quang Tri" },
         summary: {
-          vi: "Xây dựng bản đồ cầu bến 2D không gian–thời gian (BA Map), quy trình phê duyệt OPS → PTC đa tầng (VND/USD), vận hành BKAV e-Invoice (CmdType 303, UTC+7), QR Idempotency và RBAC.",
-          en: "Built the 2D spatial-temporal BA Map, multi-tier OPS → PTC billing workflows (VND/USD), production BKAV e-Invoice (CmdType 303, UTC+7), QR idempotency, and RBAC.",
+          vi: "Vận hành tại cảng biển nước sâu Mỹ Thủy — quản lý điều độ tàu cập cầu bến 2D và toàn bộ chu trình tính cước, hóa đơn điện tử.",
+          en: "Deployed for My Thuy deep-water port—managing 2D vessel berthing, multi-tier billing, and production e-Invoices.",
         },
-        techStack: ["Node.js", "Express.js", "MSSQL", "Knex.js", "Redis", "Socket.IO", "BKAV e-Invoice"],
+        jumpTarget: {
+          sectionId: "projects",
+          studyId: "gtos-mtip",
+          label: { vi: "Xem kiến trúc M-02", en: "View M-02 Architecture" },
+        },
         url: "https://gtos-mtip.hethongdulieu.com",
         urlLabel: { vi: "Đường dẫn sản phẩm", en: "Product Link" },
       },
@@ -379,12 +385,16 @@ export const ATLAS_STATIONS: AtlasStation[] = [
           en: "SmartGate · Hai Phong Seaport Automation",
         },
         period: { vi: "02/2025 – 05/2025", en: "02/2025 – 05/2025" },
-        role: { vi: "Full-Stack Developer · OCR & PostgreSQL", en: "Full-Stack Developer · OCR & PostgreSQL" },
+        role: { vi: "Cửa ngõ hàng hải miền Bắc", en: "Northern Maritime Gateway" },
         summary: {
-          vi: "Bảo trì hệ thống tự động hóa kiểm soát container ra/vào cổng bằng nhận diện camera OCR và tối ưu hóa truy vấn PostgreSQL cho Cảng Hải Phòng.",
-          en: "Maintained container gate-in/gate-out automation powered by OCR camera recognition and optimized PostgreSQL queries for Hai Phong Port.",
+          vi: "Bảo trì luồng tự động hóa nhận diện container ra/vào cổng bằng camera OCR tại cụm Cảng Hải Phòng.",
+          en: "Maintained OCR camera container gate-in/gate-out automation pipelines at Hai Phong Port.",
         },
-        techStack: ["Node.js", "PostgreSQL", "OCR"],
+        jumpTarget: {
+          sectionId: "projects",
+          studyId: "smartgate-bidv",
+          label: { vi: "Xem chi tiết M-03", en: "View M-03 Details" },
+        },
       },
     ],
   },
@@ -408,27 +418,34 @@ export const ATLAS_STATIONS: AtlasStation[] = [
           en: "BIDV Banking Interface Integration",
         },
         period: { vi: "02/2025 – 05/2025", en: "02/2025 – 05/2025" },
-        role: { vi: "Full-Stack Developer · WCAG FinTech UI", en: "Full-Stack Developer · WCAG FinTech UI" },
+        role: { vi: "Hội sở Ngân hàng · Chuẩn WCAG", en: "Banking HQ · WCAG FinTech UI" },
         summary: {
-          vi: "Phát triển giao diện Dashboard ngân hàng chuẩn responsive và tiếp cận WCAG tích hợp hệ thống BIDV (Hội sở chính Hà Nội) theo đặc tả tài chính.",
-          en: "Developed responsive, WCAG-compliant banking dashboard interfaces integrated with BIDV systems (headquartered in Hanoi) based on financial specifications.",
+          vi: "Phát triển giao diện Dashboard tài chính chuẩn tiếp cận WCAG kết nối hệ thống ngân hàng BIDV.",
+          en: "Built accessible WCAG banking dashboard interfaces integrated with BIDV systems (Hanoi HQ).",
         },
-        techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Shadcn UI"],
+        jumpTarget: {
+          sectionId: "projects",
+          studyId: "smartgate-bidv",
+          label: { vi: "Xem chi tiết M-03", en: "View M-03 Details" },
+        },
       },
       {
         id: "han-bkav",
         category: "fintech",
         title: {
-          vi: "Hạ tầng Hóa đơn Điện tử BKAV & Nguồn RSS Quốc gia",
-          en: "BKAV e-Invoice Production & National RSS Feeds",
+          vi: "Hạ tầng BKAV e-Invoice & Nguồn tin Quốc gia",
+          en: "BKAV e-Invoice & National RSS Gateways",
         },
         period: { vi: "2025 – 2026", en: "2025 – 2026" },
-        role: { vi: "Tích hợp Production · UTC+7", en: "Production Integration · UTC+7" },
+        role: { vi: "Cổng dịch vụ Trung ương · UTC+7", en: "National Production Gateways · UTC+7" },
         summary: {
-          vi: "Kết nối cổng Hóa đơn điện tử BKAV (CmdType 303, tách dòng tự động, chống xung đột dải số) cho các hệ thống vận hành và thu thập luồng tin tức trung ương trong Global OSINT Core.",
-          en: "Integrated BKAV e-Invoice production gateway (CmdType 303, auto line-item splitting, sequence guardrails) and national RSS pipelines in Global OSINT Core.",
+          vi: "Tích hợp cổng Hóa đơn điện tử BKAV trên Production và nguồn tin RSS trung ương cho hệ thống OSINT.",
+          en: "Connected production BKAV e-Invoice gateway and national RSS news streams for OSINT aggregation.",
         },
-        techStack: ["BKAV e-Invoice", "Node.js", "FastAPI", "UTC+7"],
+        jumpTarget: {
+          sectionId: "experience",
+          label: { vi: "Xem chi tiết tại Kinh nghiệm", en: "View in Experience" },
+        },
       },
     ],
   },

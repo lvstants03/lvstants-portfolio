@@ -41,7 +41,6 @@ import {
 } from "@/data/vietnam-map-paths";
 import { VIETNAM_GLOBE_RINGS, WORLD_CONTINENT_RINGS } from "@/data/world-globe-outlines";
 import { getRealTimeLunarPhase } from "@/utils/lunar-phase";
-import { TechChip } from "@/components/ui/chip";
 
 type AtlasViewMode = "earth" | "vietnam";
 type FilterKey = "all" | "hometown" | "production" | "hub" | "credential";
@@ -76,7 +75,7 @@ const REGION_PRESETS: Record<
   },
   islands: {
     label: { vi: "Hoàng Sa · Trường Sa", en: "Hoang Sa & Truong Sa" },
-    view: { scale: 1.48, tx: -162, ty: -190 },
+    view: { scale: 1.42, tx: -158, ty: -214 },
   },
 };
 
@@ -1430,19 +1429,21 @@ function VietnamDetailedSvg({
                   strokeWidth={1 * inv}
                 />
 
-                {/* Label */}
-                <text
-                  x={x + off.dx * inv}
-                  y={y + off.dy * inv}
-                  textAnchor={off.anchor}
-                  fill={isSelected ? "#FFF3D1" : "#E4E4E7"}
-                  fontSize={(isSelected ? 11 : 9.8) * inv}
-                  fontWeight={isSelected ? "700" : "600"}
-                  fontFamily="var(--font-sans)"
-                  style={{ paintOrder: "stroke", stroke: "#070A10", strokeWidth: `${3.2 * inv}px` }}
-                >
-                  {isVi ? station.name.vi : station.name.en}
-                </text>
+                {/* Label (hide west-edge label when zoomed far east onto islands) */}
+                {!(zoom.tx < -100 && station.id === "vn-dong-thap") && (
+                  <text
+                    x={x + off.dx * inv}
+                    y={y + off.dy * inv}
+                    textAnchor={off.anchor}
+                    fill={isSelected ? "#FFF3D1" : "#E4E4E7"}
+                    fontSize={(isSelected ? 11 : 9.8) * inv}
+                    fontWeight={isSelected ? "700" : "600"}
+                    fontFamily="var(--font-sans)"
+                    style={{ paintOrder: "stroke", stroke: "#070A10", strokeWidth: `${3.2 * inv}px` }}
+                  >
+                    {isVi ? station.name.vi : station.name.en}
+                  </text>
+                )}
               </g>
             );
           })}
@@ -1812,34 +1813,51 @@ export default function EarthVietnamAtlas() {
                       {isVi ? item.summary.vi : item.summary.en}
                     </p>
 
-                    {item.techStack && item.techStack.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {item.techStack.map((tech) => (
-                          <TechChip key={tech} label={tech} />
-                        ))}
-                      </div>
-                    )}
-
-                    {item.url && (
-                      <div className="pt-2 border-t border-white/[0.06]">
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-live hover:underline"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-live" />
-                          <span>
-                            {item.urlLabel
-                              ? isVi
-                                ? item.urlLabel.vi
-                                : item.urlLabel.en
-                              : isVi
-                                ? "Đường dẫn sản phẩm"
-                                : "Product Link"}
-                          </span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
+                    {(item.jumpTarget || item.url) && (
+                      <div className="pt-2.5 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+                        {item.jumpTarget && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsFullscreen(false);
+                              if (item.jumpTarget?.studyId) {
+                                window.dispatchEvent(
+                                  new CustomEvent("portfolio:focus-case-study", {
+                                    detail: { studyId: item.jumpTarget.studyId },
+                                  })
+                                );
+                              }
+                              const el = document.getElementById(item.jumpTarget!.sectionId);
+                              el?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }}
+                            className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-accent hover:text-accent-hover transition-colors cursor-pointer"
+                          >
+                            <span>
+                              {isVi ? item.jumpTarget.label.vi : item.jumpTarget.label.en}
+                            </span>
+                            <span aria-hidden="true">↓</span>
+                          </button>
+                        )}
+                        {item.url && (
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-live hover:underline"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-live" />
+                            <span>
+                              {item.urlLabel
+                                ? isVi
+                                  ? item.urlLabel.vi
+                                  : item.urlLabel.en
+                                : isVi
+                                  ? "Đường dẫn sản phẩm"
+                                  : "Product Link"}
+                            </span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </a>
+                        )}
                       </div>
                     )}
                   </div>

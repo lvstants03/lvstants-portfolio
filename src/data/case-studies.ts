@@ -9,6 +9,8 @@ export interface EnterpriseCaseStudy {
   summary: { vi: string; en: string };
   techStack: string[];
   liveUrl?: string;
+  /** Optional GitHub repository name for 2-way linkage to the 3D Solar System below */
+  githubRepoName?: string;
 }
 
 export const enterpriseCaseStudies: EnterpriseCaseStudy[] = [
@@ -78,6 +80,7 @@ export const enterpriseCaseStudies: EnterpriseCaseStudy[] = [
       en: "Quantitative trading engine integrated with TCBS API for live margin risk monitoring, Big Smart Money (BSA) block-trade detection, and automated execution on Docker, PostgreSQL, and Redis.",
     },
     techStack: ["Python (FastAPI)", "TCBS API", "PostgreSQL", "Redis", "Docker"],
+    githubRepoName: "Domious-investor-vn",
   },
   {
     id: "global-osint-core",
@@ -95,5 +98,6 @@ export const enterpriseCaseStudies: EnterpriseCaseStudy[] = [
       en: "Real-time OSINT aggregator crawling major Vietnamese RSS feeds every 60 seconds, powered by PostgreSQL search schemas, Redis Pub/Sub, and WebSocket broadcasting behind Nginx Gateway.",
     },
     techStack: ["Python (FastAPI)", "WebSockets", "PostgreSQL", "Redis Pub/Sub", "Docker Compose", "Nginx"],
+    githubRepoName: "global-osint-core",
   },
 ];

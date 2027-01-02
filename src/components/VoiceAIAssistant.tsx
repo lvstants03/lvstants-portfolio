@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Mic, MicOff, Volume2, VolumeX, Sparkles, Radio } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import homeData from "@/data/home.json";
 
 type AIState = "IDLE" | "LISTENING" | "THINKING" | "SPEAKING";
 
@@ -111,11 +112,11 @@ export default function VoiceAIAssistant() {
         } else if (target === "call") {
           window.location.href = "tel:0915461265";
         } else if (target === "github") {
-          window.open("https://github.com/lvstants03", "_blank");
+          window.open(homeData.github, "_blank");
         } else if (target === "linkedin") {
-          window.open("https://www.linkedin.com/in/m%E1%BB%B9-l%C3%BD-v%C4%83n-1b5427242/", "_blank");
+          window.open(homeData.linkedin, "_blank");
         } else if (target === "facebook") {
-          window.open("https://www.facebook.com/Myx2406/", "_blank");
+          window.open(homeData.facebook, "_blank");
         }
         break;
 

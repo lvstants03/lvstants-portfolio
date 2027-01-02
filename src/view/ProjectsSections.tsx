@@ -24,9 +24,21 @@ export default function ProjectSections() {
   const isVi = i18n.language === "vi";
   const [activeFilter, setActiveFilter] = useState<string>("ALL");
   const [viewMode, setViewMode] = useState<"graph" | "table">("graph");
+  const [focusRepoRequest, setFocusRepoRequest] = useState<{
+    name: string;
+    nonce: number;
+  } | null>(null);
 
   const { repos, loading: githubLoading } = useGitHubProjects();
   const p = "projects.projects";
+
+  const handleInspectRepoInSolarSystem = (repoName: string) => {
+    setActiveFilter("ALL");
+    setViewMode("graph");
+    setFocusRepoRequest({ name: repoName, nonce: Date.now() });
+    const el = document.getElementById("github-solar-system");
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -69,10 +81,14 @@ export default function ProjectSections() {
         />
 
         {/* Layer 1: 3D Orbital Projects Deck (5 Flagship Missions Synced with CV) */}
-        <OrbitalProjectsDeck studies={enterpriseCaseStudies} isVi={isVi} />
+        <OrbitalProjectsDeck
+          studies={enterpriseCaseStudies}
+          isVi={isVi}
+          onInspectRepo={handleInspectRepoInSolarSystem}
+        />
 
         {/* Layer 2: Open-Source Archive (GitHub Live Sync) */}
-        <div>
+        <div id="github-solar-system" className="scroll-mt-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div className="space-y-3">
               <span className="text-[11px] font-sans font-medium uppercase tracking-[0.16em] text-ink-muted block">
@@ -150,7 +166,10 @@ export default function ProjectSections() {
             </div>
           ) : filteredGithub.length > 0 ? (
             viewMode === "graph" ? (
-              <ProjectsGraphView repos={filteredGithub} />
+              <ProjectsGraphView
+                repos={filteredGithub}
+                focusRepoRequest={focusRepoRequest}
+              />
             ) : (
               <ProjectsTableView repos={filteredGithub} />
             )

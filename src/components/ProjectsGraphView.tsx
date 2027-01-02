@@ -53,7 +53,44 @@ import {
 
 interface ProjectsGraphViewProps {
   repos: GitHubRepo[];
+  focusRepoRequest?: { name: string; nonce: number } | null;
 }
+
+/**
+ * Concise repository-level technical specs used when a GitHub repo omits its `description`,
+ * keeping the 3D Solar System focused strictly on codebase architecture (distinct from the Orbital Deck).
+ */
+const REPO_TECHNICAL_SPECS: Record<
+  string,
+  { vi: string; en: string; flagshipCode?: string }
+> = {
+  "global-osint-core": {
+    flagshipCode: "M-05",
+    vi: "Kho mã nguồn FastAPI · crawler RSS bất đồng bộ, lược đồ PostgreSQL, Redis Pub/Sub & WebSocket gateway (Docker Compose).",
+    en: "FastAPI codebase · async RSS crawler, PostgreSQL search schema, Redis Pub/Sub & WebSocket gateway (Docker Compose).",
+  },
+  "domious-investor-vn": {
+    flagshipCode: "M-04",
+    vi: "Kho mã nguồn Python/FastAPI · kết nối TCBS API, mô-đun phát hiện lệnh khối BSA & worker PostgreSQL/Redis đóng gói Docker.",
+    en: "Python/FastAPI codebase · TCBS API client, BSA block-trade signal workers & Dockerized PostgreSQL/Redis pipeline.",
+  },
+  "dominus-os": {
+    vi: "Kho mã nguồn Python thực nghiệm kiến trúc điều phối tác vụ tự động và quy trình xử lý dữ liệu đa mô-đun.",
+    en: "Experimental Python repository for modular automation orchestration and multi-stage data pipelines.",
+  },
+  "markovbrain": {
+    vi: "Kho mã nguồn Python mô phỏng chuỗi Markov & mô hình hóa chuyển trạng thái xác suất.",
+    en: "Python repository exploring Markov chain modeling and probabilistic state transitions.",
+  },
+  "didicrew": {
+    vi: "Kho mã nguồn ứng dụng web phối hợp đội nhóm và quản lý luồng tác vụ theo thời gian thực.",
+    en: "Web application repository for team collaboration and real-time workflow coordination.",
+  },
+  "lvstants-portfolio": {
+    vi: "Kho mã nguồn Portfolio Đài Quan Sát Mặt Trăng · Next.js 16, React 19, Three.js PBR/GLSL, Tailwind CSS & Bản đồ 63 tỉnh Việt Nam.",
+    en: "Lunar Observatory Portfolio codebase · Next.js 16, React 19, Three.js PBR/GLSL, Tailwind CSS & 63-province Vietnam Atlas.",
+  },
+};
 
 interface CelestialNodeMeta {
   id: string;
@@ -245,7 +282,10 @@ const SUN_RADIUS = 2.0;
 const MOON_RADIUS = 0.46;
 const ARC_SEGMENTS = 36;
 
-export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
+export default function ProjectsGraphView({
+  repos,
+  focusRepoRequest,
+}: ProjectsGraphViewProps) {
   const { t, i18n } = useTranslation();
   const isVi = i18n.language === "vi";
   const p = "projects.projects";
@@ -1612,6 +1652,18 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
     };
   }, [layout, nodes, edges, handleSelectNode, measureLabelMetrics]);
 
+  // Respond to external "Inspect 3D Repo" requests from the Orbital Projects Deck
+  useEffect(() => {
+    if (!focusRepoRequest?.name) return;
+    const targetLower = focusRepoRequest.name.toLowerCase();
+    const targetNode = nodes.find(
+      (n) => n.type === "project" && n.repo?.name.toLowerCase() === targetLower
+    );
+    if (targetNode) {
+      handleSelectNode(targetNode);
+    }
+  }, [focusRepoRequest, nodes, handleSelectNode]);
+
   // Derived Inspector Telemetry Data
   const selectedRepo =
     inspectorFocus?.type === "project" ? repoMap.get(inspectorFocus.repoId) ?? null : null;
@@ -1632,11 +1684,19 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
     selectedRepo?.language ?? selectedPlanetLayout?.name
   );
 
+  const selectedRepoSpec = selectedRepo
+    ? REPO_TECHNICAL_SPECS[selectedRepo.name.toLowerCase()] ?? null
+    : null;
+
   const resolvedRepoDescription = selectedRepo
     ? selectedRepo.description ||
-      (isVi
-        ? "Dự án mã nguồn mở phát triển bởi lvstants03."
-        : "Open-source project developed by lvstants03.")
+      (selectedRepoSpec
+        ? isVi
+          ? selectedRepoSpec.vi
+          : selectedRepoSpec.en
+        : isVi
+          ? `Kho mã nguồn ${selectedRepo.language || "mã nguồn mở"} được đồng bộ trực tiếp từ GitHub.`
+          : `${selectedRepo.language || "Open-source"} repository synced live from GitHub.`)
     : "";
 
   return (
@@ -1882,6 +1942,15 @@ export default function ProjectsGraphView({ repos }: ProjectsGraphViewProps) {
                 </div>
 
                 <div>
+                  {selectedRepoSpec?.flagshipCode && (
+                    <div className="mb-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-accent/12 border border-accent/35 text-[11px] font-sans font-medium text-accent">
+                      <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                      <span>
+                        {isVi ? "Mã nguồn của dự án" : "Source for mission"}{" "}
+                        <span className="font-mono tabular">{selectedRepoSpec.flagshipCode}</span>
+                      </span>
+                    </div>
+                  )}
                   <h4 className="text-lg font-sans font-semibold text-ink-primary tracking-tight break-words leading-snug">
                     {selectedRepo.name}
                   </h4>

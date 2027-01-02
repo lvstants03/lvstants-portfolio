@@ -13,6 +13,7 @@ import {
 interface OrbitalProjectsDeckProps {
   studies: EnterpriseCaseStudy[];
   isVi: boolean;
+  onInspectRepo?: (repoName: string) => void;
 }
 
 function buildBlueprintTideWave(yBase: number, strength: number, width = 420): string {
@@ -211,7 +212,11 @@ function MissionVisualPreview({
   }
 }
 
-export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDeckProps) {
+export default function OrbitalProjectsDeck({
+  studies,
+  isVi,
+  onInspectRepo,
+}: OrbitalProjectsDeckProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [deckMode, setDeckMode] = useState<"orbit" | "grid">("orbit");
   const [todayTide, setTodayTide] = useState<LunarTideInfo>(() => getLunarTideFromAngle(52));
@@ -221,6 +226,21 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
   useEffect(() => {
     setTodayTide(getRealTimeLunarPhase(new Date()).tide);
   }, []);
+
+  useEffect(() => {
+    const handleFocusStudy = (e: Event) => {
+      const ce = e as CustomEvent<{ studyId?: string }>;
+      const targetId = ce.detail?.studyId;
+      if (!targetId) return;
+      const idx = studies.findIndex((s) => s.id === targetId);
+      if (idx >= 0) {
+        setDeckMode("orbit");
+        setActiveIndex(idx);
+      }
+    };
+    window.addEventListener("portfolio:focus-case-study", handleFocusStudy);
+    return () => window.removeEventListener("portfolio:focus-case-study", handleFocusStudy);
+  }, [studies]);
 
   const goNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % total);
@@ -483,6 +503,16 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
                             <span>{isVi ? "Đường dẫn sản phẩm" : "Product Link"}</span>
                             <ArrowUpRight className="w-3.5 h-3.5" />
                           </a>
+                        ) : study.githubRepoName && onInspectRepo ? (
+                          <button
+                            type="button"
+                            tabIndex={isCenter ? 0 : -1}
+                            onClick={() => onInspectRepo(study.githubRepoName!)}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-accent/40 bg-accent/[0.1] hover:bg-accent text-accent hover:text-canvas text-xs font-sans font-semibold transition-all duration-200 shrink-0 cursor-pointer"
+                          >
+                            <Orbit className="w-3.5 h-3.5" />
+                            <span>{isVi ? "Xem mã nguồn 3D ↓" : "Inspect 3D Repo ↓"}</span>
+                          </button>
                         ) : (
                           <span className="text-xs font-sans text-ink-muted px-2.5 py-1 rounded-md border border-white/[0.08] shrink-0">
                             {study.scope === "personal"
@@ -642,6 +672,15 @@ export default function OrbitalProjectsDeck({ studies, isVi }: OrbitalProjectsDe
                       <span>{isVi ? "Đường dẫn sản phẩm" : "Product Link"}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
+                  ) : study.githubRepoName && onInspectRepo ? (
+                    <button
+                      type="button"
+                      onClick={() => onInspectRepo(study.githubRepoName!)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-accent/40 bg-accent/[0.08] hover:bg-accent text-accent hover:text-canvas text-xs font-sans font-medium transition-all cursor-pointer"
+                    >
+                      <Orbit className="w-3.5 h-3.5" />
+                      <span>{isVi ? "Xem mã nguồn 3D ↓" : "Inspect 3D Repo ↓"}</span>
+                    </button>
                   ) : (
                     <span className="text-xs font-sans text-ink-muted px-2.5 py-1 rounded border border-white/[0.08]">
                       {study.scope === "personal"

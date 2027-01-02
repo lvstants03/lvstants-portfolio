@@ -110,7 +110,7 @@ const jsonLd = {
       image: "https://lvstants-portfolio.vercel.app/avatar.jpg",
       sameAs: [
         "https://github.com/lvstants03",
-        "https://www.linkedin.com/in/m%E1%BB%B9-l%C3%BD-v%C4%83n-1b5427242/",
+        "https://www.linkedin.com/in/lvstants",
         "https://www.facebook.com/Myx2406/",
       ],
       description:
