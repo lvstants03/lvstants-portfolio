@@ -17,6 +17,7 @@ import {
   Plus,
   RotateCcw,
   Waves,
+  X,
 } from "lucide-react";
 import {
   ATLAS_STATIONS,
@@ -39,7 +40,19 @@ import {
   VietnamProvincePath,
   VietnamRegion,
 } from "@/data/vietnam-map-paths";
-import { VIETNAM_GLOBE_RINGS, WORLD_CONTINENT_RINGS } from "@/data/world-globe-outlines";
+import {
+  LonLatRing,
+  VIETNAM_GLOBE_RINGS,
+  WORLD_BATHYMETRY_RINGS,
+  WORLD_CONTINENT_RINGS,
+} from "@/data/world-globe-outlines";
+import {
+  SEA_AREA_LABELS,
+  SEA_BATHYMETRY_BANDS,
+  SEA_NEIGHBOR_COUNTRIES,
+  VIETNAM_OUTER_COASTLINE_D,
+} from "@/data/sea-context-paths";
+import { VIETNAM_RIVERS } from "@/data/vietnam-rivers";
 import { getRealTimeLunarPhase } from "@/utils/lunar-phase";
 
 type AtlasViewMode = "earth" | "vietnam";
@@ -63,7 +76,7 @@ const REGION_PRESETS: Record<
   },
   south: {
     label: { vi: "Miền Nam", en: "South" },
-    view: { scale: 2.15, tx: 95, ty: -230 },
+    view: { scale: 2.15, tx: 95, ty: -235 },
   },
   central: {
     label: { vi: "Miền Trung", en: "Central" },
@@ -71,11 +84,11 @@ const REGION_PRESETS: Record<
   },
   north: {
     label: { vi: "Miền Bắc", en: "North" },
-    view: { scale: 2.05, tx: 90, ty: 195 },
+    view: { scale: 2.05, tx: 90, ty: 205 },
   },
   islands: {
     label: { vi: "Hoàng Sa · Trường Sa", en: "Hoang Sa & Truong Sa" },
-    view: { scale: 1.42, tx: -158, ty: -214 },
+    view: { scale: 1.42, tx: -145, ty: -185 },
   },
 };
 
@@ -120,14 +133,13 @@ function getRegionLabel(region: VietnamRegion, isVi: boolean): string {
 }
 
 /**
- * Generates an equirectangular 2048x1024 Earth texture procedurally:
- * - Deep Warm Obsidian ocean with subtle graticule grid
- * - Minimalist muted slate-silver silhouettes for other countries
- * - Luminous Champagne Gold highlight strictly for Vietnam + Hoang Sa & Truong Sa
+ * Generates an adaptive equirectangular Earth texture (4096x2048 or 2048x1024) procedurally:
+ * - Deep Warm Obsidian ocean with subtle graticule grid & static bathymetry shelves
+ * - Muted slate-silver fill for world continents (1:50m)
+ * - Luminous Champagne Gold highlight strictly for Vietnam (1:10m) + Hoang Sa & Truong Sa
  */
-function buildEarthProceduralTexture(): THREE.CanvasTexture {
-  const width = 2048;
-  const height = 1024;
+function buildEarthProceduralTexture(width: number, height: number): THREE.CanvasTexture {
+  const scaleFactor = width / 2048;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -145,11 +157,27 @@ function buildEarthProceduralTexture(): THREE.CanvasTexture {
     const lonToX = (lon: number) => ((lon + 180) / 360) * width;
     const latToY = (lat: number) => ((90 - lat) / 180) * height;
 
+    // Static global bathymetry shelves (-200m)
+    ctx.fillStyle = "rgba(56, 189, 248, 0.032)";
+    for (const ring of WORLD_BATHYMETRY_RINGS) {
+      if (ring.length < 3) continue;
+      ctx.beginPath();
+      for (let i = 0; i < ring.length; i++) {
+        if (i > 0 && Math.abs(ring[i][0] - ring[i - 1][0]) > 180) continue;
+        const x = lonToX(ring[i][0]);
+        const y = latToY(ring[i][1]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
     // 15-degree Observatory graticule grid
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 0.85 * scaleFactor;
     for (let lon = -180; lon <= 180; lon += 15) {
       const x = lonToX(lon);
-      ctx.strokeStyle = lon === 0 ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.038)";
+      ctx.strokeStyle = lon === 0 ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.036)";
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x, height);
@@ -157,21 +185,22 @@ function buildEarthProceduralTexture(): THREE.CanvasTexture {
     }
     for (let lat = -75; lat <= 75; lat += 15) {
       const y = latToY(lat);
-      ctx.strokeStyle = lat === 0 ? "rgba(229,184,92,0.12)" : "rgba(255,255,255,0.038)";
+      ctx.strokeStyle = lat === 0 ? "rgba(229,184,92,0.12)" : "rgba(255,255,255,0.036)";
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(width, y);
       ctx.stroke();
     }
 
-    // Minimalist world continent outlines (intentionally understated)
+    // World continent fills (crisp vector borders are rendered on top via 3D LineSegments)
     ctx.fillStyle = "#161B26";
-    ctx.strokeStyle = "rgba(161, 161, 170, 0.34)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "rgba(161, 161, 170, 0.24)";
+    ctx.lineWidth = 0.9 * scaleFactor;
     for (const ring of WORLD_CONTINENT_RINGS) {
       if (ring.length < 3) continue;
       ctx.beginPath();
       for (let i = 0; i < ring.length; i++) {
+        if (i > 0 && Math.abs(ring[i][0] - ring[i - 1][0]) > 180) continue;
         const x = lonToX(ring[i][0]);
         const y = latToY(ring[i][1]);
         if (i === 0) ctx.moveTo(x, y);
@@ -185,19 +214,20 @@ function buildEarthProceduralTexture(): THREE.CanvasTexture {
     // Warm golden ambient halo centered on Vietnam (16°N, 107.5°E)
     const vnCenterX = lonToX(107.5);
     const vnCenterY = latToY(15.8);
-    const vnHalo = ctx.createRadialGradient(vnCenterX, vnCenterY, 4, vnCenterX, vnCenterY, 92);
+    const haloRadius = 86 * scaleFactor;
+    const vnHalo = ctx.createRadialGradient(vnCenterX, vnCenterY, 4 * scaleFactor, vnCenterX, vnCenterY, haloRadius);
     vnHalo.addColorStop(0, "rgba(229, 184, 92, 0.42)");
     vnHalo.addColorStop(0.45, "rgba(229, 184, 92, 0.14)");
     vnHalo.addColorStop(1, "rgba(229, 184, 92, 0)");
     ctx.fillStyle = vnHalo;
     ctx.beginPath();
-    ctx.arc(vnCenterX, vnCenterY, 92, 0, Math.PI * 2);
+    ctx.arc(vnCenterX, vnCenterY, haloRadius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Detailed glowing Champagne Gold Vietnam landmass
+    // Detailed glowing Champagne Gold Vietnam landmass (1:10m)
     ctx.fillStyle = "#E5B85C";
     ctx.strokeStyle = "#FFF0C7";
-    ctx.lineWidth = 2.1;
+    ctx.lineWidth = 1.6 * scaleFactor;
     for (const ring of VIETNAM_GLOBE_RINGS) {
       if (ring.length < 3) continue;
       ctx.beginPath();
@@ -216,22 +246,23 @@ function buildEarthProceduralTexture(): THREE.CanvasTexture {
     for (const arch of VIETNAM_ARCHIPELAGOS) {
       const ax = lonToX(arch.lng);
       const ay = latToY(arch.lat);
-      const archGlow = ctx.createRadialGradient(ax, ay, 2, ax, ay, 28);
-      archGlow.addColorStop(0, "rgba(247, 223, 164, 0.52)");
-      archGlow.addColorStop(0.55, "rgba(229, 184, 92, 0.18)");
+      const gRad = 24 * scaleFactor;
+      const archGlow = ctx.createRadialGradient(ax, ay, 2 * scaleFactor, ax, ay, gRad);
+      archGlow.addColorStop(0, "rgba(247, 223, 164, 0.48)");
+      archGlow.addColorStop(0.55, "rgba(229, 184, 92, 0.16)");
       archGlow.addColorStop(1, "rgba(229, 184, 92, 0)");
       ctx.fillStyle = archGlow;
       ctx.beginPath();
-      ctx.arc(ax, ay, 28, 0, Math.PI * 2);
+      ctx.arc(ax, ay, gRad, 0, Math.PI * 2);
       ctx.fill();
 
       // Dashed golden sovereignty ring around archipelago on Earth texture
       ctx.save();
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = "rgba(247, 223, 164, 0.72)";
-      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3 * scaleFactor, 3 * scaleFactor]);
+      ctx.strokeStyle = "rgba(247, 223, 164, 0.68)";
+      ctx.lineWidth = 1.15 * scaleFactor;
       ctx.beginPath();
-      ctx.arc(ax, ay, arch.id === "truong-sa" ? 18 : 13, 0, Math.PI * 2);
+      ctx.arc(ax, ay, (arch.id === "truong-sa" ? 15 : 11) * scaleFactor, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
@@ -241,18 +272,18 @@ function buildEarthProceduralTexture(): THREE.CanvasTexture {
         const iy = latToY(islet.lat);
         ctx.fillStyle = islet.major ? "#FFF3CC" : "#E5B85C";
         ctx.beginPath();
-        ctx.arc(ix, iy, islet.major ? 2.5 : 1.7, 0, Math.PI * 2);
+        ctx.arc(ix, iy, (islet.major ? 2.1 : 1.4) * scaleFactor, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Major offshore Vietnamese islands (Phu Quoc, Con Dao, Bach Long Vi, Ly Son, Phu Quy)
+    // Major offshore Vietnamese islands
     for (const isl of VIETNAM_MAJOR_ISLANDS) {
       const ix = lonToX(isl.lon);
       const iy = latToY(isl.lat);
       ctx.fillStyle = "#F7DFA4";
       ctx.beginPath();
-      ctx.arc(ix, iy, 2.3, 0, Math.PI * 2);
+      ctx.arc(ix, iy, 1.9 * scaleFactor, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -262,6 +293,68 @@ function buildEarthProceduralTexture(): THREE.CanvasTexture {
   texture.anisotropy = 4;
   texture.needsUpdate = true;
   return texture;
+}
+
+/**
+ * Builds a single GPU LineSegments mesh from lon/lat rings with Great-Circle Subdivision
+ * (max segment angle <= maxStepDeg) so long straight borders never sink into the sphere surface.
+ */
+function buildGlobeLineSegments(
+  rings: LonLatRing[],
+  radius: number,
+  colorHex: number,
+  opacity: number,
+  maxStepDeg = 2.5
+): THREE.LineSegments {
+  const maxStepRad = (maxStepDeg * Math.PI) / 180;
+  const positions: number[] = [];
+
+  for (const ring of rings) {
+    if (ring.length < 2) continue;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i];
+      const b = ring[(i + 1) % ring.length];
+      if (Math.abs(b[0] - a[0]) > 180) continue;
+
+      const pa = latLngToSphereVector(a[1], a[0], 1);
+      const pb = latLngToSphereVector(b[1], b[0], 1);
+      const va = new THREE.Vector3(pa.x, pa.y, pa.z);
+      const vb = new THREE.Vector3(pb.x, pb.y, pb.z);
+      const dot = THREE.MathUtils.clamp(va.dot(vb), -1, 1);
+      const angle = Math.acos(dot);
+
+      if (angle <= maxStepRad || angle < 1e-5) {
+        positions.push(va.x * radius, va.y * radius, va.z * radius);
+        positions.push(vb.x * radius, vb.y * radius, vb.z * radius);
+      } else {
+        const steps = Math.ceil(angle / maxStepRad);
+        const sinAngle = Math.sin(angle);
+        let prev = va.clone().multiplyScalar(radius);
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          let interp: THREE.Vector3;
+          if (sinAngle > 1e-5) {
+            const w1 = Math.sin((1 - t) * angle) / sinAngle;
+            const w2 = Math.sin(t * angle) / sinAngle;
+            interp = va.clone().multiplyScalar(w1).add(vb.clone().multiplyScalar(w2)).normalize().multiplyScalar(radius);
+          } else {
+            interp = va.clone().lerp(vb, t).normalize().multiplyScalar(radius);
+          }
+          positions.push(prev.x, prev.y, prev.z, interp.x, interp.y, interp.z);
+          prev = interp;
+        }
+      }
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  const material = new THREE.LineBasicMaterial({
+    color: colorHex,
+    transparent: true,
+    opacity,
+  });
+  return new THREE.LineSegments(geometry, material);
 }
 
 interface EarthGlobeCanvasProps {
@@ -282,8 +375,14 @@ function EarthGlobeCanvas({
   const containerRef = useRef<HTMLDivElement>(null);
   const selectedIdRef = useRef(selectedStation.id);
   const zoomingRef = useRef(isZoomingIntoVietnam);
+  const isViRef = useRef(isVi);
   const targetRotRef = useRef(getGlobeFocusRotation(15.2, 107.6));
   const [hoveredName, setHoveredName] = useState<string | null>(null);
+  const [webglLost, setWebglLost] = useState(false);
+
+  useEffect(() => {
+    isViRef.current = isVi;
+  }, [isVi]);
 
   useEffect(() => {
     selectedIdRef.current = selectedStation.id;
@@ -316,8 +415,27 @@ function EarthGlobeCanvas({
         powerPreference: "high-performance",
       });
     } catch {
+      setWebglLost(true);
       return;
     }
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglLost(true);
+    };
+    const onContextRestored = () => {
+      setWebglLost(false);
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
+
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const isLowMemory = typeof nav.deviceMemory === "number" && nav.deviceMemory < 4;
+    const isMobileViewport = window.innerWidth < 768;
+    const maxTex = renderer.capabilities.maxTextureSize;
+    const use4K = maxTex >= 4096 && !isMobileViewport && !isLowMemory;
+    const texWidth = use4K ? 4096 : 2048;
+    const texHeight = use4K ? 2048 : 1024;
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
@@ -340,16 +458,36 @@ function EarthGlobeCanvas({
     rimLight.position.set(-5, -2, -4);
     scene.add(rimLight);
 
-    // Earth Sphere with Procedural Vector Texture
-    const earthTexture = buildEarthProceduralTexture();
-    const earthGeo = new THREE.SphereGeometry(globeRadius, 64, 48);
+    // Earth Sphere with Adaptive Procedural Texture + Crisp 3D Vector LineSegments
+    const earthTexture = buildEarthProceduralTexture(texWidth, texHeight);
+    const earthGeo = new THREE.SphereGeometry(globeRadius, 96, 64);
     const earthMat = new THREE.MeshStandardMaterial({
       map: earthTexture,
       roughness: 0.78,
       metalness: 0.12,
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
     });
     const earthMesh = new THREE.Mesh(earthGeo, earthMat);
     globeGroup.add(earthMesh);
+
+    const worldLines = buildGlobeLineSegments(
+      WORLD_CONTINENT_RINGS,
+      globeRadius * 1.0025,
+      0xa1a1aa,
+      0.42,
+      2.5
+    );
+    const vnLines = buildGlobeLineSegments(
+      VIETNAM_GLOBE_RINGS,
+      globeRadius * 1.003,
+      0xfff0c7,
+      0.92,
+      2.0
+    );
+    globeGroup.add(worldLines);
+    globeGroup.add(vnLines);
 
     // Fresnel Lunar-Atmospheric Rim Shader
     const atmoGeo = new THREE.SphereGeometry(globeRadius * 1.055, 48, 36);
@@ -394,14 +532,14 @@ function EarthGlobeCanvas({
     orbitalRing.rotation.y = 0.25;
     scene.add(orbitalRing);
 
-    // Interactive Station Markers + Hit Targets
-    const markerGeo = new THREE.SphereGeometry(0.036, 14, 14);
+    // Interactive Station Markers + Hit Targets (refined smaller radius to keep Vietnam coastline clear)
+    const markerGeo = new THREE.SphereGeometry(0.024, 14, 14);
     const hitGeo = new THREE.SphereGeometry(0.11, 10, 10);
     const hitMat = new THREE.MeshBasicMaterial({ visible: false });
     const markerMaterials: THREE.MeshBasicMaterial[] = [];
     const hitMeshes: THREE.Mesh[] = [];
     const pulseRings: { mesh: THREE.Mesh; phase: number; baseScale: number }[] = [];
-    const pulseGeo = new THREE.RingGeometry(0.052, 0.068, 28);
+    const pulseGeo = new THREE.RingGeometry(0.034, 0.044, 28);
 
     // Invisible Vietnam click-to-expand hotspot sphere right over Central Vietnam
     const vnHotspotVec = latLngToSphereVector(15.6, 107.6, globeRadius * 1.02);
@@ -427,7 +565,7 @@ function EarthGlobeCanvas({
       const dot = new THREE.Mesh(markerGeo, mat);
       dot.position.copy(vec);
       if (station.id === "vn-hcm" || station.id === "vn-dong-thap") {
-        dot.scale.setScalar(1.3);
+        dot.scale.setScalar(1.15);
       }
       globeGroup.add(dot);
 
@@ -442,7 +580,7 @@ function EarthGlobeCanvas({
         const pMat = new THREE.MeshBasicMaterial({
           color: new THREE.Color(colorHex),
           transparent: true,
-          opacity: 0.65,
+          opacity: 0.42,
           side: THREE.DoubleSide,
         });
         markerMaterials.push(pMat);
@@ -453,7 +591,7 @@ function EarthGlobeCanvas({
         pulseRings.push({
           mesh: pRing,
           phase: i * 0.9,
-          baseScale: station.id === "vn-hcm" ? 1.25 : 0.95,
+          baseScale: station.id === "vn-hcm" ? 1.05 : 0.85,
         });
       }
     }
@@ -480,7 +618,7 @@ function EarthGlobeCanvas({
       const aRingMat = new THREE.MeshBasicMaterial({
         color: 0xe5b85c,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.42,
         side: THREE.DoubleSide,
       });
       markerMaterials.push(aRingMat);
@@ -491,7 +629,7 @@ function EarthGlobeCanvas({
       pulseRings.push({
         mesh: aRing,
         phase: 2.2 + aIdx * 1.1,
-        baseScale: arch.id === "truong-sa" ? 1.35 : 1.05,
+        baseScale: arch.id === "truong-sa" ? 1.05 : 0.88,
       });
 
       // Clickable hover hotspot -> clicking expands straight into Vietnam & Islands map
@@ -585,22 +723,23 @@ function EarthGlobeCanvas({
       const hits = raycaster.intersectObjects(hitMeshes, false);
       if (hits.length > 0) {
         const data = hits[0].object.userData;
+        const viMode = isViRef.current;
         if (data.station) {
           const st = data.station as AtlasStation;
-          setHoveredName(isVi ? st.name.vi : st.name.en);
+          setHoveredName(viMode ? st.name.vi : st.name.en);
           renderer.domElement.style.cursor = "pointer";
           return;
         }
         if (data.archipelago) {
           const arch = data.archipelago as SovereigntyArchipelago;
           setHoveredName(
-            `${isVi ? arch.name.vi : arch.name.en} (${isVi ? arch.adminRegion.vi : arch.adminRegion.en})`
+            `${viMode ? arch.name.vi : arch.name.en} (${viMode ? arch.adminRegion.vi : arch.adminRegion.en})`
           );
           renderer.domElement.style.cursor = "pointer";
           return;
         }
         if (data.isVietnamZone) {
-          setHoveredName(isVi ? "Việt Nam — Bấm để mở rộng bản đồ chi tiết" : "Vietnam — Click to expand detailed map");
+          setHoveredName(viMode ? "Việt Nam — Bấm để mở rộng bản đồ chi tiết" : "Vietnam — Click to expand detailed map");
           renderer.domElement.style.cursor = "pointer";
           return;
         }
@@ -713,8 +852,8 @@ function EarthGlobeCanvas({
       // Pulse beacon rings
       for (const pr of pulseRings) {
         const wave = ((t * 0.8 + pr.phase) % 1.6) / 1.6;
-        pr.mesh.scale.setScalar(pr.baseScale * (0.85 + wave * 1.45));
-        (pr.mesh.material as THREE.MeshBasicMaterial).opacity = (1 - wave) * 0.65;
+        pr.mesh.scale.setScalar(pr.baseScale * (0.85 + wave * 1.15));
+        (pr.mesh.material as THREE.MeshBasicMaterial).opacity = (1 - wave) * 0.42;
       }
 
       renderer.render(scene, camera);
@@ -726,6 +865,8 @@ function EarthGlobeCanvas({
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVisChange);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
@@ -733,6 +874,10 @@ function EarthGlobeCanvas({
       earthGeo.dispose();
       earthMat.dispose();
       earthTexture.dispose();
+      worldLines.geometry.dispose();
+      (worldLines.material as THREE.Material).dispose();
+      vnLines.geometry.dispose();
+      (vnLines.material as THREE.Material).dispose();
       atmoGeo.dispose();
       atmoMat.dispose();
       ringGeo.dispose();
@@ -750,48 +895,66 @@ function EarthGlobeCanvas({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [isVi, onExpandVietnam, onSelectStation]);
+  }, [onExpandVietnam, onSelectStation]);
 
   return (
     <div className="relative w-full h-full">
-      <div
-        ref={containerRef}
-        className="w-full h-full cursor-grab active:cursor-grabbing"
-        aria-label={
-          isVi
-            ? "Quả cầu Hành tinh Trái Đất 3D — kéo để xoay và bấm vào Việt Nam để mở rộng bản đồ chi tiết"
-            : "3D Earth Planet Globe — drag to rotate and click Vietnam to expand detailed map"
-        }
-      />
+      {webglLost ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 px-6 text-center bg-[#070A10]">
+          <p className="text-xs font-sans text-ink-muted max-w-xs">
+            {isVi
+              ? "Trình duyệt tạm ngưng ngữ cảnh WebGL 3D. Bạn có thể chuyển trực tiếp sang Bản đồ Việt Nam 2D độ nét cao."
+              : "WebGL 3D context is unavailable. Switch directly to the high-precision 2D Vietnam Vector Map."}
+          </p>
+          <button
+            type="button"
+            onClick={onExpandVietnam}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-canvas text-xs font-sans font-semibold cursor-pointer"
+          >
+            <MapIcon className="w-3.5 h-3.5" />
+            <span>{isVi ? "Mở Bản đồ Việt Nam 2D" : "Open 2D Vietnam Map"}</span>
+          </button>
+        </div>
+      ) : (
+        <div
+          ref={containerRef}
+          className="w-full h-full cursor-grab active:cursor-grabbing"
+          aria-label={
+            isVi
+              ? "Quả cầu Hành tinh Trái Đất 3D — kéo để xoay và bấm vào Việt Nam để mở rộng bản đồ chi tiết"
+              : "3D Earth Planet Globe — drag to rotate and click Vietnam to expand detailed map"
+          }
+        />
+      )}
 
       {/* Hover Tooltip Pill */}
-      {hoveredName && (
+      {hoveredName && !webglLost && (
         <div className="pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 rounded-lg bg-canvas/95 border border-accent/45 text-xs font-sans font-medium text-ink-primary shadow-xl whitespace-nowrap">
           {hoveredName}
         </div>
       )}
 
       {/* Bottom Legend & Primary Expand Vietnam CTA */}
-      <div className="absolute bottom-4 inset-x-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-        <div className="pointer-events-auto flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-lg bg-canvas/90 border border-white/[0.08] text-[11px] font-sans text-ink-muted">
+      <div className="absolute bottom-3.5 inset-x-3.5 sm:inset-x-4 z-20 flex flex-col sm:flex-row sm:flex-nowrap items-stretch sm:items-center justify-between gap-2 sm:gap-3 pointer-events-none">
+        <div className="pointer-events-auto flex items-center justify-center sm:justify-start gap-2.5 sm:gap-3 px-2.5 sm:px-3 py-1.5 rounded-lg bg-canvas/90 border border-white/[0.08] text-[10px] sm:text-[11px] font-sans text-ink-muted whitespace-nowrap overflow-x-auto no-scrollbar">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-accent" />
-            <span>{isVi ? "Việt Nam (6 địa danh)" : "Vietnam (6 hubs)"}</span>
+            <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
+            <span>{isVi ? "Việt Nam (6)" : "Vietnam (6)"}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
-            <span>{isVi ? "Quê hương Sa Đéc" : "Sa Dec Origin"}</span>
+            <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0" />
+            <span>{isVi ? "Sa Đéc" : "Sa Dec"}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#94A3B8]" />
-            <span>{isVi ? "Chứng chỉ Quốc tế" : "Global Certs"}</span>
+            <span className="w-2 h-2 rounded-full bg-[#94A3B8] shrink-0" />
+            <span>{isVi ? "Quốc tế" : "Global"}</span>
           </span>
         </div>
 
         <button
           type="button"
           onClick={onExpandVietnam}
-          className="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-canvas text-xs font-sans font-semibold shadow-[0_0_24px_rgba(229,184,92,0.35)] transition-all cursor-pointer"
+          className="pointer-events-auto inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-canvas text-xs font-sans font-semibold shadow-[0_0_24px_rgba(229,184,92,0.35)] transition-all cursor-pointer shrink-0"
         >
           <MapIcon className="w-3.5 h-3.5" />
           <span>{isVi ? "Mở rộng Bản đồ Việt Nam" : "Expand Vietnam Map"}</span>
@@ -825,13 +988,30 @@ function VietnamDetailedSvg({
   const [hoveredProvince, setHoveredProvince] = useState<VietnamProvincePath | null>(null);
   const [hoveredArchipelago, setHoveredArchipelago] = useState<SovereigntyArchipelago | null>(null);
   const [hoveredIsland, setHoveredIsland] = useState<OffshoreIsland | null>(null);
-  const dragRef = useRef<{ active: boolean; x: number; y: number; tx: number; ty: number }>({
+  const [tappedInfo, setTappedInfo] = useState<
+    | { kind: "province"; data: VietnamProvincePath }
+    | { kind: "island"; data: OffshoreIsland }
+    | null
+  >(null);
+
+  const dragRef = useRef<{
+    active: boolean;
+    x: number;
+    y: number;
+    tx: number;
+    ty: number;
+    movedDistance: number;
+  }>({
     active: false,
     x: 0,
     y: 0,
     tx: 0,
     ty: 0,
+    movedDistance: 0,
   });
+  const lastMovedRef = useRef(0);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ dist: number; startScale: number } | null>(null);
 
   const provinceStationMap = useMemo(() => {
     const m = new Map<string, AtlasStation>();
@@ -852,6 +1032,19 @@ function VietnamDetailedSvg({
 
   const hcmPos = useMemo(() => projectVietnamCoord(106.6297, 10.8231), []);
 
+  // Scale bar calibration at 16°N (1 deg lon = 111.32 * cos(16°) km)
+  const scaleBarMetrics = useMemo(() => {
+    const pA = projectVietnamCoord(106, 16);
+    const pB = projectVietnamCoord(107, 16);
+    const pxPerDegLon = Math.max(1, Math.abs(pB.x - pA.x));
+    const kmPerDegLon = 111.32 * VIETNAM_MAP_BOUNDS.cosLat;
+    const kmPerSvgPx = kmPerDegLon / pxPerDegLon;
+    const targetKm = Math.max(25, Math.round(200 / zoom.scale / 25) * 25);
+    const barSvgPx = (targetKm / kmPerSvgPx) * zoom.scale;
+    const nm = Math.round(targetKm / 1.852);
+    return { km: targetKm, nm, widthPx: Math.max(40, Math.min(92, Math.round(barSvgPx * 0.72))) };
+  }, [zoom.scale]);
+
   const handleZoomBy = (delta: number) => {
     setZoom((prev) => {
       const nextScale = Math.max(1, Math.min(3.2, Number((prev.scale + delta).toFixed(2))));
@@ -861,20 +1054,45 @@ function VietnamDetailedSvg({
   };
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (zoom.scale <= 1) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointersRef.current.size === 2) {
+      const pts = Array.from(pointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      pinchRef.current = { dist: Math.max(1, dist), startScale: zoom.scale };
+      dragRef.current.active = false;
+      return;
+    }
+
+    lastMovedRef.current = 0;
     dragRef.current = {
-      active: true,
+      active: zoom.scale > 1,
       x: e.clientX,
       y: e.clientY,
       tx: zoom.tx,
       ty: zoom.ty,
+      movedDistance: 0,
     };
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (pointersRef.current.has(e.pointerId)) {
+      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (pointersRef.current.size === 2 && pinchRef.current) {
+      const pts = Array.from(pointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const ratio = dist / pinchRef.current.dist;
+      const nextScale = Math.max(1, Math.min(3.2, Number((pinchRef.current.startScale * ratio).toFixed(2))));
+      setZoom((prev) => (nextScale <= 1.02 ? DEFAULT_ZOOM : { ...prev, scale: nextScale }));
+      return;
+    }
+
     if (!dragRef.current.active) return;
     const dx = e.clientX - dragRef.current.x;
     const dy = e.clientY - dragRef.current.y;
+    dragRef.current.movedDistance = Math.hypot(dx, dy);
+    lastMovedRef.current = dragRef.current.movedDistance;
     const limit = 260 * zoom.scale;
     setZoom((prev) => ({
       ...prev,
@@ -883,7 +1101,16 @@ function VietnamDetailedSvg({
     }));
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e?: React.PointerEvent<SVGSVGElement>) => {
+    if (e) {
+      pointersRef.current.delete(e.pointerId);
+    } else {
+      pointersRef.current.clear();
+    }
+    if (pointersRef.current.size < 2) {
+      pinchRef.current = null;
+    }
+    lastMovedRef.current = dragRef.current.movedDistance;
     dragRef.current.active = false;
   };
 
@@ -909,8 +1136,8 @@ function VietnamDetailedSvg({
 
   return (
     <div className="relative w-full h-full bg-[#070A10] overflow-hidden select-none">
-      {/* Top-Left Region Quick Focus Pills */}
-      <div className="absolute top-12 left-4 z-20 flex flex-wrap items-center gap-1.5">
+      {/* Top-Left Region Quick Focus Pills (single horizontal scroll row on mobile) */}
+      <div className="absolute top-9 left-3.5 right-3.5 sm:right-auto z-20 flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
         {(Object.keys(REGION_PRESETS) as Array<keyof typeof REGION_PRESETS>).map((key) => {
           const preset = REGION_PRESETS[key];
           const active =
@@ -921,7 +1148,7 @@ function VietnamDetailedSvg({
               key={key}
               type="button"
               onClick={() => setZoom(preset.view)}
-              className={`px-2.5 py-1 rounded-lg border text-[11px] font-sans font-medium transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg border text-[11px] font-sans font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 active
                   ? "bg-accent/20 border-accent/60 text-accent"
                   : "bg-canvas/90 border-white/[0.09] text-ink-muted hover:text-ink-primary hover:border-white/[0.2]"
@@ -933,8 +1160,8 @@ function VietnamDetailedSvg({
         })}
       </div>
 
-      {/* Top-Right Zoom & Fullscreen Controls */}
-      <div className="absolute top-12 right-4 z-20 flex flex-col gap-1.5">
+      {/* Top-Right Zoom & Fullscreen Controls (offset cleanly below preset bar on mobile) */}
+      <div className="absolute top-[78px] sm:top-10 right-3 sm:right-4 z-20 flex flex-col gap-1.5">
         <button
           type="button"
           onClick={() => handleZoomBy(0.45)}
@@ -969,60 +1196,87 @@ function VietnamDetailedSvg({
         </button>
       </div>
 
-      {/* Hovered Province / Archipelago / Offshore Island Live Cartographic Tooltip */}
-      {(hoveredArchipelago || hoveredIsland || hoveredProvince) && (
-        <div className="pointer-events-none absolute bottom-16 left-4 z-20 px-3.5 py-2.5 rounded-xl bg-canvas/96 border border-accent/35 shadow-xl max-w-[260px]">
-          {hoveredArchipelago ? (
-            <>
-              <div className="text-xs font-sans font-semibold text-accent">
-                {isVi ? hoveredArchipelago.name.vi : hoveredArchipelago.name.en}
-              </div>
-              <div className="text-[11px] font-sans text-ink-secondary mt-0.5">
-                {isVi ? hoveredArchipelago.adminRegion.vi : hoveredArchipelago.adminRegion.en}
-              </div>
-              <div className="text-[10px] font-sans text-ink-muted mt-1 leading-relaxed">
-                {hoveredArchipelago.islets
-                  .filter((it) => it.major)
-                  .map((it) => (isVi ? it.name.vi : it.name.en))
-                  .join(" · ")}
-              </div>
-            </>
-          ) : hoveredIsland ? (
-            <>
-              <div className="text-xs font-sans font-semibold text-accent">
-                {isVi ? hoveredIsland.name.vi : hoveredIsland.name.en}
-              </div>
-              <div className="text-[11px] font-sans text-ink-muted mt-0.5">
-                {isVi ? hoveredIsland.province.vi : hoveredIsland.province.en} ·{" "}
-                <span className="font-mono tabular">
-                  {formatGeoCoords(hoveredIsland.lat, hoveredIsland.lon)}
-                </span>
-              </div>
-            </>
-          ) : hoveredProvince ? (
-            <>
-              <div className="text-xs font-sans font-semibold text-ink-primary">
-                {hoveredProvince.name}
-              </div>
-              <div className="text-[11px] font-sans text-ink-muted flex items-center gap-2 mt-0.5">
-                <span>{getRegionLabel(hoveredProvince.region, isVi)}</span>
-                {provinceStationMap.has(hoveredProvince.id) && (
-                  <span className="text-accent font-medium">
-                    · {isVi ? "Có dấu ấn hồ sơ" : "Active milestone"}
-                  </span>
-                )}
-              </div>
-            </>
-          ) : null}
+      {/* Hovered or Tapped Province / Archipelago / Offshore Island Floating Bottom Card */}
+      {(hoveredArchipelago || hoveredIsland || hoveredProvince || tappedInfo) && (
+        <div className="absolute bottom-16 left-3.5 sm:left-4 z-20 px-3.5 py-2.5 rounded-xl bg-canvas/96 border border-accent/35 shadow-xl max-w-[270px] flex items-start justify-between gap-2.5">
+          <div className="min-w-0">
+            {hoveredArchipelago ? (
+              <>
+                <div className="text-xs font-sans font-semibold text-accent">
+                  {isVi ? hoveredArchipelago.name.vi : hoveredArchipelago.name.en}
+                </div>
+                <div className="text-[11px] font-sans text-ink-secondary mt-0.5">
+                  {isVi ? hoveredArchipelago.adminRegion.vi : hoveredArchipelago.adminRegion.en}
+                </div>
+                <div className="text-[10px] font-sans text-ink-muted mt-1 leading-relaxed">
+                  {hoveredArchipelago.islets
+                    .filter((it) => it.major)
+                    .map((it) => (isVi ? it.name.vi : it.name.en))
+                    .join(" · ")}
+                </div>
+              </>
+            ) : hoveredIsland || tappedInfo?.kind === "island" ? (
+              (() => {
+                const isl = hoveredIsland || (tappedInfo?.kind === "island" ? tappedInfo.data : null);
+                if (!isl) return null;
+                return (
+                  <>
+                    <div className="text-xs font-sans font-semibold text-accent">
+                      {isVi ? isl.name.vi : isl.name.en}
+                    </div>
+                    <div className="text-[11px] font-sans text-ink-muted mt-0.5">
+                      {isVi ? isl.province.vi : isl.province.en} ·{" "}
+                      <span className="font-mono tabular">
+                        {formatGeoCoords(isl.lat, isl.lon)}
+                      </span>
+                    </div>
+                  </>
+                );
+              })()
+            ) : (hoveredProvince || tappedInfo?.kind === "province") ? (
+              (() => {
+                const prov = hoveredProvince || (tappedInfo?.kind === "province" ? tappedInfo.data : null);
+                if (!prov) return null;
+                return (
+                  <>
+                    <div className="text-xs font-sans font-semibold text-ink-primary">
+                      {prov.name}
+                    </div>
+                    <div className="text-[11px] font-sans text-ink-muted flex items-center gap-2 mt-0.5">
+                      <span>{getRegionLabel(prov.region, isVi)}</span>
+                      {provinceStationMap.has(prov.id) && (
+                        <span className="text-accent font-medium">
+                          · {isVi ? "Có dấu ấn hồ sơ" : "Active milestone"}
+                        </span>
+                      )}
+                    </div>
+                  </>
+                );
+              })()
+            ) : null}
+          </div>
+
+          {tappedInfo && !hoveredProvince && !hoveredIsland && !hoveredArchipelago && (
+            <button
+              type="button"
+              onClick={() => setTappedInfo(null)}
+              aria-label={isVi ? "Đóng thông tin địa danh" : "Close location card"}
+              className="shrink-0 w-5 h-5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-ink-muted hover:text-ink-primary flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          )}
         </div>
       )}
 
-      {/* High-Precision 63-Province Vietnam SVG */}
+      {/* High-Precision 63-Province Vietnam SVG + Regional Context */}
       <svg
         viewBox={`0 0 ${VIETNAM_MAP_BOUNDS.width} ${VIETNAM_MAP_BOUNDS.height}`}
+        style={{ touchAction: zoom.scale > 1 ? "none" : "pan-y" }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         onPointerLeave={() => {
           handlePointerUp();
           setHoveredProvince(null);
@@ -1033,14 +1287,14 @@ function VietnamDetailedSvg({
         role="img"
         aria-label={
           isVi
-            ? "Bản đồ chi tiết 63 tỉnh thành Việt Nam cùng quần đảo Hoàng Sa, Trường Sa và các đảo ven bờ"
-            : "Detailed 63-province map of Vietnam including Hoang Sa, Truong Sa, and offshore islands"
+            ? "Bản đồ chi tiết 63 tỉnh thành Việt Nam cùng bối cảnh khu vực, sông ngòi, quần đảo Hoàng Sa, Trường Sa"
+            : "Detailed 63-province map of Vietnam with regional context, rivers, Hoang Sa and Truong Sa"
         }
       >
         <defs>
           <radialGradient id="vnSeaGlow" cx="46%" cy="54%" r="54%">
             <stop offset="0%" stopColor="#E5B85C" stopOpacity="0.09" />
-            <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.04" />
+            <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.045" />
             <stop offset="100%" stopColor="#070A10" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="archipelagoHalo" cx="50%" cy="50%" r="50%">
@@ -1056,16 +1310,53 @@ function VietnamDetailedSvg({
         <g
           style={{
             transform: `translate(${zoom.tx}px, ${zoom.ty}px) scale(${zoom.scale})`,
-            transformOrigin: "320px 380px",
+            transformOrigin: `${VIETNAM_MAP_BOUNDS.width / 2}px ${VIETNAM_MAP_BOUNDS.height / 2}px`,
             transition: dragRef.current.active ? "none" : "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
+          {/* Regional Static Bathymetry (-200m continental shelf) */}
+          {SEA_BATHYMETRY_BANDS.map((d, idx) => (
+            <path
+              key={`bathy-${idx}`}
+              d={d}
+              fill="rgba(56, 189, 248, 0.032)"
+              stroke="rgba(56, 189, 248, 0.085)"
+              strokeWidth={0.65 / Math.sqrt(zoom.scale)}
+              strokeDasharray="3 4"
+              pointerEvents="none"
+            />
+          ))}
+
+          {/* Muted Neighboring Countries Context (China, Laos, Cambodia, Thailand, Malaysia, Philippines, Myanmar) */}
+          {SEA_NEIGHBOR_COUNTRIES.map((country) => (
+            <g key={`nbr-${country.id}`} pointerEvents="none">
+              <path
+                d={country.d}
+                fill="#0D1018"
+                stroke="rgba(255, 255, 255, 0.065)"
+                strokeWidth={0.55 / Math.sqrt(zoom.scale)}
+              />
+              <text
+                x={country.labelPos.x}
+                y={country.labelPos.y}
+                textAnchor="middle"
+                fill="rgba(161, 161, 170, 0.28)"
+                fontSize={9 / Math.sqrt(zoom.scale)}
+                letterSpacing="0.22em"
+                fontFamily="var(--font-sans)"
+                fontWeight="500"
+              >
+                {isVi ? country.name.vi : country.name.en}
+              </text>
+            </g>
+          ))}
+
           {/* Observatory Latitude / Longitude Grid Lines */}
           {[10, 14, 18, 22].map((lat) => {
-            const p1 = projectVietnamCoord(101.8, lat);
-            const p2 = projectVietnamCoord(115.8, lat);
+            const p1 = projectVietnamCoord(VIETNAM_MAP_BOUNDS.minLon, lat);
+            const p2 = projectVietnamCoord(VIETNAM_MAP_BOUNDS.maxLon, lat);
             return (
-              <g key={`lat-${lat}`}>
+              <g key={`lat-${lat}`} pointerEvents="none">
                 <line
                   x1={p1.x}
                   y1={p1.y}
@@ -1089,11 +1380,14 @@ function VietnamDetailedSvg({
             );
           })}
           {[104, 108, 112].map((lon) => {
-            const p1 = projectVietnamCoord(lon, 23.8);
-            const p2 = projectVietnamCoord(lon, 7.8);
-            const labelY = lon === 104 ? 660 : 76;
+            const p1 = projectVietnamCoord(lon, VIETNAM_MAP_BOUNDS.maxLat);
+            const p2 = projectVietnamCoord(lon, VIETNAM_MAP_BOUNDS.minLat);
+            const labelPos =
+              lon === 104
+                ? projectVietnamCoord(lon, VIETNAM_MAP_BOUNDS.minLat + 1.1)
+                : projectVietnamCoord(lon, VIETNAM_MAP_BOUNDS.maxLat - 0.8);
             return (
-              <g key={`lon-${lon}`}>
+              <g key={`lon-${lon}`} pointerEvents="none">
                 <line
                   x1={p1.x}
                   y1={p1.y}
@@ -1104,8 +1398,8 @@ function VietnamDetailedSvg({
                   strokeDasharray="3 6"
                 />
                 <text
-                  x={p1.x + 4}
-                  y={labelY}
+                  x={labelPos.x + 4}
+                  y={labelPos.y}
                   fill="rgba(161,161,170,0.42)"
                   fontSize={8.5 / Math.sqrt(zoom.scale)}
                   fontFamily="var(--font-mono)"
@@ -1116,19 +1410,23 @@ function VietnamDetailedSvg({
             );
           })}
 
-          {/* East Sea Label */}
-          <text
-            x={472}
-            y={476}
-            textAnchor="middle"
-            fill="rgba(125,211,252,0.24)"
-            fontSize={11 / Math.sqrt(zoom.scale)}
-            letterSpacing="0.28em"
-            fontFamily="var(--font-sans)"
-            fontWeight="600"
-          >
-            {isVi ? "BIỂN ĐÔNG" : "EAST SEA"}
-          </text>
+          {/* Marine & Gulf Bilingual Labels (East Sea, Gulf of Tonkin, Gulf of Thailand) */}
+          {SEA_AREA_LABELS.map((lbl) => (
+            <text
+              key={lbl.id}
+              x={lbl.pos.x}
+              y={lbl.pos.y}
+              textAnchor="middle"
+              fill={`rgba(125, 211, 252, ${lbl.opacity})`}
+              fontSize={lbl.size / Math.sqrt(zoom.scale)}
+              letterSpacing="0.28em"
+              fontFamily="var(--font-sans)"
+              fontWeight="600"
+              pointerEvents="none"
+            >
+              {isVi ? lbl.name.vi : lbl.name.en}
+            </text>
+          ))}
 
           {/* All 63 Vietnam Provinces */}
           {VIETNAM_PROVINCES.map((prov) => {
@@ -1157,7 +1455,7 @@ function VietnamDetailedSvg({
                   : "rgba(229,184,92,0.72)"
                 : isHovered
                   ? "rgba(229,184,92,0.52)"
-                  : "rgba(255,255,255,0.16)";
+                  : "rgba(255,255,255,0.12)";
 
             return (
               <path
@@ -1165,19 +1463,76 @@ function VietnamDetailedSvg({
                 d={prov.d}
                 fill={fill}
                 stroke={stroke}
-                strokeWidth={(isSelected ? 1.5 : station ? 1.1 : 0.65) / Math.sqrt(zoom.scale)}
-                className={station ? "cursor-pointer transition-colors duration-200" : "transition-colors duration-150"}
+                strokeWidth={(isSelected ? 1.5 : station ? 1.1 : 0.55) / Math.sqrt(zoom.scale)}
+                className="cursor-pointer transition-colors duration-150"
                 onMouseEnter={() => {
                   setHoveredArchipelago(null);
                   setHoveredIsland(null);
                   setHoveredProvince(prov);
                 }}
                 onClick={() => {
-                  if (station) onSelectStation(station);
+                  if (lastMovedRef.current >= 6) return;
+                  if (station) {
+                    setTappedInfo(null);
+                    onSelectStation(station);
+                  } else {
+                    setTappedInfo({ kind: "province", data: prov });
+                  }
                 }}
               />
             );
           })}
+
+          {/* 2-Layer Outer Vietnam Coastline (restrained rim + crisp shore) */}
+          <path
+            d={VIETNAM_OUTER_COASTLINE_D}
+            fill="none"
+            stroke="rgba(229, 184, 92, 0.14)"
+            strokeWidth={2.2 / Math.sqrt(zoom.scale)}
+            strokeLinejoin="round"
+            pointerEvents="none"
+          />
+          <path
+            d={VIETNAM_OUTER_COASTLINE_D}
+            fill="none"
+            stroke="rgba(247, 223, 164, 0.42)"
+            strokeWidth={0.9 / Math.sqrt(zoom.scale)}
+            strokeLinejoin="round"
+            pointerEvents="none"
+          />
+
+          {/* 11 Major Vietnamese River Systems */}
+          {VIETNAM_RIVERS.map((river) => (
+            <g key={river.id} pointerEvents="none">
+              <path
+                d={river.d}
+                fill="none"
+                stroke="#38BDF8"
+                strokeOpacity={0.25}
+                strokeWidth={0.85 / Math.sqrt(zoom.scale)}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {zoom.scale >= 1.5 && (
+                <text
+                  x={river.labelPos.x}
+                  y={river.labelPos.y}
+                  textAnchor="middle"
+                  fill="rgba(125, 211, 252, 0.72)"
+                  fontSize={7.2 / Math.sqrt(zoom.scale)}
+                  fontStyle="italic"
+                  fontFamily="var(--font-sans)"
+                  style={{
+                    paintOrder: "stroke",
+                    stroke: "#070A10",
+                    strokeWidth: `${2.2 / Math.sqrt(zoom.scale)}px`,
+                  }}
+                >
+                  {isVi ? river.name.vi : river.name.en}
+                </text>
+              )}
+            </g>
+          ))}
 
           {/* Sovereign Archipelagos: Hoang Sa (Da Nang) & Truong Sa (Khanh Hoa) */}
           {VIETNAM_ARCHIPELAGOS.map((arch) => {
@@ -1199,7 +1554,10 @@ function VietnamDetailedSvg({
                   setHoveredArchipelago(arch);
                 }}
                 onMouseLeave={() => setHoveredArchipelago(null)}
-                onClick={() => setZoom(REGION_PRESETS.islands.view)}
+                onClick={() => {
+                  if (lastMovedRef.current >= 6) return;
+                  setZoom(REGION_PRESETS.islands.view);
+                }}
                 className="cursor-pointer"
               >
                 {/* Administrative Maritime Link to Mainland Province (Da Nang / Khanh Hoa) */}
@@ -1332,6 +1690,10 @@ function VietnamDetailedSvg({
                   setHoveredIsland(isl);
                 }}
                 onMouseLeave={() => setHoveredIsland(null)}
+                onClick={() => {
+                  if (lastMovedRef.current >= 6) return;
+                  setTappedInfo({ kind: "island", data: isl });
+                }}
                 className="cursor-pointer"
               >
                 <circle
@@ -1399,7 +1761,10 @@ function VietnamDetailedSvg({
             return (
               <g
                 key={station.id}
-                onClick={() => onSelectStation(station)}
+                onClick={() => {
+                  if (lastMovedRef.current >= 6) return;
+                  onSelectStation(station);
+                }}
                 className="cursor-pointer"
               >
                 {/* Halo */}
@@ -1450,8 +1815,38 @@ function VietnamDetailedSvg({
         </g>
       </svg>
 
+      {/* Compass Rose + Dynamic Scale Bar (km / nm) */}
+      <div className="pointer-events-none absolute bottom-16 right-3.5 sm:right-4 z-20 flex flex-col items-end gap-2">
+        <div
+          className="w-9 h-9 rounded-full bg-canvas/85 border border-white/[0.08] flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 36 36" className="w-7 h-7">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="0.7" />
+            <polygon points="18,4 20.5,16 18,14.2 15.5,16" fill="#E5B85C" />
+            <polygon points="18,32 20.5,20 18,21.8 15.5,20" fill="rgba(161,161,170,0.45)" />
+            <line x1="8" y1="18" x2="28" y2="18" stroke="rgba(161,161,170,0.3)" strokeWidth="0.7" />
+            <text x="18" y="3.5" textAnchor="middle" fill="#E5B85C" fontSize="5" fontWeight="700" fontFamily="var(--font-mono)">
+              N
+            </text>
+          </svg>
+        </div>
+
+        <div className="px-2.5 py-1 rounded-lg bg-canvas/88 border border-white/[0.08] flex flex-col items-end gap-0.5">
+          <div className="flex items-center gap-1.5 text-[9px] font-mono text-ink-muted tabular">
+            <span className="text-ink-secondary">{scaleBarMetrics.km} km</span>
+            <span>·</span>
+            <span>{scaleBarMetrics.nm} nm</span>
+          </div>
+          <div
+            className="h-1.5 border-b border-l border-r border-accent/70"
+            style={{ width: `${scaleBarMetrics.widthPx}px` }}
+          />
+        </div>
+      </div>
+
       {/* Bottom Controls: Back to 3D Earth + Sovereignty Note */}
-      <div className="absolute bottom-4 inset-x-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+      <div className="absolute bottom-3.5 inset-x-3.5 sm:inset-x-4 z-20 flex flex-wrap items-center justify-between gap-2.5 pointer-events-none">
         <button
           type="button"
           onClick={onBackToEarth}
@@ -1472,7 +1867,7 @@ function VietnamDetailedSvg({
 
 export default function EarthVietnamAtlas() {
   const { i18n } = useTranslation();
-  const isVi = i18n.language === "vi";
+  const isVi = Boolean(i18n.language?.startsWith("vi"));
 
   const [viewMode, setViewMode] = useState<AtlasViewMode>("earth");
   const [isZoomingIntoVietnam, setIsZoomingIntoVietnam] = useState(false);
@@ -1623,21 +2018,21 @@ export default function EarthVietnamAtlas() {
             isFullscreen ? "h-[52vh] lg:h-full" : "h-[500px] sm:h-[610px]"
           }`}
         >
-          {/* Floating Telemetry Strip */}
-          <div className="pointer-events-none absolute top-3.5 inset-x-4 z-20 flex items-center justify-between text-[11px] font-sans text-ink-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <Compass className="w-3.5 h-3.5 text-accent" />
-              <span>
+          {/* Floating Telemetry Strip with Safe Gradient Backdrop */}
+          <div className="pointer-events-none absolute top-0 inset-x-0 z-20 bg-gradient-to-b from-[#070A10]/92 via-[#070A10]/68 to-transparent pt-2.5 pb-6 px-3.5 sm:px-4 flex items-center justify-between text-[11px] font-sans text-ink-muted">
+            <span className="inline-flex items-center gap-1.5 truncate">
+              <Compass className="w-3.5 h-3.5 text-accent shrink-0" />
+              <span className="truncate">
                 {viewMode === "earth"
                   ? isVi
-                    ? "Kéo xoay 360° · Bấm vào Việt Nam để phóng lớn"
+                    ? "Kéo xoay 360° · Bấm Việt Nam để phóng lớn"
                     : "Drag 360° · Click Vietnam to zoom in"
                   : isVi
-                    ? "Bản đồ 63 tỉnh/thành · Di chuột xem địa danh"
-                    : "63-province vector map · Hover any province"}
+                    ? "Bản đồ 63 tỉnh/thành · Chạm hoặc di chuột xem địa danh"
+                    : "63-province map · Hover or tap any province"}
               </span>
             </span>
-            <span className="font-mono text-accent tabular hidden sm:inline">
+            <span className="font-mono text-accent tabular hidden sm:inline shrink-0 ml-2">
               {formatGeoCoords(selectedStation.lat, selectedStation.lng)}
             </span>
           </div>

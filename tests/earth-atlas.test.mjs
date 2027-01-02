@@ -84,8 +84,37 @@ test("spherical projection maps Vietnam (15.5°N, 107.6°E) cleanly to unit sphe
   assert.ok(zRot > 0, `Rotated Z should point toward +Z camera, got ${zRot}`);
 });
 
-test("world-globe-outlines.ts isolates Vietnam ring separately from minimalist world continent rings", () => {
+test("world-globe-outlines.ts isolates Vietnam ring separately and has no antimeridian jumps", () => {
   const src = fs.readFileSync(path.join(root, "src/data/world-globe-outlines.ts"), "utf-8");
   assert.ok(src.includes("export const WORLD_CONTINENT_RINGS"), "Must export WORLD_CONTINENT_RINGS");
   assert.ok(src.includes("export const VIETNAM_GLOBE_RINGS"), "Must export VIETNAM_GLOBE_RINGS");
+  const worldMatch = src.match(/export const WORLD_CONTINENT_RINGS: LonLatRing\[\] = (\[[\s\S]*?\]);/);
+  assert.ok(worldMatch, "WORLD_CONTINENT_RINGS JSON must parse");
+  const rings = JSON.parse(worldMatch[1]);
+  assert.ok(rings.length > 500, `Expected high-res world rings, got ${rings.length}`);
+  for (const ring of rings) {
+    for (let i = 1; i < ring.length; i++) {
+      assert.ok(
+        Math.abs(ring[i][0] - ring[i - 1][0]) <= 180.01,
+        `Antimeridian jump detected: ${ring[i - 1][0]} -> ${ring[i][0]}`
+      );
+    }
+  }
+});
+
+test("sea-context-paths.ts, vietnam-rivers.ts, and zero external map fetch calls", () => {
+  const seaSrc = fs.readFileSync(path.join(root, "src/data/sea-context-paths.ts"), "utf-8");
+  assert.ok(seaSrc.includes("SEA_NEIGHBOR_COUNTRIES"), "Must export SEA_NEIGHBOR_COUNTRIES");
+  assert.ok(seaSrc.includes("VIETNAM_OUTER_COASTLINE_D"), "Must export VIETNAM_OUTER_COASTLINE_D");
+  assert.ok(seaSrc.includes("SEA_BATHYMETRY_BANDS"), "Must export SEA_BATHYMETRY_BANDS");
+  assert.ok(seaSrc.includes("BIỂN ĐÔNG"), "Must include Bien Dong label");
+
+  const riverSrc = fs.readFileSync(path.join(root, "src/data/vietnam-rivers.ts"), "utf-8");
+  const riverMatch = riverSrc.match(/export const VIETNAM_RIVERS: VietnamRiverPath\[\] = (\[[\s\S]*\]);/);
+  assert.ok(riverMatch, "VIETNAM_RIVERS must parse");
+  const rivers = JSON.parse(riverMatch[1]);
+  assert.equal(rivers.length, 11, "Must include all 11 major Vietnamese river systems");
+
+  const atlasComp = fs.readFileSync(path.join(root, "src/components/EarthVietnamAtlas.tsx"), "utf-8");
+  assert.ok(!atlasComp.includes("fetch("), "Map component must not make external fetch() calls");
 });

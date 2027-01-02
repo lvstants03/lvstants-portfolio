@@ -11,7 +11,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 const EarthVietnamAtlas = dynamic(() => import("@/components/EarthVietnamAtlas"), {
   ssr: false,
   loading: () => (
-    <div className="surface-panel bg-surface-1/90 rounded-2xl border border-white/[0.08] h-[560px] flex items-center justify-center text-xs font-sans text-ink-muted">
+    <div className="surface-panel bg-surface-1/90 rounded-2xl border border-white/[0.08] h-[561px] sm:h-[671px] flex items-center justify-center text-xs font-sans text-ink-muted">
       Loading Planetary Atlas...
     </div>
   ),
@@ -19,7 +19,7 @@ const EarthVietnamAtlas = dynamic(() => import("@/components/EarthVietnamAtlas")
 
 export default function AboutSection() {
   const { t, i18n } = useTranslation();
-  const isVi = i18n.language === "vi";
+  const isVi = Boolean(i18n.language?.startsWith("vi"));
 
   const specs = [
     {
@@ -43,7 +43,7 @@ export default function AboutSection() {
     },
     {
       label: isVi ? "Trọng tâm" : "Core Stack",
-      value: "Next.js 15 · Node.js · FastAPI · PostgreSQL · MSSQL",
+      value: "Next.js 16 · Node.js · FastAPI · PostgreSQL · MSSQL",
     },
   ];
 

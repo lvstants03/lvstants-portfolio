@@ -91,7 +91,7 @@ export const VIETNAM_ARCHIPELAGOS: SovereigntyArchipelago[] = [
     mainlandAnchor: { lon: 108.21, lat: 16.05 },
     lat: 16.46,
     lng: 111.98,
-    envelope: { rx: 48, ry: 38, rotateDeg: -10, labelPosition: "bottom" },
+    envelope: { rx: 44, ry: 35, rotateDeg: -10, labelPosition: "bottom" },
     islets: [
       { name: { vi: "Đảo Phú Lâm", en: "Phu Lam Island" }, lon: 112.34, lat: 16.84, major: true },
       { name: { vi: "Đảo Hoàng Sa", en: "Hoang Sa Island" }, lon: 111.61, lat: 16.53, major: true },
@@ -111,7 +111,7 @@ export const VIETNAM_ARCHIPELAGOS: SovereigntyArchipelago[] = [
     mainlandAnchor: { lon: 109.19, lat: 12.24 },
     lat: 9.65,
     lng: 113.45,
-    envelope: { rx: 76, ry: 88, rotateDeg: 22, labelPosition: "top" },
+    envelope: { rx: 70, ry: 80, rotateDeg: 22, labelPosition: "top" },
     islets: [
       { name: { vi: "Đảo Trường Sa Lớn", en: "Truong Sa Lon Island" }, lon: 111.92, lat: 8.64, major: true },
       { name: { vi: "Đảo Song Tử Tây", en: "Song Tu Tay Island" }, lon: 114.33, lat: 11.43, major: true },
