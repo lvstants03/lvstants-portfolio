@@ -26,7 +26,10 @@ import {
   getGlobeFocusRotation,
   GLOBAL_STATIONS,
   latLngToSphereVector,
+  OffshoreIsland,
+  SovereigntyArchipelago,
   VIETNAM_ARCHIPELAGOS,
+  VIETNAM_MAJOR_ISLANDS,
   VIETNAM_STATIONS,
 } from "@/data/earth-vietnam-atlas";
 import {
@@ -52,7 +55,7 @@ interface ZoomTarget {
 const DEFAULT_ZOOM: ZoomTarget = { scale: 1, tx: 0, ty: 0 };
 
 const REGION_PRESETS: Record<
-  "all" | "south" | "central" | "north",
+  "all" | "south" | "central" | "north" | "islands",
   { label: { vi: string; en: string }; view: ZoomTarget }
 > = {
   all: {
@@ -70,6 +73,10 @@ const REGION_PRESETS: Record<
   north: {
     label: { vi: "Miền Bắc", en: "North" },
     view: { scale: 2.05, tx: 90, ty: 195 },
+  },
+  islands: {
+    label: { vi: "Hoàng Sa · Trường Sa", en: "Hoang Sa & Truong Sa" },
+    view: { scale: 1.48, tx: -162, ty: -190 },
   },
 };
 
@@ -206,19 +213,48 @@ function buildEarthProceduralTexture(): THREE.CanvasTexture {
       ctx.stroke();
     }
 
-    // Hoang Sa & Truong Sa sovereign archipelagos glowing in gold on the globe
-    ctx.fillStyle = "#F7DFA4";
+    // Hoang Sa & Truong Sa sovereign archipelagos glowing prominently in Champagne Gold on the 3D globe
     for (const arch of VIETNAM_ARCHIPELAGOS) {
       const ax = lonToX(arch.lng);
       const ay = latToY(arch.lat);
+      const archGlow = ctx.createRadialGradient(ax, ay, 2, ax, ay, 28);
+      archGlow.addColorStop(0, "rgba(247, 223, 164, 0.52)");
+      archGlow.addColorStop(0.55, "rgba(229, 184, 92, 0.18)");
+      archGlow.addColorStop(1, "rgba(229, 184, 92, 0)");
+      ctx.fillStyle = archGlow;
       ctx.beginPath();
-      ctx.arc(ax, ay, 3.2, 0, Math.PI * 2);
+      ctx.arc(ax, ay, 28, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "rgba(229,184,92,0.55)";
-      ctx.lineWidth = 1;
+
+      // Dashed golden sovereignty ring around archipelago on Earth texture
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "rgba(247, 223, 164, 0.72)";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(ax, ay, 8, 0, Math.PI * 2);
+      ctx.arc(ax, ay, arch.id === "truong-sa" ? 18 : 13, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.restore();
+
+      // Individual bright golden islets
+      for (const islet of arch.islets) {
+        const ix = lonToX(islet.lon);
+        const iy = latToY(islet.lat);
+        ctx.fillStyle = islet.major ? "#FFF3CC" : "#E5B85C";
+        ctx.beginPath();
+        ctx.arc(ix, iy, islet.major ? 2.5 : 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Major offshore Vietnamese islands (Phu Quoc, Con Dao, Bach Long Vi, Ly Son, Phu Quy)
+    for (const isl of VIETNAM_MAJOR_ISLANDS) {
+      const ix = lonToX(isl.lon);
+      const iy = latToY(isl.lat);
+      ctx.fillStyle = "#F7DFA4";
+      ctx.beginPath();
+      ctx.arc(ix, iy, 2.3, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
@@ -423,6 +459,51 @@ function EarthGlobeCanvas({
       }
     }
 
+    // Dedicated 3D Sovereignty Beacons for Hoang Sa & Truong Sa Archipelagos on the Globe
+    const archMat = new THREE.MeshBasicMaterial({ color: 0xfff0c7 });
+    markerMaterials.push(archMat);
+    for (let aIdx = 0; aIdx < VIETNAM_ARCHIPELAGOS.length; aIdx++) {
+      const arch = VIETNAM_ARCHIPELAGOS[aIdx];
+      const aPos = latLngToSphereVector(arch.lat, arch.lng, globeRadius * 1.012);
+      const aVec = new THREE.Vector3(aPos.x, aPos.y, aPos.z);
+
+      // Render cluster dots for each major island in 3D space
+      for (const islet of arch.islets) {
+        if (!islet.major) continue;
+        const ip = latLngToSphereVector(islet.lat, islet.lon, globeRadius * 1.012);
+        const dot = new THREE.Mesh(markerGeo, archMat);
+        dot.position.set(ip.x, ip.y, ip.z);
+        dot.scale.setScalar(0.62);
+        globeGroup.add(dot);
+      }
+
+      // Pulsing golden sovereignty ring
+      const aRingMat = new THREE.MeshBasicMaterial({
+        color: 0xe5b85c,
+        transparent: true,
+        opacity: 0.72,
+        side: THREE.DoubleSide,
+      });
+      markerMaterials.push(aRingMat);
+      const aRing = new THREE.Mesh(pulseGeo, aRingMat);
+      aRing.position.copy(aVec.clone().multiplyScalar(1.005));
+      aRing.lookAt(aVec.clone().multiplyScalar(2));
+      globeGroup.add(aRing);
+      pulseRings.push({
+        mesh: aRing,
+        phase: 2.2 + aIdx * 1.1,
+        baseScale: arch.id === "truong-sa" ? 1.35 : 1.05,
+      });
+
+      // Clickable hover hotspot -> clicking expands straight into Vietnam & Islands map
+      const aHit = new THREE.Mesh(hitGeo, hitMat);
+      aHit.position.copy(aVec);
+      aHit.scale.setScalar(1.25);
+      aHit.userData = { archipelago: arch };
+      globeGroup.add(aHit);
+      hitMeshes.push(aHit);
+    }
+
     // 3D Curved Telemetry Arcs connecting Vietnam stations & Global certs to Ho Chi Minh City Hub
     const hcmVec = stationPositions.get("vn-hcm");
     const arcGeometries: THREE.BufferGeometry[] = [];
@@ -511,6 +592,14 @@ function EarthGlobeCanvas({
           renderer.domElement.style.cursor = "pointer";
           return;
         }
+        if (data.archipelago) {
+          const arch = data.archipelago as SovereigntyArchipelago;
+          setHoveredName(
+            `${isVi ? arch.name.vi : arch.name.en} (${isVi ? arch.adminRegion.vi : arch.adminRegion.en})`
+          );
+          renderer.domElement.style.cursor = "pointer";
+          return;
+        }
         if (data.isVietnamZone) {
           setHoveredName(isVi ? "Việt Nam — Bấm để mở rộng bản đồ chi tiết" : "Vietnam — Click to expand detailed map");
           renderer.domElement.style.cursor = "pointer";
@@ -537,8 +626,10 @@ function EarthGlobeCanvas({
             onSelectStation(stationHit.object.userData.station as AtlasStation);
             return;
           }
-          const vnHit = hits.find((h) => h.object.userData.isVietnamZone);
-          if (vnHit) {
+          const archOrVnHit = hits.find(
+            (h) => h.object.userData.archipelago || h.object.userData.isVietnamZone
+          );
+          if (archOrVnHit) {
             manualSpinActive = false;
             onExpandVietnam();
           }
@@ -733,6 +824,8 @@ function VietnamDetailedSvg({
 }: VietnamDetailedSvgProps) {
   const [zoom, setZoom] = useState<ZoomTarget>(DEFAULT_ZOOM);
   const [hoveredProvince, setHoveredProvince] = useState<VietnamProvincePath | null>(null);
+  const [hoveredArchipelago, setHoveredArchipelago] = useState<SovereigntyArchipelago | null>(null);
+  const [hoveredIsland, setHoveredIsland] = useState<OffshoreIsland | null>(null);
   const dragRef = useRef<{ active: boolean; x: number; y: number; tx: number; ty: number }>({
     active: false,
     x: 0,
@@ -799,7 +892,7 @@ function VietnamDetailedSvg({
   const labelOffset = (id: string): { dx: number; dy: number; anchor: "start" | "end" } => {
     switch (id) {
       case "vn-dong-thap":
-        return { dx: -14, dy: 14, anchor: "end" };
+        return { dx: -12, dy: -9, anchor: "end" };
       case "vn-hcm":
         return { dx: 14, dy: 4, anchor: "start" };
       case "vn-quang-ngai":
@@ -877,20 +970,51 @@ function VietnamDetailedSvg({
         </button>
       </div>
 
-      {/* Hovered Province Live Cartographic Tooltip */}
-      {hoveredProvince && (
-        <div className="pointer-events-none absolute bottom-16 left-4 z-20 px-3 py-2 rounded-xl bg-canvas/95 border border-white/[0.14] shadow-xl">
-          <div className="text-xs font-sans font-semibold text-ink-primary">
-            {hoveredProvince.name}
-          </div>
-          <div className="text-[11px] font-sans text-ink-muted flex items-center gap-2 mt-0.5">
-            <span>{getRegionLabel(hoveredProvince.region, isVi)}</span>
-            {provinceStationMap.has(hoveredProvince.id) && (
-              <span className="text-accent font-medium">
-                · {isVi ? "Có dấu ấn hồ sơ" : "Active milestone"}
-              </span>
-            )}
-          </div>
+      {/* Hovered Province / Archipelago / Offshore Island Live Cartographic Tooltip */}
+      {(hoveredArchipelago || hoveredIsland || hoveredProvince) && (
+        <div className="pointer-events-none absolute bottom-16 left-4 z-20 px-3.5 py-2.5 rounded-xl bg-canvas/96 border border-accent/35 shadow-xl max-w-[260px]">
+          {hoveredArchipelago ? (
+            <>
+              <div className="text-xs font-sans font-semibold text-accent">
+                {isVi ? hoveredArchipelago.name.vi : hoveredArchipelago.name.en}
+              </div>
+              <div className="text-[11px] font-sans text-ink-secondary mt-0.5">
+                {isVi ? hoveredArchipelago.adminRegion.vi : hoveredArchipelago.adminRegion.en}
+              </div>
+              <div className="text-[10px] font-sans text-ink-muted mt-1 leading-relaxed">
+                {hoveredArchipelago.islets
+                  .filter((it) => it.major)
+                  .map((it) => (isVi ? it.name.vi : it.name.en))
+                  .join(" · ")}
+              </div>
+            </>
+          ) : hoveredIsland ? (
+            <>
+              <div className="text-xs font-sans font-semibold text-accent">
+                {isVi ? hoveredIsland.name.vi : hoveredIsland.name.en}
+              </div>
+              <div className="text-[11px] font-sans text-ink-muted mt-0.5">
+                {isVi ? hoveredIsland.province.vi : hoveredIsland.province.en} ·{" "}
+                <span className="font-mono tabular">
+                  {formatGeoCoords(hoveredIsland.lat, hoveredIsland.lon)}
+                </span>
+              </div>
+            </>
+          ) : hoveredProvince ? (
+            <>
+              <div className="text-xs font-sans font-semibold text-ink-primary">
+                {hoveredProvince.name}
+              </div>
+              <div className="text-[11px] font-sans text-ink-muted flex items-center gap-2 mt-0.5">
+                <span>{getRegionLabel(hoveredProvince.region, isVi)}</span>
+                {provinceStationMap.has(hoveredProvince.id) && (
+                  <span className="text-accent font-medium">
+                    · {isVi ? "Có dấu ấn hồ sơ" : "Active milestone"}
+                  </span>
+                )}
+              </div>
+            </>
+          ) : null}
         </div>
       )}
 
@@ -903,13 +1027,15 @@ function VietnamDetailedSvg({
         onPointerLeave={() => {
           handlePointerUp();
           setHoveredProvince(null);
+          setHoveredArchipelago(null);
+          setHoveredIsland(null);
         }}
         className={`w-full h-full ${zoom.scale > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-default"}`}
         role="img"
         aria-label={
           isVi
-            ? "Bản đồ chi tiết 63 tỉnh thành Việt Nam cùng quần đảo Hoàng Sa và Trường Sa"
-            : "Detailed 63-province map of Vietnam including Hoang Sa and Truong Sa archipelagos"
+            ? "Bản đồ chi tiết 63 tỉnh thành Việt Nam cùng quần đảo Hoàng Sa, Trường Sa và các đảo ven bờ"
+            : "Detailed 63-province map of Vietnam including Hoang Sa, Truong Sa, and offshore islands"
         }
       >
         <defs>
@@ -917,6 +1043,11 @@ function VietnamDetailedSvg({
             <stop offset="0%" stopColor="#E5B85C" stopOpacity="0.09" />
             <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.04" />
             <stop offset="100%" stopColor="#070A10" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="archipelagoHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#E5B85C" stopOpacity="0.18" />
+            <stop offset="65%" stopColor="#E5B85C" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#E5B85C" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -988,10 +1119,10 @@ function VietnamDetailedSvg({
 
           {/* East Sea Label */}
           <text
-            x={475}
-            y={485}
+            x={472}
+            y={476}
             textAnchor="middle"
-            fill="rgba(125,211,252,0.22)"
+            fill="rgba(125,211,252,0.24)"
             fontSize={11 / Math.sqrt(zoom.scale)}
             letterSpacing="0.28em"
             fontFamily="var(--font-sans)"
@@ -1037,7 +1168,11 @@ function VietnamDetailedSvg({
                 stroke={stroke}
                 strokeWidth={(isSelected ? 1.5 : station ? 1.1 : 0.65) / Math.sqrt(zoom.scale)}
                 className={station ? "cursor-pointer transition-colors duration-200" : "transition-colors duration-150"}
-                onMouseEnter={() => setHoveredProvince(prov)}
+                onMouseEnter={() => {
+                  setHoveredArchipelago(null);
+                  setHoveredIsland(null);
+                  setHoveredProvince(prov);
+                }}
                 onClick={() => {
                   if (station) onSelectStation(station);
                 }}
@@ -1048,50 +1183,188 @@ function VietnamDetailedSvg({
           {/* Sovereign Archipelagos: Hoang Sa (Da Nang) & Truong Sa (Khanh Hoa) */}
           {VIETNAM_ARCHIPELAGOS.map((arch) => {
             const center = projectVietnamCoord(arch.lng, arch.lat);
+            const mainland = projectVietnamCoord(arch.mainlandAnchor.lon, arch.mainlandAnchor.lat);
+            const isHovered = hoveredArchipelago?.id === arch.id;
+            const inv = 1 / Math.sqrt(zoom.scale);
+            const labelY =
+              arch.envelope.labelPosition === "top"
+                ? center.y - arch.envelope.ry - 18
+                : center.y + arch.envelope.ry + 16;
+
             return (
-              <g key={arch.id}>
-                <circle
+              <g
+                key={arch.id}
+                onMouseEnter={() => {
+                  setHoveredProvince(null);
+                  setHoveredIsland(null);
+                  setHoveredArchipelago(arch);
+                }}
+                onMouseLeave={() => setHoveredArchipelago(null)}
+                onClick={() => setZoom(REGION_PRESETS.islands.view)}
+                className="cursor-pointer"
+              >
+                {/* Administrative Maritime Link to Mainland Province (Da Nang / Khanh Hoa) */}
+                <line
+                  x1={mainland.x}
+                  y1={mainland.y}
+                  x2={center.x}
+                  y2={center.y}
+                  stroke="rgba(229,184,92,0.28)"
+                  strokeWidth={0.9 * inv}
+                  strokeDasharray="2 5"
+                />
+
+                {/* Luminous Sovereignty Envelope covering 100% of islets */}
+                <ellipse
                   cx={center.x}
                   cy={center.y}
-                  r={34}
-                  fill="rgba(229,184,92,0.04)"
-                  stroke="rgba(229,184,92,0.28)"
-                  strokeWidth={0.8 / Math.sqrt(zoom.scale)}
-                  strokeDasharray="3 5"
+                  rx={arch.envelope.rx}
+                  ry={arch.envelope.ry}
+                  transform={`rotate(${arch.envelope.rotateDeg} ${center.x} ${center.y})`}
+                  fill="url(#archipelagoHalo)"
+                  stroke={isHovered ? "#FCE4A6" : "rgba(229,184,92,0.58)"}
+                  strokeWidth={(isHovered ? 1.4 : 1.0) * inv}
+                  strokeDasharray="4 4"
                 />
-                {arch.islets.map(([lon, lat], i) => {
-                  const pt = projectVietnamCoord(lon, lat);
+
+                {/* Named Islands & Islets */}
+                {arch.islets.map((islet, i) => {
+                  const pt = projectVietnamCoord(islet.lon, islet.lat);
                   return (
-                    <circle
-                      key={`${arch.id}-${i}`}
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={2.1 / Math.sqrt(zoom.scale)}
-                      fill="#E5B85C"
-                      opacity={0.88}
-                    />
+                    <g key={`${arch.id}-${i}`}>
+                      {islet.major && (
+                        <circle
+                          cx={pt.x}
+                          cy={pt.y}
+                          r={6.5 * inv}
+                          fill="#E5B85C"
+                          opacity={isHovered ? 0.34 : 0.2}
+                        />
+                      )}
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={(islet.major ? 3.2 : 2.1) * inv}
+                        fill={islet.major ? "#FFF3CC" : "#E5B85C"}
+                        stroke="#070A10"
+                        strokeWidth={0.65 * inv}
+                      />
+                      {/* Show individual major island names when zoomed in or hovered */}
+                      {islet.major && (zoom.scale >= 1.4 || isHovered) && (() => {
+                        const viName = islet.name.vi;
+                        const dyShift =
+                          viName === "Đảo Phú Lâm" || viName === "Đảo Nam Yết"
+                            ? -4
+                            : viName === "Đảo Linh Côn" || viName === "Đảo Sinh Tồn"
+                              ? 8
+                              : 3;
+                        const isWestSide = viName === "Đảo Trường Sa Lớn";
+                        return (
+                          <text
+                            x={pt.x + (isWestSide ? -6 : 6) * inv}
+                            y={pt.y + dyShift * inv}
+                            textAnchor={isWestSide ? "end" : "start"}
+                            fill="#FDE68A"
+                            fontSize={7.8 * inv}
+                            fontWeight="500"
+                            fontFamily="var(--font-sans)"
+                            style={{
+                              paintOrder: "stroke",
+                              stroke: "#070A10",
+                              strokeWidth: `${2.4 * inv}px`,
+                            }}
+                          >
+                            {isVi ? islet.name.vi : islet.name.en}
+                          </text>
+                        );
+                      })()}
+                    </g>
                   );
                 })}
+
+                {/* Prominent Archipelago Title + Sovereignty Attribution */}
                 <text
                   x={center.x}
-                  y={center.y + 46}
+                  y={labelY}
                   textAnchor="middle"
-                  fill="#E5B85C"
-                  fontSize={9.5 / Math.sqrt(zoom.scale)}
-                  fontWeight="600"
+                  fill="#FDE68A"
+                  fontSize={11 * inv}
+                  fontWeight="700"
                   fontFamily="var(--font-sans)"
+                  style={{
+                    paintOrder: "stroke",
+                    stroke: "#070A10",
+                    strokeWidth: `${3.2 * inv}px`,
+                  }}
                 >
                   {isVi ? arch.name.vi : arch.name.en}
                 </text>
                 <text
                   x={center.x}
-                  y={center.y + 57}
+                  y={labelY + 13 * inv}
                   textAnchor="middle"
-                  fill="rgba(161,161,170,0.75)"
-                  fontSize={8 / Math.sqrt(zoom.scale)}
+                  fill="#D4D4D8"
+                  fontSize={8.8 * inv}
+                  fontWeight="500"
                   fontFamily="var(--font-sans)"
+                  style={{
+                    paintOrder: "stroke",
+                    stroke: "#070A10",
+                    strokeWidth: `${2.5 * inv}px`,
+                  }}
                 >
                   ({isVi ? arch.adminRegion.vi : arch.adminRegion.en})
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Major Offshore Vietnamese Islands (Phu Quoc, Con Dao, Bach Long Vi, Ly Son, Phu Quy, Con Co, Tho Chu) */}
+          {VIETNAM_MAJOR_ISLANDS.map((isl) => {
+            const pt = projectVietnamCoord(isl.lon, isl.lat);
+            const isHovered = hoveredIsland?.id === isl.id;
+            const inv = 1 / Math.sqrt(zoom.scale);
+            return (
+              <g
+                key={isl.id}
+                onMouseEnter={() => {
+                  setHoveredProvince(null);
+                  setHoveredArchipelago(null);
+                  setHoveredIsland(isl);
+                }}
+                onMouseLeave={() => setHoveredIsland(null)}
+                className="cursor-pointer"
+              >
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={(isHovered ? 7.5 : 5.2) * inv}
+                  fill="#E5B85C"
+                  opacity={isHovered ? 0.34 : 0.18}
+                />
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={(isHovered ? 3.2 : 2.5) * inv}
+                  fill="#F7DFA4"
+                  stroke="#070A10"
+                  strokeWidth={0.7 * inv}
+                />
+                <text
+                  x={pt.x + isl.labelDx * inv}
+                  y={pt.y + isl.labelDy * inv}
+                  textAnchor={isl.anchor}
+                  fill={isHovered ? "#FFF3CC" : "rgba(247, 223, 164, 0.88)"}
+                  fontSize={8.4 * inv}
+                  fontWeight={isHovered ? "600" : "500"}
+                  fontFamily="var(--font-sans)"
+                  style={{
+                    paintOrder: "stroke",
+                    stroke: "#070A10",
+                    strokeWidth: `${2.5 * inv}px`,
+                  }}
+                >
+                  {isVi ? isl.name.vi : isl.name.en}
                 </text>
               </g>
             );

@@ -43,52 +43,159 @@ export interface AtlasStation {
   items: AtlasEntryItem[];
 }
 
+export interface NamedIsland {
+  name: { vi: string; en: string };
+  lon: number;
+  lat: number;
+  major?: boolean;
+}
+
 export interface SovereigntyArchipelago {
   id: "hoang-sa" | "truong-sa";
   name: { vi: string; en: string };
   adminRegion: { vi: string; en: string };
+  /** Mainland administrative province coordinate for subtle sovereignty connector */
+  mainlandAnchor: { lon: number; lat: number };
   lat: number;
   lng: number;
-  /** Small island cluster coordinates (lon, lat) */
-  islets: [number, number][];
+  /** Ellipse envelope around all islets in Vietnam SVG space */
+  envelope: { rx: number; ry: number; rotateDeg: number; labelPosition: "bottom" | "top" };
+  /** Named islands & islets (lon, lat) */
+  islets: NamedIsland[];
+}
+
+export interface OffshoreIsland {
+  id: string;
+  name: { vi: string; en: string };
+  province: { vi: string; en: string };
+  lon: number;
+  lat: number;
+  labelDx: number;
+  labelDy: number;
+  anchor: "start" | "end";
 }
 
 /**
- * Sovereign Vietnamese archipelagos rendered explicitly on both the 3D Earth Globe
- * and the expanded Vietnam Vector Map.
+ * Sovereign Vietnamese archipelagos rendered prominently on both the 3D Earth Globe
+ * and the expanded Vietnam Vector Map with named principal islands.
  */
 export const VIETNAM_ARCHIPELAGOS: SovereigntyArchipelago[] = [
   {
     id: "hoang-sa",
     name: { vi: "Quần đảo Hoàng Sa", en: "Hoang Sa Archipelago" },
-    adminRegion: { vi: "TP. Đà Nẵng", en: "Da Nang City" },
-    lat: 16.53,
-    lng: 112.02,
+    adminRegion: { vi: "TP. Đà Nẵng · Việt Nam", en: "Da Nang City · Vietnam" },
+    mainlandAnchor: { lon: 108.21, lat: 16.05 },
+    lat: 16.46,
+    lng: 111.98,
+    envelope: { rx: 48, ry: 38, rotateDeg: -10, labelPosition: "bottom" },
     islets: [
-      [111.55, 16.82],
-      [112.33, 16.83],
-      [111.71, 16.52],
-      [112.18, 16.46],
-      [111.2, 15.78],
-      [112.73, 16.67],
+      { name: { vi: "Đảo Phú Lâm", en: "Phu Lam Island" }, lon: 112.34, lat: 16.84, major: true },
+      { name: { vi: "Đảo Hoàng Sa", en: "Hoang Sa Island" }, lon: 111.61, lat: 16.53, major: true },
+      { name: { vi: "Đảo Linh Côn", en: "Linh Con Island" }, lon: 112.73, lat: 16.67, major: true },
+      { name: { vi: "Đảo Tri Tôn", en: "Tri Ton Island" }, lon: 111.2, lat: 15.78, major: true },
+      { name: { vi: "Đảo Cây", en: "Cay Island" }, lon: 112.27, lat: 16.98 },
+      { name: { vi: "Đảo Hữu Nhật", en: "Huu Nhat Island" }, lon: 111.58, lat: 16.5 },
+      { name: { vi: "Đảo Quang Hòa", en: "Quang Hoa Island" }, lon: 111.71, lat: 16.45 },
+      { name: { vi: "Đảo Duy Mộng", en: "Duy Mong Island" }, lon: 111.74, lat: 16.46 },
+      { name: { vi: "Đảo Quang Ảnh", en: "Quang Anh Island" }, lon: 111.51, lat: 16.45 },
     ],
   },
   {
     id: "truong-sa",
     name: { vi: "Quần đảo Trường Sa", en: "Truong Sa Archipelago" },
-    adminRegion: { vi: "Tỉnh Khánh Hòa", en: "Khanh Hoa Province" },
-    lat: 10.15,
-    lng: 114.22,
+    adminRegion: { vi: "Tỉnh Khánh Hòa · Việt Nam", en: "Khanh Hoa Province · Vietnam" },
+    mainlandAnchor: { lon: 109.19, lat: 12.24 },
+    lat: 9.65,
+    lng: 113.45,
+    envelope: { rx: 76, ry: 88, rotateDeg: 22, labelPosition: "top" },
     islets: [
-      [114.33, 11.43],
-      [114.36, 10.38],
-      [114.22, 9.88],
-      [113.84, 9.55],
-      [111.92, 8.64],
-      [114.66, 9.93],
-      [115.53, 10.73],
-      [113.28, 8.92],
+      { name: { vi: "Đảo Trường Sa Lớn", en: "Truong Sa Lon Island" }, lon: 111.92, lat: 8.64, major: true },
+      { name: { vi: "Đảo Song Tử Tây", en: "Song Tu Tay Island" }, lon: 114.33, lat: 11.43, major: true },
+      { name: { vi: "Đảo Nam Yết", en: "Nam Yet Island" }, lon: 114.36, lat: 10.18, major: true },
+      { name: { vi: "Đảo Sinh Tồn", en: "Sinh Ton Island" }, lon: 114.33, lat: 9.88, major: true },
+      { name: { vi: "Đảo Sơn Ca", en: "Son Ca Island" }, lon: 114.48, lat: 10.38 },
+      { name: { vi: "Đảo Phan Vinh", en: "Phan Vinh Island" }, lon: 113.7, lat: 8.97, major: true },
+      { name: { vi: "Đảo An Bang", en: "An Bang Island" }, lon: 112.9, lat: 7.89 },
+      { name: { vi: "Đảo Trường Sa Đông", en: "Truong Sa Dong Island" }, lon: 112.35, lat: 8.93 },
+      { name: { vi: "Đảo Tiên Nữ", en: "Tien Nu Island" }, lon: 114.66, lat: 8.85 },
+      { name: { vi: "Đảo Thuyền Chài", en: "Thuyen Chai Reef" }, lon: 113.3, lat: 8.17 },
     ],
+  },
+];
+
+/**
+ * Major offshore islands along Vietnam's coastline rendered clearly on the Vietnam Atlas.
+ */
+export const VIETNAM_MAJOR_ISLANDS: OffshoreIsland[] = [
+  {
+    id: "isl-bach-long-vi",
+    name: { vi: "Đảo Bạch Long Vĩ", en: "Bach Long Vi Island" },
+    province: { vi: "TP. Hải Phòng", en: "Hai Phong" },
+    lon: 107.73,
+    lat: 20.13,
+    labelDx: 9,
+    labelDy: 3,
+    anchor: "start",
+  },
+  {
+    id: "isl-con-co",
+    name: { vi: "Đảo Cồn Cỏ", en: "Con Co Island" },
+    province: { vi: "Quảng Trị", en: "Quang Tri" },
+    lon: 107.34,
+    lat: 17.16,
+    labelDx: 9,
+    labelDy: -3,
+    anchor: "start",
+  },
+  {
+    id: "isl-ly-son",
+    name: { vi: "Đảo Lý Sơn", en: "Ly Son Island" },
+    province: { vi: "Quảng Ngãi", en: "Quang Ngai" },
+    lon: 109.12,
+    lat: 15.38,
+    labelDx: 9,
+    labelDy: 3,
+    anchor: "start",
+  },
+  {
+    id: "isl-phu-quy",
+    name: { vi: "Đảo Phú Quý", en: "Phu Quy Island" },
+    province: { vi: "Bình Thuận", en: "Binh Thuan" },
+    lon: 108.95,
+    lat: 10.52,
+    labelDx: 9,
+    labelDy: 3,
+    anchor: "start",
+  },
+  {
+    id: "isl-con-dao",
+    name: { vi: "Côn Đảo", en: "Con Dao Islands" },
+    province: { vi: "Bà Rịa - Vũng Tàu", en: "Ba Ria - Vung Tau" },
+    lon: 106.61,
+    lat: 8.69,
+    labelDx: 10,
+    labelDy: 3,
+    anchor: "start",
+  },
+  {
+    id: "isl-phu-quoc",
+    name: { vi: "Đảo Phú Quốc", en: "Phu Quoc Island" },
+    province: { vi: "Kiên Giang", en: "Kien Giang" },
+    lon: 103.98,
+    lat: 10.22,
+    labelDx: -10,
+    labelDy: 4,
+    anchor: "end",
+  },
+  {
+    id: "isl-tho-chu",
+    name: { vi: "Thổ Chu", en: "Tho Chu Islands" },
+    province: { vi: "Kiên Giang", en: "Kien Giang" },
+    lon: 103.47,
+    lat: 9.29,
+    labelDx: -9,
+    labelDy: 4,
+    anchor: "end",
   },
 ];
 
